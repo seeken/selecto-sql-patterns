@@ -3,7 +3,6 @@ postgresql_adapter_path = System.get_env("SELECTO_DB_POSTGRESQL_PATH", "../selec
 mysql_adapter_path = System.get_env("SELECTO_DB_MYSQL_PATH", "../selecto_db_mysql")
 mariadb_adapter_path = System.get_env("SELECTO_DB_MARIADB_PATH", "../selecto_db_mariadb")
 sqlite_adapter_path = System.get_env("SELECTO_DB_SQLITE_PATH", "../selecto_db_sqlite")
-mssql_adapter_path = System.get_env("SELECTO_DB_MSSQL_PATH", "../selecto_db_mssql")
 duckdb_adapter_path = System.get_env("SELECTO_DB_DUCKDB_PATH", "../selecto_db_duckdb")
 System.put_env("SELECTO_ECOSYSTEM_USE_LOCAL", "1")
 
@@ -21,7 +20,6 @@ deps =
     path_dep.(:selecto_db_mysql, mysql_adapter_path),
     path_dep.(:selecto_db_mariadb, mariadb_adapter_path),
     path_dep.(:selecto_db_sqlite, sqlite_adapter_path),
-    path_dep.(:selecto_db_mssql, mssql_adapter_path),
     path_dep.(:selecto_db_duckdb, duckdb_adapter_path)
   ]
   |> Enum.reject(&is_nil/1)
@@ -79,6 +77,10 @@ defmodule SelectoSqlPatterns.VerifyExamples do
     end
   end
 
+  # SQL Server support is a separately licensed, private adapter that this
+  # repository does not load, so its column records every pattern as unavailable.
+  @mssql_unavailable "SQL Server adapter not loaded: SQL Server support is a separate private adapter"
+
   @adapters [
     %{
       key: "postgresql",
@@ -89,11 +91,21 @@ defmodule SelectoSqlPatterns.VerifyExamples do
     %{key: "sqlite", label: "SQLite", module: SelectoDBSQLite.Adapter, verify: :best_effort},
     %{key: "mysql", label: "MySQL", module: Selecto.DB.MySQL, verify: :best_effort},
     %{key: "mariadb", label: "MariaDB", module: SelectoDBMariaDB.Adapter, verify: :best_effort},
-    %{key: "mssql", label: "MSSQL", module: SelectoDBMSSQL.Adapter, verify: :best_effort},
+    %{
+      key: "mssql",
+      label: "MSSQL",
+      module: nil,
+      verify: :best_effort,
+      unavailable: @mssql_unavailable
+    },
     %{key: "duckdb", label: "DuckDB", module: SelectoDBDuckDB.Adapter, verify: :best_effort}
   ]
 
   def adapters, do: @adapters
+
+  def unavailable_reason(key) do
+    @adapters |> Enum.find(&(&1.key == key)) |> Map.get(:unavailable)
+  end
 
   def example(id) do
     Enum.find(examples(), fn {example_id, _query, _fragments} -> example_id == id end)
@@ -489,6 +501,10 @@ defmodule SelectoSqlPatterns.VerifyExamples do
     |> Map.new()
   end
 
+  defp render_adapter_output(_id, _query, _fragments, %{unavailable: reason}) do
+    %{status: :unsupported, error: reason}
+  end
+
   defp render_adapter_output(id, query, fragments, adapter) do
     query = retarget_runtime(query, %{adapter: adapter.module})
     previous_adapter = Process.put(:selecto_sql_patterns_adapter, adapter.module)
@@ -633,7 +649,9 @@ defmodule SelectoSqlPatterns.VerifyExamples do
       raise "query examples must not call a root-level Selecto.from operation"
     end
 
-    Enum.each(@adapters, fn adapter ->
+    @adapters
+    |> Enum.reject(&Map.has_key?(&1, :unavailable))
+    |> Enum.each(fn adapter ->
       query =
         configure(
           %{

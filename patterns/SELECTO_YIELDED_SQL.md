@@ -54,15 +54,7 @@ select selecto_root.order_number, customer.name
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, customer.name
-        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        where (( customer.id is not null ) and ( selecto_root.status = @p1 ))
-
-        order by selecto_root.order_number asc
-```
-
-**Params:** `["delivered"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -128,15 +120,7 @@ select selecto_root.name, COUNT(reviews.id)
 
 ### MSSQL
 
-```sql
-select selecto_root.name, COUNT(reviews.id)
-        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id
-        group by selecto_root.name
-
-        order by selecto_root.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -206,16 +190,7 @@ select selecto_root.name, selecto_root.tier, high_value_delivered.order_number, 
 
 ### MSSQL
 
-```sql
-select selecto_root.name, selecto_root.tier, high_value_delivered.order_number, high_value_delivered.total
-        from customers selecto_root inner join (
-        select subq_root_orders_high_value_delivered.customer_id, subq_root_orders_high_value_delivered.order_number, subq_root_orders_high_value_delivered.total
-        from orders subq_root_orders_high_value_delivered
-        where (((( subq_root_orders_high_value_delivered.status = @p1 ) and ( subq_root_orders_high_value_delivered.total > @p2 ))))
-      ) high_value_delivered on selecto_root.id = high_value_delivered.customer_id
-```
-
-**Params:** `["delivered", 1000]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -274,13 +249,7 @@ select selecto_root.first_name, manager.first_name
 
 ### MSSQL
 
-```sql
-select selecto_root.first_name, manager.first_name
-        from employees selecto_root left join employees manager on manager.id = selecto_root.manager_id
-        order by selecto_root.first_name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -344,15 +313,7 @@ select selecto_root.name
 
 ### MSSQL
 
-```sql
-select selecto_root.name
-        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id
-        where (( reviews.id is null ))
-
-        order by selecto_root.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -406,12 +367,7 @@ select selecto_root.order_number, `customer:tier_premium`.name, `customer:tier_s
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, [customer:tier_premium].name, [customer:tier_standard].name
-        from orders selecto_root left join customers [customer:tier_premium] on [customer:tier_premium].id = selecto_root.customer_id and  [customer:tier_premium].tier = @p1  left join customers [customer:tier_standard] on [customer:tier_standard].id = selecto_root.customer_id and  [customer:tier_standard].tier = @p2
-```
-
-**Params:** `["premium", "standard"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -460,16 +416,7 @@ _Unavailable:_ `MariaDB does not support this lateral join`
 
 ### MSSQL
 
-```sql
-select selecto_root.name, delivered_stats.count
-        from products selecto_root OUTER APPLY (
-        select count(*)
-        from orders subq_root_orders
-        where (( subq_root_orders.status = @p1 ))
-      ) AS [delivered_stats]
-```
-
-**Params:** `["delivered"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -519,7 +466,7 @@ select selecto_root.name, product_tag.value
 
 ### MSSQL
 
-_Unavailable:_ `SQL Server does not support this collection operation`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -565,12 +512,7 @@ select selecto_root.order_number, `customer:alias_a`.name, `customer:alias_b`.ti
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, [customer:alias_a].name, [customer:alias_b].tier
-        from orders selecto_root left join customers [customer:alias_a] on [customer:alias_a].id = selecto_root.customer_id left join customers [customer:alias_b] on [customer:alias_b].id = selecto_root.customer_id
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -633,15 +575,7 @@ select customer.name, count(*)
 
 ### MSSQL
 
-```sql
-select customer.name, count(*)
-        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        group by customer.name
-
-        order by customer.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -715,17 +649,7 @@ select selecto_root.order_number, gold_customers.name, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, gold_customers.name, selecto_root.total
-        from orders selecto_root inner join (
-        select subq_root_customers_gold_customers.id, subq_root_customers_gold_customers.name, subq_root_customers_gold_customers.tier
-        from customers subq_root_customers_gold_customers
-        where (( subq_root_customers_gold_customers.tier = @p1 ))
-      ) gold_customers on selecto_root.customer_id = gold_customers.id
-        order by selecto_root.order_number asc
-```
-
-**Params:** `["gold"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -801,17 +725,7 @@ select selecto_root.name, selecto_root.tier, processing_orders.order_number
 
 ### MSSQL
 
-```sql
-select selecto_root.name, selecto_root.tier, processing_orders.order_number
-        from customers selecto_root left join (
-        select subq_root_orders_processing_orders.customer_id, subq_root_orders_processing_orders.order_number
-        from orders subq_root_orders_processing_orders
-        where (( subq_root_orders_processing_orders.status = @p1 ))
-      ) processing_orders on selecto_root.id = processing_orders.customer_id
-        order by selecto_root.name asc
-```
-
-**Params:** `["processing"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -879,15 +793,7 @@ select selecto_root.status, count(*)
 
 ### MSSQL
 
-```sql
-select selecto_root.status, count(*)
-        from orders selecto_root
-        group by selecto_root.status
-
-        order by selecto_root.status asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -961,17 +867,7 @@ select selecto_root.customer_id, SUM(selecto_root.total)
 
 ### MSSQL
 
-```sql
-select selecto_root.customer_id, SUM(selecto_root.total)
-        from orders selecto_root
-        where (( selecto_root.status = @p1 ))
-
-        group by selecto_root.customer_id
-
-        order by selecto_root.customer_id asc
-```
-
-**Params:** `["delivered"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1039,15 +935,7 @@ select selecto_root.status, AVG(selecto_root.total)
 
 ### MSSQL
 
-```sql
-select selecto_root.status, AVG(selecto_root.total)
-        from orders selecto_root
-        group by selecto_root.status
-
-        order by selecto_root.status asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1113,15 +1001,7 @@ select customer.name, count(*)
 
 ### MSSQL
 
-```sql
-select customer.name, count(*)
-        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        group by customer.name
-
-        order by customer.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1187,15 +1067,7 @@ select customer.tier, SUM(selecto_root.total)
 
 ### MSSQL
 
-```sql
-select customer.tier, SUM(selecto_root.total)
-        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        group by customer.tier
-
-        order by customer.tier asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1269,17 +1141,7 @@ select customer.tier, count(*)
 
 ### MSSQL
 
-```sql
-select customer.tier, count(*)
-        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        where (( selecto_root.status = @p1 ))
-
-        group by customer.tier
-
-        order by customer.tier asc
-```
-
-**Params:** `["delivered"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1347,15 +1209,7 @@ select selecto_root.status, SUM(selecto_root.total), count(*)
 
 ### MSSQL
 
-```sql
-select selecto_root.status, SUM(selecto_root.total), count(*)
-        from orders selecto_root
-        group by selecto_root.status
-
-        order by selecto_root.status asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1429,17 +1283,7 @@ select customer.tier, AVG(selecto_root.total)
 
 ### MSSQL
 
-```sql
-select customer.tier, AVG(selecto_root.total)
-        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        where (( selecto_root.status = @p1 ))
-
-        group by customer.tier
-
-        order by customer.tier asc
-```
-
-**Params:** `["delivered"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1507,15 +1351,7 @@ select selecto_root.status, MIN(selecto_root.total), MAX(selecto_root.total)
 
 ### MSSQL
 
-```sql
-select selecto_root.status, MIN(selecto_root.total), MAX(selecto_root.total)
-        from orders selecto_root
-        group by selecto_root.status
-
-        order by selecto_root.status asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1581,15 +1417,7 @@ select selecto_root.name, COUNT(reviews.id), AVG(reviews.rating)
 
 ### MSSQL
 
-```sql
-select selecto_root.name, COUNT(reviews.id), AVG(reviews.rating)
-        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id
-        group by selecto_root.name
-
-        order by selecto_root.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1647,13 +1475,7 @@ select selecto_root.order_number, selecto_root.status, case when (( selecto_root
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.status, case when (( selecto_root.status = @p1 )) then 'Open' when (( selecto_root.status = @p2 )) then 'In Transit' when (( selecto_root.status = @p3 )) then 'Closed' else 'Other' end
-        from orders selecto_root
-        order by selecto_root.order_number asc
-```
-
-**Params:** `["processing", "shipped", "delivered"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1709,13 +1531,7 @@ select selecto_root.order_number, coalesce( customer.name, 'Unassigned' ), nulli
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, coalesce( customer.name, 'Unassigned' ), nullif( selecto_root.status, 'processing' )
-        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        order by selecto_root.order_number asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1779,15 +1595,7 @@ select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev(sel
 
 ### MSSQL
 
-```sql
-select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev(selecto_root.total), variance(selecto_root.total)
-        from orders selecto_root
-        group by selecto_root.status
-
-        order by selecto_root.status asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1845,15 +1653,7 @@ select customer.tier, selecto_root.status, count(*)
 
 ### MSSQL
 
-```sql
-select customer.tier, selecto_root.status, count(*)
-        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        group by ROLLUP( customer.tier, selecto_root.status )
-
-        order by customer.tier asc, selecto_root.status asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1907,12 +1707,7 @@ select selecto_root.first_name, selecto_root.department, selecto_root.salary, RO
 
 ### MSSQL
 
-```sql
-select selecto_root.first_name, selecto_root.department, selecto_root.salary, ROW_NUMBER() OVER (PARTITION BY selecto_root.department ORDER BY selecto_root.salary DESC) AS [department_salary_rank]
-        from employees selecto_root
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -1963,12 +1758,7 @@ select selecto_root.id, selecto_root.customer_id, selecto_root.total, SUM(select
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.customer_id, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS [running_total]
-        from orders selecto_root
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2019,12 +1809,7 @@ select selecto_root.id, selecto_root.customer_id, selecto_root.total, LAG(select
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.customer_id, selecto_root.total, LAG(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS [prev_total]
-        from orders selecto_root
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2075,12 +1860,7 @@ select selecto_root.order_number, selecto_root.total, DENSE_RANK() OVER (ORDER B
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.total, DENSE_RANK() OVER (ORDER BY selecto_root.total DESC) AS [total_rank]
-        from orders selecto_root
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2131,12 +1911,7 @@ select selecto_root.id, selecto_root.total, AVG(selecto_root.total) OVER (ORDER 
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS [moving_avg_total]
-        from orders selecto_root
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2187,12 +1962,7 @@ select selecto_root.first_name, selecto_root.department, selecto_root.salary, RA
 
 ### MSSQL
 
-```sql
-select selecto_root.first_name, selecto_root.department, selecto_root.salary, RANK() OVER (PARTITION BY selecto_root.department ORDER BY selecto_root.salary DESC) AS [department_rank]
-        from employees selecto_root
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2243,12 +2013,7 @@ select selecto_root.id, selecto_root.customer_id, selecto_root.total, LEAD(selec
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.customer_id, selecto_root.total, LEAD(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS [next_total]
-        from orders selecto_root
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2299,12 +2064,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total, MAX(s
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.total, MAX(selecto_root.total) OVER (PARTITION BY selecto_root.status) AS [status_max_total]
-        from orders selecto_root
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2355,12 +2115,7 @@ select selecto_root.order_number, selecto_root.total, PERCENT_RANK() OVER (ORDER
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.total, PERCENT_RANK() OVER (ORDER BY selecto_root.total DESC) AS [total_percent_rank]
-        from orders selecto_root
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2411,12 +2166,7 @@ select selecto_root.id, selecto_root.customer_id, selecto_root.total, COUNT(*) O
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.customer_id, selecto_root.total, COUNT(*) OVER (PARTITION BY selecto_root.customer_id) AS [customer_order_count]
-        from orders selecto_root
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2495,19 +2245,7 @@ select selecto_root.order_number, selecto_root.customer_id, selecto_root.status,
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.customer_id, selecto_root.status, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.customer_id in (
-        select subq_root_customers.id
-        from customers subq_root_customers
-        where (( subq_root_customers.tier = @p1 ))
-      ) ))
-
-        order by selecto_root.total desc
-```
-
-**Params:** `["gold"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2585,17 +2323,7 @@ select selecto_root.name, delivered_orders.order_number, delivered_orders.total
 
 ### MSSQL
 
-```sql
-select selecto_root.name, delivered_orders.order_number, delivered_orders.total
-        from customers selecto_root left join (
-        select subq_root_orders_delivered_orders.customer_id, subq_root_orders_delivered_orders.order_number, subq_root_orders_delivered_orders.total
-        from orders subq_root_orders_delivered_orders
-        where (( subq_root_orders_delivered_orders.status = @p1 ))
-      ) delivered_orders on selecto_root.id = delivered_orders.customer_id
-        order by selecto_root.name asc
-```
-
-**Params:** `["delivered"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2663,15 +2391,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.total
-        from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = 'gold') ))
-
-        order by selecto_root.total desc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2753,19 +2473,7 @@ select selecto_root.name
 
 ### MSSQL
 
-```sql
-select selecto_root.name
-        from products selecto_root left join (
-        select subq_root_reviews_reviewed_products.product_id
-        from reviews subq_root_reviews_reviewed_products
-        group by subq_root_reviews_reviewed_products.product_id
-      ) reviewed_products on selecto_root.id = reviewed_products.product_id
-        where (( reviewed_products.product_id is null ))
-
-        order by selecto_root.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2851,19 +2559,7 @@ select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.customer_id in (
-        select subq_root_customers.id
-        from customers subq_root_customers
-        where (( subq_root_customers.tier = @p1 ))
-      ) ))
-
-        order by selecto_root.total desc
-```
-
-**Params:** `["silver"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -2933,15 +2629,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.total
-        from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = @p1) ))
-
-        order by selecto_root.total desc
-```
-
-**Params:** `["gold"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -3023,19 +2711,7 @@ select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.customer_id in (
-        select subq_root_customers.id
-        from customers subq_root_customers
-        where (( subq_root_customers.tier = @p1 ))
-      ) ) and ( selecto_root.status = @p2 ))
-
-        order by selecto_root.total desc
-```
-
-**Params:** `["gold", "delivered"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -3121,19 +2797,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.total > all (
-        select subq_root_orders.total
-        from orders subq_root_orders
-        where (( subq_root_orders.status = @p1 ))
-      ) ))
-
-        order by selecto_root.total desc
-```
-
-**Params:** `["returned"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -3219,19 +2883,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.total < any (
-        select subq_root_orders.total
-        from orders subq_root_orders
-        where (( subq_root_orders.status = @p1 ))
-      ) ))
-
-        order by selecto_root.total asc
-```
-
-**Params:** `["delivered"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -3301,15 +2953,7 @@ select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.status = @p1 ) and (not (  exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = @p2)  ) ))
-
-        order by selecto_root.total desc
-```
-
-**Params:** `["processing", "suspended"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -3383,17 +3027,7 @@ UNION
 
 ### MSSQL
 
-```sql
-(
-        select selecto_root.name, selecto_root.tier
-        from customers selecto_root)
-UNION
-(
-        select selecto_root.name, selecto_root.tier
-        from vendors selecto_root)
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -3469,17 +3103,7 @@ UNION ALL
 
 ### MSSQL
 
-```sql
-(
-        select selecto_root.order_number, selecto_root.total
-        from orders selecto_root)
-UNION ALL
-(
-        select selecto_root.order_number, selecto_root.total
-        from archived_orders selecto_root)
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -3555,17 +3179,7 @@ INTERSECT
 
 ### MSSQL
 
-```sql
-(
-        select selecto_root.id, selecto_root.name
-        from premium_customers selecto_root)
-INTERSECT
-(
-        select selecto_root.id, selecto_root.name
-        from active_customers selecto_root)
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -3641,17 +3255,7 @@ EXCEPT
 
 ### MSSQL
 
-```sql
-(
-        select selecto_root.id, selecto_root.name
-        from customers selecto_root)
-EXCEPT
-(
-        select selecto_root.id, selecto_root.name
-        from blocked_customers selecto_root)
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -3743,21 +3347,7 @@ INTERSECT
 
 ### MSSQL
 
-```sql
-((
-        select selecto_root.id, selecto_root.name
-        from premium_customers selecto_root)
-UNION
-(
-        select selecto_root.id, selecto_root.name
-        from active_customers selecto_root))
-INTERSECT
-(
-        select selecto_root.id, selecto_root.name
-        from customers selecto_root)
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -3827,17 +3417,7 @@ INTERSECT ALL
 
 ### MSSQL
 
-```sql
-(
-        select selecto_root.id, selecto_root.name
-        from premium_customers selecto_root)
-INTERSECT ALL
-(
-        select selecto_root.id, selecto_root.name
-        from active_customers selecto_root)
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -3903,17 +3483,7 @@ EXCEPT ALL
 
 ### MSSQL
 
-```sql
-(
-        select selecto_root.id, selecto_root.name
-        from customers selecto_root)
-EXCEPT ALL
-(
-        select selecto_root.id, selecto_root.name
-        from blocked_customers selecto_root)
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -3989,17 +3559,7 @@ UNION
 
 ### MSSQL
 
-```sql
-(
-        select selecto_root.name, selecto_root.tier
-        from customers selecto_root)
-UNION
-(
-        select selecto_root.company_name, selecto_root.segment
-        from vendor_contacts selecto_root)
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4067,15 +3627,7 @@ select selecto_root.order_number, customer.name, selecto_root.status
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, customer.name, selecto_root.status
-        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        where (( customer.id is not null ) and ( selecto_root.status NOT IN (@p1, @p2) ))
-
-        order by selecto_root.order_number asc
-```
-
-**Params:** `["cancelled", "returned"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4141,15 +3693,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.total
-        from orders selecto_root
-        where (((((( selecto_root.status = @p1 ) or ( selecto_root.status = @p2 ))) and ( selecto_root.total > @p3 ))))
-
-        order by selecto_root.total desc
-```
-
-**Params:** `["processing", "shipped", 100]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4215,15 +3759,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.total between @p1 and @p2 ) and ( selecto_root.status IN (@p3, @p4, @p5) ))
-
-        order by selecto_root.order_number asc
-```
-
-**Params:** `[100, 500, "processing", "shipped", "delivered"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4281,7 +3817,7 @@ select selecto_root.name, selecto_root.sku
 
 ### MSSQL
 
-_Unavailable:_ `Adapter does not support the requested SQL fragment`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4339,15 +3875,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.total
-        from orders selecto_root
-        where ((not (  selecto_root.status = @p1  ) ) and ( selecto_root.total > @p2 ))
-
-        order by selecto_root.total desc
-```
-
-**Params:** `["cancelled", 50]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4413,7 +3941,7 @@ select selecto_root.name, selecto_root.tags
 
 ### MSSQL
 
-_Unavailable:_ `SQL Server does not support this collection operation`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4471,15 +3999,7 @@ select selecto_root.name, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '
 
 ### MSSQL
 
-```sql
-select selecto_root.name, JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone')
-        from products selecto_root
-        where (( (JSON_QUERY([selecto_root].[metadata], '$.warehouse.zone') IS NOT NULL OR JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone') IS NOT NULL) ))
-
-        order by selecto_root.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4553,19 +4073,7 @@ select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.customer_id in (
-        select subq_root_customers.id
-        from customers subq_root_customers
-        where (( subq_root_customers.tier = @p1 ))
-      ) ) and ( selecto_root.status = @p2 ))
-
-        order by selecto_root.total desc
-```
-
-**Params:** `["platinum", "processing"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4639,15 +4147,7 @@ select selecto_root.id, selecto_root.order_number, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.order_number, selecto_root.total
-        from orders selecto_root
-        order by selecto_root.id asc
-
-        offset 50 rows fetch next 25 rows only
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4722,17 +4222,7 @@ select selecto_root.id, selecto_root.order_number, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.order_number, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.id > @p1 ))
-
-        order by selecto_root.id asc
-
-        offset 0 rows fetch next 25 rows only
-```
-
-**Params:** `[1000]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4808,17 +4298,7 @@ select selecto_root.id, selecto_root.order_number, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.order_number, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.id < @p1 ))
-
-        order by selecto_root.id desc
-
-        offset 0 rows fetch next 20 rows only
-```
-
-**Params:** `[5000]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4890,15 +4370,7 @@ select selecto_root.order_number, customer.name, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, customer.name, selecto_root.total
-        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        order by customer.name asc, selecto_root.order_number asc
-
-        offset 30 rows fetch next 15 rows only
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -4973,17 +4445,7 @@ select selecto_root.id, selecto_root.order_number, selecto_root.inserted_at, sel
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.order_number, selecto_root.inserted_at, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.inserted_at > @p1 ))
-
-        order by selecto_root.inserted_at asc, selecto_root.id asc
-
-        offset 0 rows fetch next 25 rows only
-```
-
-**Params:** `[~N[2024-01-15 00:00:00]]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5055,15 +4517,7 @@ select selecto_root.id, selecto_root.order_number, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.order_number, selecto_root.total
-        from orders selecto_root
-        order by selecto_root.total desc, selecto_root.id desc
-
-        offset 40 rows fetch next 20 rows only
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5150,19 +4604,7 @@ offset 20
 
 ### MSSQL
 
-```sql
-(
-        select selecto_root.order_number, selecto_root.total
-        from orders selecto_root)
-UNION ALL
-(
-        select selecto_root.order_number, selecto_root.total
-        from archived_orders selecto_root)
-ORDER BY 1 asc
-offset 20 rows fetch next 20 rows only
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5241,17 +4683,7 @@ select selecto_root.id, selecto_root.order_number, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.order_number, selecto_root.total
-        from orders selecto_root
-        where (((( selecto_root.total < @p1 ) or ((( selecto_root.total = @p2 ) and ( selecto_root.id < @p3 ))))))
-
-        order by selecto_root.total desc, selecto_root.id desc
-
-        offset 0 rows fetch next 20 rows only
-```
-
-**Params:** `[1000, 1000, 500]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5319,15 +4751,7 @@ select selecto_root.name, selecto_root.sku, JSON_UNQUOTE(JSON_EXTRACT(`selecto_r
 
 ### MSSQL
 
-```sql
-select selecto_root.name, selecto_root.sku, JSON_VALUE([metadata], '$.price_band') AS [price_band]
-        from products selecto_root
-        where (( JSON_VALUE([metadata], '$.price_band') = 'premium' ))
-
-        order by selecto_root.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5385,15 +4809,7 @@ select selecto_root.name, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '
 
 ### MSSQL
 
-```sql
-select selecto_root.name, JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone')
-        from products selecto_root
-        where (( (JSON_QUERY([selecto_root].[metadata], '$.warehouse.zone') IS NOT NULL OR JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone') IS NOT NULL) ) and ( JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone') = @p1 ))
-
-        order by selecto_root.name asc
-```
-
-**Params:** `["A1"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5451,7 +4867,7 @@ select selecto_root.name, selecto_root.tags
 
 ### MSSQL
 
-_Unavailable:_ `SQL Server does not support this collection operation`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5509,15 +4925,7 @@ select selecto_root.name, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '
 
 ### MSSQL
 
-```sql
-select selecto_root.name, JSON_VALUE([metadata], '$.stock.quantity') AS [stock_quantity]
-        from products selecto_root
-        where (( (JSON_QUERY([metadata], '$.stock.quantity') IS NOT NULL OR JSON_VALUE([metadata], '$.stock.quantity') IS NOT NULL) ))
-
-        order by selecto_root.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5567,13 +4975,7 @@ select selecto_root.name, selecto_root.sku, JSON_UNQUOTE(JSON_EXTRACT(`selecto_r
 
 ### MSSQL
 
-```sql
-select selecto_root.name, selecto_root.sku, JSON_VALUE([metadata], '$.warehouse.zone') AS [warehouse_zone]
-        from products selecto_root
-        order by JSON_VALUE([metadata], '$.warehouse.zone') asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5631,7 +5033,7 @@ select selecto_root.name, selecto_root.tags
 
 ### MSSQL
 
-_Unavailable:_ `SQL Server does not support this collection operation`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5689,15 +5091,7 @@ select selecto_root.name, selecto_root.sku, JSON_UNQUOTE(JSON_EXTRACT(`selecto_r
 
 ### MSSQL
 
-```sql
-select selecto_root.name, selecto_root.sku, JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone')
-        from products selecto_root
-        where (( JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone') = @p1 ) and ( selecto_root.active = @p2 ))
-
-        order by selecto_root.name asc
-```
-
-**Params:** `["A1", true]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5747,13 +5141,7 @@ select selecto_root.name, selecto_root.sku, JSON_UNQUOTE(JSON_EXTRACT(`selecto_r
 
 ### MSSQL
 
-```sql
-select selecto_root.name, selecto_root.sku, JSON_VALUE([metadata], '$.warehouse.zone') AS [warehouse_zone], JSON_VALUE([metadata], '$.stock.quantity') AS [stock_quantity]
-        from products selecto_root
-        order by selecto_root.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5803,7 +5191,7 @@ select selecto_root.name, selecto_root.email, (SELECT JSON_ARRAYAGG(JSON_OBJECT(
 
 ### MSSQL
 
-_Unavailable:_ `SQL Server does not support this JSON operation`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5869,17 +5257,7 @@ select selecto_root.product_name, selecto_root.quantity
 
 ### MSSQL
 
-```sql
-select selecto_root.product_name, selecto_root.quantity
-        from orders selecto_root
-        where (( exists (select 1 from (
-        select orders.order_id
-        from events selecto_root left join attendees attendees on attendees.event_id = selecto_root.event_id left join orders orders on orders.attendee_id = attendees.attendee_id
-        where (( selecto_root.event_id = @p1 ))
-      ) selecto_retarget_context where selecto_retarget_context.order_id = selecto_root.order_id) ))
-```
-
-**Params:** `[1000]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -5955,17 +5333,7 @@ select selecto_root.product_name, selecto_root.quantity
 
 ### MSSQL
 
-```sql
-select selecto_root.product_name, selecto_root.quantity
-        from orders selecto_root
-        where (( selecto_root.order_id in (
-        select orders.order_id
-        from events subq_root_events left join attendees attendees on attendees.event_id = subq_root_events.event_id left join orders orders on orders.attendee_id = attendees.attendee_id
-        where (( subq_root_events.event_id = @p1 ))
-      ) ))
-```
-
-**Params:** `[2000]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6025,7 +5393,7 @@ select selecto_root.name, selecto_root.email, (SELECT JSON_ARRAYAGG(sub_orders.`
 
 ### MSSQL
 
-_Unavailable:_ `SQL Server does not support this JSON operation`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6075,13 +5443,7 @@ select selecto_root.name, selecto_root.email, (SELECT count(*) FROM orders sub_o
 
 ### MSSQL
 
-```sql
-select selecto_root.name, selecto_root.email, (SELECT count(*) FROM orders sub_orders WHERE sub_orders.[attendee_id] = selecto_root.[attendee_id]) AS [order_count]
-        from attendees selecto_root
-        order by selecto_root.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6153,17 +5515,7 @@ select selecto_root.name, selecto_root.tier, processing_orders_member.order_numb
 
 ### MSSQL
 
-```sql
-select selecto_root.name, selecto_root.tier, processing_orders_member.order_number
-        from customers selecto_root left join (
-        select subq_root_orders_processing_orders_member.customer_id, subq_root_orders_processing_orders_member.order_number, subq_root_orders_processing_orders_member.total
-        from orders subq_root_orders_processing_orders_member
-        where (( subq_root_orders_processing_orders_member.status = @p1 ))
-      ) processing_orders_member on selecto_root.id = processing_orders_member.customer_id
-        order by selecto_root.name asc
-```
-
-**Params:** `["processing"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6255,21 +5607,7 @@ WITH delivered_totals (id, total) AS (
 
 ### MSSQL
 
-```sql
-WITH delivered_totals (id, total) AS (
-
-        select cte_delivered_totals.id, cte_delivered_totals.total
-        from orders cte_delivered_totals
-        where (( cte_delivered_totals.status = @p1 ))
-
-)
-
-        select selecto_root.order_number, customer.name, delivered_totals.total
-        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id left join delivered_totals delivered_totals on delivered_totals.id = selecto_root.id
-        order by selecto_root.order_number asc
-```
-
-**Params:** `["delivered"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6365,21 +5703,7 @@ EXCEPT
 
 ### MSSQL
 
-```sql
-((
-        select selecto_root.order_number, selecto_root.total
-        from orders selecto_root)
-UNION ALL
-(
-        select selecto_root.order_number, selecto_root.total
-        from archived_orders selecto_root))
-EXCEPT
-(
-        select selecto_root.order_number, selecto_root.total
-        from archived_orders selecto_root)
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6451,15 +5775,7 @@ select selecto_root.customer_id, selecto_root.name, selecto_root.tier
 
 ### MSSQL
 
-```sql
-select selecto_root.customer_id, selecto_root.name, selecto_root.tier
-        from active_customers_view selecto_root
-        where (( selecto_root.tier = @p1 ))
-
-        order by selecto_root.name asc
-```
-
-**Params:** `["premium"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6517,13 +5833,7 @@ select selecto_root.order_number, selecto_root.status, customer.name
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.status, customer.name
-        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        order by selecto_root.order_number asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6579,7 +5889,7 @@ select selecto_root.name, selecto_root.email, (SELECT JSON_ARRAYAGG(JSON_OBJECT(
 
 ### MSSQL
 
-_Unavailable:_ `SQL Server does not support this JSON operation`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6637,15 +5947,7 @@ select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total
-        from orders selecto_root
-        where (( ( selecto_root.inserted_at >= @p1  and  selecto_root.inserted_at < @p2 ) ))
-
-        order by selecto_root.inserted_at asc
-```
-
-**Params:** `[~N[2024-01-01 00:00:00], ~N[2024-02-01 00:00:00]]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6703,13 +6005,7 @@ select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, 
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS [running_total]
-        from orders selecto_root
-        order by selecto_root.inserted_at asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6765,13 +6061,7 @@ select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), s
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), selecto_root.total
-        from orders selecto_root
-        order by selecto_root.inserted_at asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6827,13 +6117,7 @@ select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, 
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS [trailing_avg_total]
-        from orders selecto_root
-        order by selecto_root.inserted_at asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6889,13 +6173,7 @@ select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, 
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, LAG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS [previous_total]
-        from orders selecto_root
-        order by selecto_root.inserted_at asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -6951,13 +6229,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.inserted_at,
 
 ### MSSQL
 
-```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.status ORDER BY selecto_root.inserted_at ASC) AS [status_running_total]
-        from orders selecto_root
-        order by selecto_root.inserted_at asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7029,17 +6301,7 @@ select selecto_root.id, selecto_root.order_number, selecto_root.inserted_at, sel
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.order_number, selecto_root.inserted_at, selecto_root.total
-        from orders selecto_root
-        where (((( selecto_root.inserted_at < @p1 ) or ((( selecto_root.inserted_at = @p2 ) and ( selecto_root.id < @p3 ))))))
-
-        order by selecto_root.inserted_at desc, selecto_root.id desc
-
-        offset 0 rows fetch next 25 rows only
-```
-
-**Params:** `[~N[2024-02-01 00:00:00], ~N[2024-02-01 00:00:00], 2000]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7123,19 +6385,7 @@ limit 50
 
 ### MSSQL
 
-```sql
-(
-        select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total
-        from orders selecto_root)
-UNION ALL
-(
-        select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total
-        from archived_orders selecto_root)
-ORDER BY 2 desc
-offset 0 rows fetch next 50 rows only
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7205,15 +6455,7 @@ select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), cou
 
 ### MSSQL
 
-```sql
-select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), count(*)
-        from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at)
-
-        order by date_trunc('day', selecto_root.inserted_at) asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7279,15 +6521,7 @@ select date_trunc('day', selecto_root.inserted_at), selecto_root.status, count(*
 
 ### MSSQL
 
-```sql
-select date_trunc('day', selecto_root.inserted_at), selecto_root.status, count(*)
-        from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at), selecto_root.status
-
-        order by date_trunc('day', selecto_root.inserted_at) asc, selecto_root.status asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7353,15 +6587,7 @@ select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserte
 
 ### MSSQL
 
-```sql
-select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LAG(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS [previous_order_at]
-        from orders selecto_root
-        where (( selecto_root.customer_id is not null ))
-
-        order by selecto_root.customer_id asc, selecto_root.inserted_at asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7427,15 +6653,7 @@ select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserte
 
 ### MSSQL
 
-```sql
-select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LEAD(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS [next_order_at]
-        from orders selecto_root
-        where (( selecto_root.customer_id is not null ))
-
-        order by selecto_root.customer_id asc, selecto_root.inserted_at asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7509,17 +6727,7 @@ select selecto_root.customer_id, MIN(selecto_root.inserted_at)
 
 ### MSSQL
 
-```sql
-select selecto_root.customer_id, MIN(selecto_root.inserted_at)
-        from orders selecto_root
-        where (( selecto_root.customer_id is not null ))
-
-        group by selecto_root.customer_id
-
-        order by selecto_root.customer_id asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7587,15 +6795,7 @@ select date_trunc('month', selecto_root.cohort_start), count(*)
 
 ### MSSQL
 
-```sql
-select date_trunc('month', selecto_root.cohort_start), count(*)
-        from first_order_cohorts selecto_root
-        group by date_trunc('month', selecto_root.cohort_start)
-
-        order by date_trunc('month', selecto_root.cohort_start) asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7661,15 +6861,7 @@ select selecto_root.cohort_start, orders.status, COUNT(orders.id)
 
 ### MSSQL
 
-```sql
-select selecto_root.cohort_start, orders.status, COUNT(orders.id)
-        from first_order_cohorts selecto_root left join orders orders on orders.customer_id = selecto_root.customer_id
-        group by selecto_root.cohort_start, orders.status
-
-        order by selecto_root.cohort_start asc, orders.status asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7727,13 +6919,7 @@ select selecto_root.customer_id, selecto_root.cohort_start, orders.order_number,
 
 ### MSSQL
 
-```sql
-select selecto_root.customer_id, selecto_root.cohort_start, orders.order_number, orders.inserted_at, ROW_NUMBER() OVER (PARTITION BY selecto_root.customer_id ORDER BY orders.inserted_at ASC) AS [cohort_order_number]
-        from first_order_cohorts selecto_root left join orders orders on orders.customer_id = selecto_root.customer_id
-        order by selecto_root.customer_id asc, orders.inserted_at asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7797,15 +6983,7 @@ select selecto_root.id, selecto_root.name
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.name
-        from locations selecto_root
-        where (( ST_DWithin(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326), 1000) ))
-
-        order by selecto_root.id asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7871,15 +7049,7 @@ select selecto_root.id, selecto_root.name
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.name
-        from locations selecto_root
-        where (( exists (SELECT 1 FROM regions r WHERE ST_Intersects(selecto_root.geom, r.geom)) ))
-
-        order by selecto_root.id asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -7945,15 +7115,7 @@ select selecto_root.id, selecto_root.name
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.name
-        from locations selecto_root
-        where (( ST_Contains(ST_GeomFromText('POLYGON((-74.02 40.70, -73.95 40.70, -73.95 40.78, -74.02 40.78, -74.02 40.70))', 4326), selecto_root.geom) ))
-
-        order by selecto_root.id asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -8019,15 +7181,7 @@ select selecto_root.id, selecto_root.name
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.name
-        from locations selecto_root
-        where (( selecto_root.geom && ST_MakeEnvelope(-74.05, 40.68, -73.90, 40.82, 4326) ))
-
-        order by selecto_root.id asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -8093,15 +7247,7 @@ select selecto_root.id, selecto_root.name
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.name
-        from locations selecto_root
-        where (( ST_Intersects(selecto_root.geom, ST_Buffer(ST_SetSRID(ST_MakePoint(-73.98, 40.75), 4326), 0.01)) ))
-
-        order by selecto_root.id asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -8167,15 +7313,7 @@ select selecto_root.id, selecto_root.name, ST_Distance(selecto_root.geom, ST_Set
 
 ### MSSQL
 
-```sql
-select selecto_root.id, selecto_root.name, ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326))
-        from locations selecto_root
-        order by ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326)) asc
-
-        offset 0 rows fetch next 10 rows only
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -8241,15 +7379,7 @@ select ST_GeometryType(selecto_root.geom), count(*)
 
 ### MSSQL
 
-```sql
-select ST_GeometryType(selecto_root.geom), count(*)
-        from locations selecto_root
-        group by ST_GeometryType(selecto_root.geom)
-
-        order by ST_GeometryType(selecto_root.geom) asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -8291,7 +7421,7 @@ _Unavailable:_ `adapter placeholder count does not match the finalized parameter
 
 ### MSSQL
 
-_Unavailable:_ `adapter placeholder count does not match the finalized parameter count`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -8377,20 +7507,7 @@ WITH order_totals (id, total) AS (
 
 ### MSSQL
 
-```sql
-WITH order_totals (id, total) AS (
-
-        select cte_order_totals.id, cte_order_totals.total
-        from orders cte_order_totals
-        where (( cte_order_totals.status = @p1 ))
-
-)
-
-        select selecto_root.order_number, order_totals.total
-        from orders selecto_root left join order_totals order_totals on order_totals.id = selecto_root.id
-```
-
-**Params:** `["delivered"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -8497,24 +7614,7 @@ WITH RECURSIVE order_chain (id, status) AS (
 
 ### MSSQL
 
-```sql
-WITH RECURSIVE order_chain (id, status) AS (
-
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-        where (( cte_order_chain.status = @p1 ))
-
-    UNION ALL
-
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-)
-
-        select selecto_root.order_number, order_chain.status
-        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id
-```
-
-**Params:** `["processing"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -8621,23 +7721,7 @@ WITH order_totals (id, total) AS (
 
 ### MSSQL
 
-```sql
-WITH order_totals (id, total) AS (
-
-        select cte_order_totals.id, cte_order_totals.total
-        from orders cte_order_totals
-),
-    customer_spend (customer_id, total) AS (
-
-        select cte_customer_spend.customer_id, cte_customer_spend.total
-        from orders cte_customer_spend
-)
-
-        select selecto_root.order_number, order_totals.total, customer_spend.total
-        from orders selecto_root left join order_totals order_totals on order_totals.id = selecto_root.id left join customer_spend customer_spend on customer_spend.customer_id = selecto_root.customer_id
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -8707,14 +7791,7 @@ WITH status_labels AS (SELECT 'processing' AS "status", 'In Progress' AS "status
 
 ### MSSQL
 
-```sql
-WITH status_labels ("status", "status_label") AS (VALUES ('processing', 'In Progress'), ('shipped', 'In Transit'), ('delivered', 'Completed'))
-
-        select selecto_root.order_number, status_labels.status_label
-        from orders selecto_root left join status_labels status_labels on status_labels.status = selecto_root.status
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -8791,18 +7868,7 @@ WITH order_totals (id, total) AS (
 
 ### MSSQL
 
-```sql
-WITH order_totals (id, total) AS (
-
-        select cte_order_totals.id, cte_order_totals.total
-        from orders cte_order_totals
-)
-
-        select selecto_root.order_number, order_totals.total
-        from orders selecto_root left join order_totals order_totals on order_totals.id = selecto_root.id
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -8867,14 +7933,7 @@ WITH status_labels AS (SELECT 'processing' AS "status", 'In Progress' AS "status
 
 ### MSSQL
 
-```sql
-WITH status_labels ("status", "status_label") AS (VALUES ('processing', 'In Progress'), ('shipped', 'In Transit'))
-
-        select selecto_root.order_number, status_labels.status_label
-        from orders selecto_root left join status_labels status_labels on status_labels.status = selecto_root.status
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -8975,24 +8034,7 @@ WITH RECURSIVE order_chain (id, status) AS (
 
 ### MSSQL
 
-```sql
-WITH RECURSIVE order_chain (id, status) AS (
-
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-        where (( cte_order_chain.status = @p1 ))
-
-    UNION ALL
-
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-)
-
-        select selecto_root.order_number, order_chain.status
-        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id
-```
-
-**Params:** `["processing"]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 
@@ -9063,14 +8105,7 @@ WITH status_labels AS (SELECT 'processing' AS "status", 'In Progress' AS "status
 
 ### MSSQL
 
-```sql
-WITH status_labels ("status", "status_label") AS (VALUES ('processing', 'In Progress'), ('shipped', 'In Transit'), ('delivered', 'Completed'))
-
-        select selecto_root.order_number, selecto_root.status, status_labels.status_label
-        from orders selecto_root left join status_labels status_labels on status_labels.status = selecto_root.status
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate private adapter`
 
 ### DuckDB
 

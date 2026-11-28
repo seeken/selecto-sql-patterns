@@ -25,7 +25,7 @@
       "key": "duckdb"
     }
   ],
-  "generated_at": "2026-11-28T02:37:09Z",
+  "generated_at": "2026-11-28T04:36:36Z",
   "patterns": {
     "C004": {
       "duckdb": {
@@ -39,9 +39,8 @@
         "sql": "WITH status_labels AS (SELECT 'processing' AS \"status\", 'In Progress' AS \"status_label\" UNION ALL SELECT 'shipped' AS \"status\", 'In Transit' AS \"status_label\" UNION ALL SELECT 'delivered' AS \"status\", 'Completed' AS \"status_label\")\n\n        select selecto_root.order_number, status_labels.status_label\n        from orders selecto_root left join status_labels status_labels on status_labels.status = selecto_root.status"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "WITH status_labels (\"status\", \"status_label\") AS (VALUES ('processing', 'In Progress'), ('shipped', 'In Transit'), ('delivered', 'Completed'))\n\n        select selecto_root.order_number, status_labels.status_label\n        from orders selecto_root left join status_labels status_labels on status_labels.status = selecto_root.status"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -71,9 +70,8 @@
         "sql": "select selecto_root.name\n        from products selecto_root left join (\n        select subq_root_reviews_reviewed_products.product_id\n        from reviews subq_root_reviews_reviewed_products\n        group by subq_root_reviews_reviewed_products.product_id\n      ) reviewed_products on selecto_root.id = reviewed_products.product_id\n        where (( reviewed_products.product_id is null ))\n      \n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.name\n        from products selecto_root left join (\n        select subq_root_reviews_reviewed_products.product_id\n        from reviews subq_root_reviews_reviewed_products\n        group by subq_root_reviews_reviewed_products.product_id\n      ) reviewed_products on selecto_root.id = reviewed_products.product_id\n        where (( reviewed_products.product_id is null ))\n      \n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -109,12 +107,8 @@
         "sql": "select selecto_root.order_number, selecto_root.customer_id, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.customer_id in (\n        select subq_root_customers.id\n        from customers subq_root_customers\n        where (( subq_root_customers.tier = ? ))\n      ) ) and ( selecto_root.status = ? ))\n      \n        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "gold",
-          "delivered"
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.customer_id, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.customer_id in (\n        select subq_root_customers.id\n        from customers subq_root_customers\n        where (( subq_root_customers.tier = @p1 ))\n      ) ) and ( selecto_root.status = @p2 ))\n      \n        order by selecto_root.total desc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -153,9 +147,8 @@
         "sql": "WITH status_labels AS (SELECT 'processing' AS \"status\", 'In Progress' AS \"status_label\" UNION ALL SELECT 'shipped' AS \"status\", 'In Transit' AS \"status_label\")\n\n        select selecto_root.order_number, status_labels.status_label\n        from orders selecto_root left join status_labels status_labels on status_labels.status = selecto_root.status"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "WITH status_labels (\"status\", \"status_label\") AS (VALUES ('processing', 'In Progress'), ('shipped', 'In Transit'))\n\n        select selecto_root.order_number, status_labels.status_label\n        from orders selecto_root left join status_labels status_labels on status_labels.status = selecto_root.status"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -185,9 +178,8 @@
         "sql": "select selecto_root.first_name, selecto_root.department, selecto_root.salary, ROW_NUMBER() OVER (PARTITION BY selecto_root.department ORDER BY CASE WHEN selecto_root.salary IS NULL THEN 0 ELSE 1 END ASC, selecto_root.salary DESC) AS `department_salary_rank`\n        from employees selecto_root"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.first_name, selecto_root.department, selecto_root.salary, ROW_NUMBER() OVER (PARTITION BY selecto_root.department ORDER BY selecto_root.salary DESC) AS [department_salary_rank]\n        from employees selecto_root"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -217,9 +209,8 @@
         "sql": "(\n        select selecto_root.id, selecto_root.name\n        from customers selecto_root)\nEXCEPT\n(\n        select selecto_root.id, selecto_root.name\n        from blocked_customers selecto_root)"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "(\n        select selecto_root.id, selecto_root.name\n        from customers selecto_root)\nEXCEPT\n(\n        select selecto_root.id, selecto_root.name\n        from blocked_customers selecto_root)"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -249,9 +240,8 @@
         "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END ASC, selecto_root.id ASC) AS `running_total`\n        from orders selecto_root"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS [running_total]\n        from orders selecto_root"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -285,11 +275,8 @@
         "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.total < any (\n        select subq_root_orders.total\n        from orders subq_root_orders\n        where (( subq_root_orders.status = ? ))\n      ) ))\n      \n        order by CASE WHEN selecto_root.total IS NULL THEN 1 ELSE 0 END asc, selecto_root.total asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "delivered"
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.total < any (\n        select subq_root_orders.total\n        from orders subq_root_orders\n        where (( subq_root_orders.status = @p1 ))\n      ) ))\n      \n        order by selecto_root.total asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -325,9 +312,8 @@
         "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.total\n        from orders selecto_root\n        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc, CASE WHEN selecto_root.id IS NULL THEN 0 ELSE 1 END asc, selecto_root.id desc\n      \n        limit 20\n        offset 40"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.total\n        from orders selecto_root\n        order by selecto_root.total desc, selecto_root.id desc\n      \n        offset 40 rows fetch next 20 rows only"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -358,7 +344,7 @@
         "status": "unsupported"
       },
       "mssql": {
-        "error": "adapter placeholder count does not match the finalized parameter count",
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unsupported"
       },
       "mysql": {
@@ -389,9 +375,8 @@
         "sql": "WITH order_totals (id, total) AS (\n    \n        select cte_order_totals.id, cte_order_totals.total\n        from orders cte_order_totals\n)\n\n        select selecto_root.order_number, order_totals.total\n        from orders selecto_root left join order_totals order_totals on order_totals.id = selecto_root.id"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "WITH order_totals (id, total) AS (\n    \n        select cte_order_totals.id, cte_order_totals.total\n        from orders cte_order_totals\n)\n\n        select selecto_root.order_number, order_totals.total\n        from orders selecto_root left join order_totals order_totals on order_totals.id = selecto_root.id"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -421,9 +406,8 @@
         "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( ST_Contains(ST_GeomFromText('POLYGON((-74.02 40.70, -73.95 40.70, -73.95 40.78, -74.02 40.78, -74.02 40.70))', 4326), selecto_root.geom) ))\n      \n        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( ST_Contains(ST_GeomFromText('POLYGON((-74.02 40.70, -73.95 40.70, -73.95 40.78, -74.02 40.78, -74.02 40.70))', 4326), selecto_root.geom) ))\n      \n        order by selecto_root.id asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -453,9 +437,8 @@
         "sql": "(\n        select selecto_root.id, selecto_root.name\n        from customers selecto_root)\nEXCEPT ALL\n(\n        select selecto_root.id, selecto_root.name\n        from blocked_customers selecto_root)"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "(\n        select selecto_root.id, selecto_root.name\n        from customers selecto_root)\nEXCEPT ALL\n(\n        select selecto_root.id, selecto_root.name\n        from blocked_customers selecto_root)"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -484,9 +467,8 @@
         "sql": "select customer.name, count(*)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        group by customer.name\n      \n        order by CASE WHEN MIN(customer.name) IS NULL THEN 1 ELSE 0 END asc, MIN(customer.name) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select customer.name, count(*)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        group by customer.name\n      \n        order by customer.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -520,11 +502,8 @@
         "sql": "select customer.tier, AVG(selecto_root.total)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        where (( selecto_root.status = ? ))\n      \n        group by customer.tier\n      \n        order by CASE WHEN MIN(customer.tier) IS NULL THEN 1 ELSE 0 END asc, MIN(customer.tier) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "delivered"
-        ],
-        "sql": "select customer.tier, AVG(selecto_root.total)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        where (( selecto_root.status = @p1 ))\n      \n        group by customer.tier\n      \n        order by customer.tier asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -560,9 +539,8 @@
         "sql": "(\n        select selecto_root.name, selecto_root.tier\n        from customers selecto_root)\nUNION\n(\n        select selecto_root.name, selecto_root.tier\n        from vendors selecto_root)"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "(\n        select selecto_root.name, selecto_root.tier\n        from customers selecto_root)\nUNION\n(\n        select selecto_root.name, selecto_root.tier\n        from vendors selecto_root)"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -592,9 +570,8 @@
         "sql": "select selecto_root.id, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END ASC, selecto_root.id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS `moving_avg_total`\n        from orders selecto_root"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS [moving_avg_total]\n        from orders selecto_root"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -624,9 +601,8 @@
         "sql": "select selecto_root.name\n        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id\n        where (( reviews.id is null ))\n      \n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.name\n        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id\n        where (( reviews.id is null ))\n      \n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -656,9 +632,8 @@
         "sql": "select selecto_root.name, COUNT(reviews.id), AVG(reviews.rating)\n        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id\n        group by selecto_root.name\n      \n        order by CASE WHEN MIN(selecto_root.name) IS NULL THEN 1 ELSE 0 END asc, MIN(selecto_root.name) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.name, COUNT(reviews.id), AVG(reviews.rating)\n        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id\n        group by selecto_root.name\n      \n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -688,9 +663,8 @@
         "sql": "select selecto_root.name, selecto_root.email, (SELECT count(*) FROM orders sub_orders WHERE sub_orders.`attendee_id` = selecto_root.`attendee_id`) AS `order_count`\n        from attendees selecto_root\n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.name, selecto_root.email, (SELECT count(*) FROM orders sub_orders WHERE sub_orders.[attendee_id] = selecto_root.[attendee_id]) AS [order_count]\n        from attendees selecto_root\n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -720,9 +694,8 @@
         "sql": "select selecto_root.order_number, `customer:alias_a`.name, `customer:alias_b`.tier\n        from orders selecto_root left join customers `customer:alias_a` on `customer:alias_a`.id = selecto_root.customer_id left join customers `customer:alias_b` on `customer:alias_b`.id = selecto_root.customer_id"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, [customer:alias_a].name, [customer:alias_b].tier\n        from orders selecto_root left join customers [customer:alias_a] on [customer:alias_a].id = selecto_root.customer_id left join customers [customer:alias_b] on [customer:alias_b].id = selecto_root.customer_id"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -756,11 +729,8 @@
         "sql": "select selecto_root.name, selecto_root.tier, processing_orders.order_number\n        from customers selecto_root left join (\n        select subq_root_orders_processing_orders.customer_id, subq_root_orders_processing_orders.order_number\n        from orders subq_root_orders_processing_orders\n        where (( subq_root_orders_processing_orders.status = ? ))\n      ) processing_orders on selecto_root.id = processing_orders.customer_id\n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "processing"
-        ],
-        "sql": "select selecto_root.name, selecto_root.tier, processing_orders.order_number\n        from customers selecto_root left join (\n        select subq_root_orders_processing_orders.customer_id, subq_root_orders_processing_orders.order_number\n        from orders subq_root_orders_processing_orders\n        where (( subq_root_orders_processing_orders.status = @p1 ))\n      ) processing_orders on selecto_root.id = processing_orders.customer_id\n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -796,9 +766,8 @@
         "sql": "select selecto_root.order_number, customer.name, selecto_root.total\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        order by CASE WHEN customer.name IS NULL THEN 1 ELSE 0 END asc, customer.name asc, CASE WHEN selecto_root.order_number IS NULL THEN 1 ELSE 0 END asc, selecto_root.order_number asc\n      \n        limit 15\n        offset 30"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, customer.name, selecto_root.total\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        order by customer.name asc, selecto_root.order_number asc\n      \n        offset 30 rows fetch next 15 rows only"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -828,9 +797,8 @@
         "sql": "select selecto_root.cohort_start, orders.status, COUNT(orders.id)\n        from first_order_cohorts selecto_root left join orders orders on orders.customer_id = selecto_root.customer_id\n        group by selecto_root.cohort_start, orders.status\n      \n        order by CASE WHEN MIN(selecto_root.cohort_start) IS NULL THEN 1 ELSE 0 END asc, MIN(selecto_root.cohort_start) asc, CASE WHEN MIN(orders.status) IS NULL THEN 1 ELSE 0 END asc, MIN(orders.status) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.cohort_start, orders.status, COUNT(orders.id)\n        from first_order_cohorts selecto_root left join orders orders on orders.customer_id = selecto_root.customer_id\n        group by selecto_root.cohort_start, orders.status\n      \n        order by selecto_root.cohort_start asc, orders.status asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -864,11 +832,8 @@
         "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.id > ? ))\n      \n        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc\n      \n        limit 25"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          1000
-        ],
-        "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.id > @p1 ))\n      \n        order by selecto_root.id asc\n      \n        offset 0 rows fetch next 25 rows only"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -908,11 +873,8 @@
         "sql": "select selecto_root.order_number, selecto_root.customer_id, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.customer_id in (\n        select subq_root_customers.id\n        from customers subq_root_customers\n        where (( subq_root_customers.tier = ? ))\n      ) ))\n      \n        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "gold"
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.customer_id, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.customer_id in (\n        select subq_root_customers.id\n        from customers subq_root_customers\n        where (( subq_root_customers.tier = @p1 ))\n      ) ))\n      \n        order by selecto_root.total desc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -954,12 +916,8 @@
         "sql": "select selecto_root.order_number, selecto_root.customer_id, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.status = ? ) and (not (  exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = ?)  ) ))\n      \n        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "processing",
-          "suspended"
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.customer_id, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.status = @p1 ) and (not (  exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = @p2)  ) ))\n      \n        order by selecto_root.total desc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -996,11 +954,8 @@
         "status": "unsupported"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "delivered"
-        ],
-        "sql": "select selecto_root.name, delivered_stats.count\n        from products selecto_root OUTER APPLY (\n        select count(*)\n        from orders subq_root_orders\n        where (( subq_root_orders.status = @p1 ))\n      ) AS [delivered_stats]"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1033,9 +988,8 @@
         "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.total\n        from orders selecto_root\n        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc\n      \n        limit 25\n        offset 50"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.total\n        from orders selecto_root\n        order by selecto_root.id asc\n      \n        offset 50 rows fetch next 25 rows only"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1069,11 +1023,8 @@
         "sql": "WITH RECURSIVE order_chain (id, status) AS (\n    \n        select cte_order_chain.id, cte_order_chain.status\n        from orders cte_order_chain\n        where (( cte_order_chain.status = ? ))\n      \n    UNION ALL\n    \n        select cte_order_chain.id, cte_order_chain.status\n        from orders cte_order_chain\n)\n\n        select selecto_root.order_number, order_chain.status\n        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "processing"
-        ],
-        "sql": "WITH RECURSIVE order_chain (id, status) AS (\n    \n        select cte_order_chain.id, cte_order_chain.status\n        from orders cte_order_chain\n        where (( cte_order_chain.status = @p1 ))\n      \n    UNION ALL\n    \n        select cte_order_chain.id, cte_order_chain.status\n        from orders cte_order_chain\n)\n\n        select selecto_root.order_number, order_chain.status\n        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1109,9 +1060,8 @@
         "sql": "(\n        select selecto_root.name, selecto_root.tier\n        from customers selecto_root)\nUNION\n(\n        select selecto_root.company_name, selecto_root.segment\n        from vendor_contacts selecto_root)"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "(\n        select selecto_root.name, selecto_root.tier\n        from customers selecto_root)\nUNION\n(\n        select selecto_root.company_name, selecto_root.segment\n        from vendor_contacts selecto_root)"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1141,9 +1091,8 @@
         "sql": "(\n        select selecto_root.order_number, selecto_root.total\n        from orders selecto_root)\nUNION ALL\n(\n        select selecto_root.order_number, selecto_root.total\n        from archived_orders selecto_root)"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "(\n        select selecto_root.order_number, selecto_root.total\n        from orders selecto_root)\nUNION ALL\n(\n        select selecto_root.order_number, selecto_root.total\n        from archived_orders selecto_root)"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1179,12 +1128,8 @@
         "sql": "select selecto_root.order_number, customer.name, selecto_root.status\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        where (( customer.id is not null ) and ( selecto_root.status NOT IN (?, ?) ))\n      \n        order by CASE WHEN selecto_root.order_number IS NULL THEN 1 ELSE 0 END asc, selecto_root.order_number asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "cancelled",
-          "returned"
-        ],
-        "sql": "select selecto_root.order_number, customer.name, selecto_root.status\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        where (( customer.id is not null ) and ( selecto_root.status NOT IN (@p1, @p2) ))\n      \n        order by selecto_root.order_number asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1225,9 +1170,8 @@
         "sql": "select selecto_root.status, MIN(selecto_root.total), MAX(selecto_root.total)\n        from orders selecto_root\n        group by selecto_root.status\n      \n        order by CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, MIN(selecto_root.status) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.status, MIN(selecto_root.total), MAX(selecto_root.total)\n        from orders selecto_root\n        group by selecto_root.status\n      \n        order by selecto_root.status asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1263,12 +1207,8 @@
         "sql": "select selecto_root.name, selecto_root.tier, high_value_delivered.order_number, high_value_delivered.total\n        from customers selecto_root inner join (\n        select subq_root_orders_high_value_delivered.customer_id, subq_root_orders_high_value_delivered.order_number, subq_root_orders_high_value_delivered.total\n        from orders subq_root_orders_high_value_delivered\n        where (((( subq_root_orders_high_value_delivered.status = ? ) and ( subq_root_orders_high_value_delivered.total > ? ))))\n      ) high_value_delivered on selecto_root.id = high_value_delivered.customer_id"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "delivered",
-          1000
-        ],
-        "sql": "select selecto_root.name, selecto_root.tier, high_value_delivered.order_number, high_value_delivered.total\n        from customers selecto_root inner join (\n        select subq_root_orders_high_value_delivered.customer_id, subq_root_orders_high_value_delivered.order_number, subq_root_orders_high_value_delivered.total\n        from orders subq_root_orders_high_value_delivered\n        where (((( subq_root_orders_high_value_delivered.status = @p1 ) and ( subq_root_orders_high_value_delivered.total > @p2 ))))\n      ) high_value_delivered on selecto_root.id = high_value_delivered.customer_id"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1306,9 +1246,8 @@
         "sql": "select selecto_root.name, selecto_root.sku, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '$.warehouse.zone')) AS `warehouse_zone`\n        from products selecto_root\n        order by CASE WHEN JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '$.warehouse.zone')) IS NULL THEN 1 ELSE 0 END asc, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '$.warehouse.zone')) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.name, selecto_root.sku, JSON_VALUE([metadata], '$.warehouse.zone') AS [warehouse_zone]\n        from products selecto_root\n        order by JSON_VALUE([metadata], '$.warehouse.zone') asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1339,7 +1278,7 @@
         "sql": "select selecto_root.name, selecto_root.tags\n        from products selecto_root\n        where (( (CASE WHEN selecto_root.tags IS NULL THEN NULL WHEN JSON_TYPE(selecto_root.tags) = 'ARRAY' THEN JSON_CONTAINS(selecto_root.tags, ?) ELSE 0 END) ))\n      \n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "error": "SQL Server does not support this collection operation",
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unsupported"
       },
       "mysql": {
@@ -1378,9 +1317,8 @@
         "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = 'gold') ))\n      \n        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = 'gold') ))\n      \n        order by selecto_root.total desc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1418,13 +1356,8 @@
         "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.inserted_at, selecto_root.total\n        from orders selecto_root\n        where (((( selecto_root.inserted_at < ? ) or ((( selecto_root.inserted_at = ? ) and ( selecto_root.id < ? ))))))\n      \n        order by CASE WHEN selecto_root.inserted_at IS NULL THEN 0 ELSE 1 END asc, selecto_root.inserted_at desc, CASE WHEN selecto_root.id IS NULL THEN 0 ELSE 1 END asc, selecto_root.id desc\n      \n        limit 25"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "2024-02-01T00:00:00",
-          "2024-02-01T00:00:00",
-          2000
-        ],
-        "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.inserted_at, selecto_root.total\n        from orders selecto_root\n        where (((( selecto_root.inserted_at < @p1 ) or ((( selecto_root.inserted_at = @p2 ) and ( selecto_root.id < @p3 ))))))\n      \n        order by selecto_root.inserted_at desc, selecto_root.id desc\n      \n        offset 0 rows fetch next 25 rows only"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1466,9 +1399,8 @@
         "sql": "select date_trunc('month', selecto_root.cohort_start), count(*)\n        from first_order_cohorts selecto_root\n        group by date_trunc('month', selecto_root.cohort_start)\n      \n        order by CASE WHEN MIN(date_trunc('month', selecto_root.cohort_start)) IS NULL THEN 1 ELSE 0 END asc, MIN(date_trunc('month', selecto_root.cohort_start)) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select date_trunc('month', selecto_root.cohort_start), count(*)\n        from first_order_cohorts selecto_root\n        group by date_trunc('month', selecto_root.cohort_start)\n      \n        order by date_trunc('month', selecto_root.cohort_start) asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1498,9 +1430,8 @@
         "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( selecto_root.geom && ST_MakeEnvelope(-74.05, 40.68, -73.90, 40.82, 4326) ))\n      \n        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( selecto_root.geom && ST_MakeEnvelope(-74.05, 40.68, -73.90, 40.82, 4326) ))\n      \n        order by selecto_root.id asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1536,12 +1467,8 @@
         "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where ((not (  selecto_root.status = ?  ) ) and ( selecto_root.total > ? ))\n      \n        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "cancelled",
-          50
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where ((not (  selecto_root.status = @p1  ) ) and ( selecto_root.total > @p2 ))\n      \n        order by selecto_root.total desc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1580,9 +1507,8 @@
         "sql": "select selecto_root.id, selecto_root.name, ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326))\n        from locations selecto_root\n        order by CASE WHEN ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326)) IS NULL THEN 1 ELSE 0 END asc, ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326)) asc\n      \n        limit 10"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.name, ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326))\n        from locations selecto_root\n        order by ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326)) asc\n      \n        offset 0 rows fetch next 10 rows only"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1612,9 +1538,8 @@
         "sql": "select selecto_root.name, COUNT(reviews.id)\n        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id\n        group by selecto_root.name\n      \n        order by CASE WHEN MIN(selecto_root.name) IS NULL THEN 1 ELSE 0 END asc, MIN(selecto_root.name) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.name, COUNT(reviews.id)\n        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id\n        group by selecto_root.name\n      \n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1648,11 +1573,8 @@
         "sql": "WITH RECURSIVE order_chain (id, status) AS (\n    \n        select cte_order_chain.id, cte_order_chain.status\n        from orders cte_order_chain\n        where (( cte_order_chain.status = ? ))\n      \n    UNION ALL\n    \n        select cte_order_chain.id, cte_order_chain.status\n        from orders cte_order_chain\n)\n\n        select selecto_root.order_number, order_chain.status\n        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "processing"
-        ],
-        "sql": "WITH RECURSIVE order_chain (id, status) AS (\n    \n        select cte_order_chain.id, cte_order_chain.status\n        from orders cte_order_chain\n        where (( cte_order_chain.status = @p1 ))\n      \n    UNION ALL\n    \n        select cte_order_chain.id, cte_order_chain.status\n        from orders cte_order_chain\n)\n\n        select selecto_root.order_number, order_chain.status\n        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1692,11 +1614,8 @@
         "sql": "select selecto_root.product_name, selecto_root.quantity\n        from orders selecto_root\n        where (( selecto_root.order_id in (\n        select orders.order_id\n        from events subq_root_events left join attendees attendees on attendees.event_id = subq_root_events.event_id left join orders orders on orders.attendee_id = attendees.attendee_id\n        where (( subq_root_events.event_id = ? ))\n      ) ))"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          2000
-        ],
-        "sql": "select selecto_root.product_name, selecto_root.quantity\n        from orders selecto_root\n        where (( selecto_root.order_id in (\n        select orders.order_id\n        from events subq_root_events left join attendees attendees on attendees.event_id = subq_root_events.event_id left join orders orders on orders.attendee_id = attendees.attendee_id\n        where (( subq_root_events.event_id = @p1 ))\n      ) ))"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1732,9 +1651,8 @@
         "sql": "select customer.tier, selecto_root.status, count(*)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        group by customer.tier, selecto_root.status with rollup\n      \n        order by CASE WHEN MIN(customer.tier) IS NULL THEN 1 ELSE 0 END asc, MIN(customer.tier) asc, CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, MIN(selecto_root.status) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select customer.tier, selecto_root.status, count(*)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        group by ROLLUP( customer.tier, selecto_root.status )\n      \n        order by customer.tier asc, selecto_root.status asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1763,9 +1681,8 @@
         "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total, MAX(selecto_root.total) OVER (PARTITION BY selecto_root.status) AS `status_max_total`\n        from orders selecto_root"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total, MAX(selecto_root.total) OVER (PARTITION BY selecto_root.status) AS [status_max_total]\n        from orders selecto_root"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1795,9 +1712,8 @@
         "sql": "select ST_GeometryType(selecto_root.geom), count(*)\n        from locations selecto_root\n        group by ST_GeometryType(selecto_root.geom)\n      \n        order by CASE WHEN MIN(ST_GeometryType(selecto_root.geom)) IS NULL THEN 1 ELSE 0 END asc, MIN(ST_GeometryType(selecto_root.geom)) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select ST_GeometryType(selecto_root.geom), count(*)\n        from locations selecto_root\n        group by ST_GeometryType(selecto_root.geom)\n      \n        order by ST_GeometryType(selecto_root.geom) asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1827,9 +1743,8 @@
         "sql": "select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), count(*)\n        from orders selecto_root\n        group by date_trunc('day', selecto_root.inserted_at)\n      \n        order by CASE WHEN MIN(date_trunc('day', selecto_root.inserted_at)) IS NULL THEN 1 ELSE 0 END asc, MIN(date_trunc('day', selecto_root.inserted_at)) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), count(*)\n        from orders selecto_root\n        group by date_trunc('day', selecto_root.inserted_at)\n      \n        order by date_trunc('day', selecto_root.inserted_at) asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1859,9 +1774,8 @@
         "sql": "((\n        select selecto_root.id, selecto_root.name\n        from premium_customers selecto_root)\nUNION\n(\n        select selecto_root.id, selecto_root.name\n        from active_customers selecto_root))\nINTERSECT\n(\n        select selecto_root.id, selecto_root.name\n        from customers selecto_root)"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "((\n        select selecto_root.id, selecto_root.name\n        from premium_customers selecto_root)\nUNION\n(\n        select selecto_root.id, selecto_root.name\n        from active_customers selecto_root))\nINTERSECT\n(\n        select selecto_root.id, selecto_root.name\n        from customers selecto_root)"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1891,9 +1805,8 @@
         "sql": "(\n        select selecto_root.id, selecto_root.name\n        from premium_customers selecto_root)\nINTERSECT\n(\n        select selecto_root.id, selecto_root.name\n        from active_customers selecto_root)"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "(\n        select selecto_root.id, selecto_root.name\n        from premium_customers selecto_root)\nINTERSECT\n(\n        select selecto_root.id, selecto_root.name\n        from active_customers selecto_root)"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1923,9 +1836,8 @@
         "sql": "select date_trunc('day', selecto_root.inserted_at), selecto_root.status, count(*)\n        from orders selecto_root\n        group by date_trunc('day', selecto_root.inserted_at), selecto_root.status\n      \n        order by CASE WHEN MIN(date_trunc('day', selecto_root.inserted_at)) IS NULL THEN 1 ELSE 0 END asc, MIN(date_trunc('day', selecto_root.inserted_at)) asc, CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, 2 asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select date_trunc('day', selecto_root.inserted_at), selecto_root.status, count(*)\n        from orders selecto_root\n        group by date_trunc('day', selecto_root.inserted_at), selecto_root.status\n      \n        order by date_trunc('day', selecto_root.inserted_at) asc, selecto_root.status asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1955,9 +1867,8 @@
         "sql": "select selecto_root.customer_id, MIN(selecto_root.inserted_at)\n        from orders selecto_root\n        where (( selecto_root.customer_id is not null ))\n      \n        group by selecto_root.customer_id\n      \n        order by CASE WHEN MIN(selecto_root.customer_id) IS NULL THEN 1 ELSE 0 END asc, MIN(selecto_root.customer_id) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.customer_id, MIN(selecto_root.inserted_at)\n        from orders selecto_root\n        where (( selecto_root.customer_id is not null ))\n      \n        group by selecto_root.customer_id\n      \n        order by selecto_root.customer_id asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -1995,13 +1906,8 @@
         "sql": "select selecto_root.order_number, selecto_root.status, case when (( selecto_root.status = ? )) then 'Open' when (( selecto_root.status = ? )) then 'In Transit' when (( selecto_root.status = ? )) then 'Closed' else 'Other' end\n        from orders selecto_root\n        order by CASE WHEN selecto_root.order_number IS NULL THEN 1 ELSE 0 END asc, selecto_root.order_number asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "processing",
-          "shipped",
-          "delivered"
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.status, case when (( selecto_root.status = @p1 )) then 'Open' when (( selecto_root.status = @p2 )) then 'In Transit' when (( selecto_root.status = @p3 )) then 'Closed' else 'Other' end\n        from orders selecto_root\n        order by selecto_root.order_number asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2043,9 +1949,8 @@
         "sql": "((\n        select selecto_root.order_number, selecto_root.total\n        from orders selecto_root)\nUNION ALL\n(\n        select selecto_root.order_number, selecto_root.total\n        from archived_orders selecto_root))\nEXCEPT\n(\n        select selecto_root.order_number, selecto_root.total\n        from archived_orders selecto_root)"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "((\n        select selecto_root.order_number, selecto_root.total\n        from orders selecto_root)\nUNION ALL\n(\n        select selecto_root.order_number, selecto_root.total\n        from archived_orders selecto_root))\nEXCEPT\n(\n        select selecto_root.order_number, selecto_root.total\n        from archived_orders selecto_root)"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2079,11 +1984,8 @@
         "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.inserted_at, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.inserted_at > ? ))\n      \n        order by CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END asc, selecto_root.inserted_at asc, CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc\n      \n        limit 25"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "2024-01-15T00:00:00"
-        ],
-        "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.inserted_at, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.inserted_at > @p1 ))\n      \n        order by selecto_root.inserted_at asc, selecto_root.id asc\n      \n        offset 0 rows fetch next 25 rows only"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2119,9 +2021,8 @@
         "sql": "select selecto_root.order_number, selecto_root.status, customer.name\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        order by CASE WHEN selecto_root.order_number IS NULL THEN 1 ELSE 0 END asc, selecto_root.order_number asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.status, customer.name\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        order by selecto_root.order_number asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2151,9 +2052,8 @@
         "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, LAG(selecto_root.total) OVER (ORDER BY CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END ASC, selecto_root.inserted_at ASC) AS `previous_total`\n        from orders selecto_root\n        order by CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END asc, selecto_root.inserted_at asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, LAG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS [previous_total]\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2187,11 +2087,8 @@
         "sql": "select selecto_root.order_number, customer.name\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        where (( customer.id is not null ) and ( selecto_root.status = ? ))\n      \n        order by CASE WHEN selecto_root.order_number IS NULL THEN 1 ELSE 0 END asc, selecto_root.order_number asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "delivered"
-        ],
-        "sql": "select selecto_root.order_number, customer.name\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        where (( customer.id is not null ) and ( selecto_root.status = @p1 ))\n      \n        order by selecto_root.order_number asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2227,9 +2124,8 @@
         "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.status ORDER BY CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END ASC, selecto_root.inserted_at ASC) AS `status_running_total`\n        from orders selecto_root\n        order by CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END asc, selecto_root.inserted_at asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.status ORDER BY selecto_root.inserted_at ASC) AS [status_running_total]\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2259,9 +2155,8 @@
         "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, LEAD(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END ASC, selecto_root.id ASC) AS `next_total`\n        from orders selecto_root"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, LEAD(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS [next_total]\n        from orders selecto_root"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2303,15 +2198,8 @@
         "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.total between ? and ? ) and ( selecto_root.status IN (?, ?, ?) ))\n      \n        order by CASE WHEN selecto_root.order_number IS NULL THEN 1 ELSE 0 END asc, selecto_root.order_number asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          100,
-          500,
-          "processing",
-          "shipped",
-          "delivered"
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.total between @p1 and @p2 ) and ( selecto_root.status IN (@p3, @p4, @p5) ))\n      \n        order by selecto_root.order_number asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2361,9 +2249,8 @@
         "sql": "select customer.name, count(*)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        group by customer.name\n      \n        order by CASE WHEN MIN(customer.name) IS NULL THEN 1 ELSE 0 END asc, MIN(customer.name) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select customer.name, count(*)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        group by customer.name\n      \n        order by customer.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2393,9 +2280,8 @@
         "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( exists (SELECT 1 FROM regions r WHERE ST_Intersects(selecto_root.geom, r.geom)) ))\n      \n        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( exists (SELECT 1 FROM regions r WHERE ST_Intersects(selecto_root.geom, r.geom)) ))\n      \n        order by selecto_root.id asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2425,9 +2311,8 @@
         "sql": "select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LAG(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END ASC, selecto_root.inserted_at ASC) AS `previous_order_at`\n        from orders selecto_root\n        where (( selecto_root.customer_id is not null ))\n      \n        order by CASE WHEN selecto_root.customer_id IS NULL THEN 1 ELSE 0 END asc, selecto_root.customer_id asc, CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END asc, selecto_root.inserted_at asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LAG(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS [previous_order_at]\n        from orders selecto_root\n        where (( selecto_root.customer_id is not null ))\n      \n        order by selecto_root.customer_id asc, selecto_root.inserted_at asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2457,9 +2342,8 @@
         "sql": "select selecto_root.order_number, selecto_root.total, DENSE_RANK() OVER (ORDER BY CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END ASC, selecto_root.total DESC) AS `total_rank`\n        from orders selecto_root"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.total, DENSE_RANK() OVER (ORDER BY selecto_root.total DESC) AS [total_rank]\n        from orders selecto_root"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2489,9 +2373,8 @@
         "sql": "(\n        select selecto_root.order_number AS selecto_projection_1, selecto_root.inserted_at AS selecto_projection_2, selecto_root.total AS selecto_projection_3\n        from orders selecto_root)\nUNION ALL\n(\n        select selecto_root.order_number AS selecto_projection_1, selecto_root.inserted_at AS selecto_projection_2, selecto_root.total AS selecto_projection_3\n        from archived_orders selecto_root)\nORDER BY CASE WHEN `selecto_projection_2` IS NULL THEN 0 ELSE 1 END asc, 2 desc\nlimit 50"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "(\n        select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total\n        from orders selecto_root)\nUNION ALL\n(\n        select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total\n        from archived_orders selecto_root)\nORDER BY 2 desc\noffset 0 rows fetch next 50 rows only"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2525,11 +2408,8 @@
         "sql": "select selecto_root.customer_id, selecto_root.name, selecto_root.tier\n        from active_customers_view selecto_root\n        where (( selecto_root.tier = ? ))\n      \n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "premium"
-        ],
-        "sql": "select selecto_root.customer_id, selecto_root.name, selecto_root.tier\n        from active_customers_view selecto_root\n        where (( selecto_root.tier = @p1 ))\n      \n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2564,7 +2444,7 @@
         "sql": "select selecto_root.name, selecto_root.email, (SELECT JSON_ARRAYAGG(sub_orders.`product_name`) FROM orders sub_orders WHERE sub_orders.`attendee_id` = selecto_root.`attendee_id`) AS `products`, (SELECT JSON_ARRAYAGG(sub_orders.`quantity`) FROM orders sub_orders WHERE sub_orders.`attendee_id` = selecto_root.`attendee_id`) AS `quantities`\n        from attendees selecto_root\n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "error": "SQL Server does not support this JSON operation",
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unsupported"
       },
       "mysql": {
@@ -2603,13 +2483,8 @@
         "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (((((( selecto_root.status = ? ) or ( selecto_root.status = ? ))) and ( selecto_root.total > ? ))))\n      \n        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "processing",
-          "shipped",
-          100
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (((((( selecto_root.status = @p1 ) or ( selecto_root.status = @p2 ))) and ( selecto_root.total > @p3 ))))\n      \n        order by selecto_root.total desc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2651,9 +2526,8 @@
         "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, LAG(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END ASC, selecto_root.id ASC) AS `prev_total`\n        from orders selecto_root"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, LAG(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS [prev_total]\n        from orders selecto_root"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2683,9 +2557,8 @@
         "sql": "select selecto_root.first_name, selecto_root.department, selecto_root.salary, RANK() OVER (PARTITION BY selecto_root.department ORDER BY CASE WHEN selecto_root.salary IS NULL THEN 0 ELSE 1 END ASC, selecto_root.salary DESC) AS `department_rank`\n        from employees selecto_root"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.first_name, selecto_root.department, selecto_root.salary, RANK() OVER (PARTITION BY selecto_root.department ORDER BY selecto_root.salary DESC) AS [department_rank]\n        from employees selecto_root"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2715,9 +2588,8 @@
         "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( ST_DWithin(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326), 1000) ))\n      \n        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( ST_DWithin(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326), 1000) ))\n      \n        order by selecto_root.id asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2748,7 +2620,7 @@
         "sql": "select selecto_root.name, selecto_root.sku\n        from products selecto_root\n        where (( MATCH(selecto_root.name) AGAINST (? IN NATURAL LANGUAGE MODE) ))\n      \n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "error": "Adapter does not support the requested SQL fragment",
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unsupported"
       },
       "mysql": {
@@ -2781,7 +2653,7 @@
         "sql": "select selecto_root.name, selecto_root.email, (SELECT JSON_ARRAYAGG(JSON_OBJECT('product_name', sub_orders.`product_name`, 'items', COALESCE((SELECT JSON_ARRAYAGG(JSON_OBJECT('sku', sub_orders_items.`sku`, 'quantity', sub_orders_items.`quantity`)) FROM order_items sub_orders_items WHERE sub_orders_items.`order_id` = sub_orders.`order_id`), JSON_ARRAY()))) FROM orders sub_orders WHERE sub_orders.`attendee_id` = selecto_root.`attendee_id`) AS `orders`\n        from attendees selecto_root\n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "error": "SQL Server does not support this JSON operation",
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unsupported"
       },
       "mysql": {
@@ -2812,9 +2684,8 @@
         "sql": "WITH order_totals (id, total) AS (\n    \n        select cte_order_totals.id, cte_order_totals.total\n        from orders cte_order_totals\n),\n    customer_spend (customer_id, total) AS (\n    \n        select cte_customer_spend.customer_id, cte_customer_spend.total\n        from orders cte_customer_spend\n)\n\n        select selecto_root.order_number, order_totals.total, customer_spend.total\n        from orders selecto_root left join order_totals order_totals on order_totals.id = selecto_root.id left join customer_spend customer_spend on customer_spend.customer_id = selecto_root.customer_id"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "WITH order_totals (id, total) AS (\n    \n        select cte_order_totals.id, cte_order_totals.total\n        from orders cte_order_totals\n),\n    customer_spend (customer_id, total) AS (\n    \n        select cte_customer_spend.customer_id, cte_customer_spend.total\n        from orders cte_customer_spend\n)\n\n        select selecto_root.order_number, order_totals.total, customer_spend.total\n        from orders selecto_root left join order_totals order_totals on order_totals.id = selecto_root.id left join customer_spend customer_spend on customer_spend.customer_id = selecto_root.customer_id"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2846,7 +2717,7 @@
         "sql": "select selecto_root.name, selecto_root.tags\n        from products selecto_root\n        where (( (CASE WHEN selecto_root.tags IS NULL THEN NULL WHEN JSON_TYPE(selecto_root.tags) = 'ARRAY' THEN JSON_OVERLAPS(selecto_root.tags, ?) ELSE 0 END) ) and ( selecto_root.active = ? ))\n      \n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "error": "SQL Server does not support this collection operation",
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unsupported"
       },
       "mysql": {
@@ -2895,12 +2766,8 @@
         "sql": "select selecto_root.order_number, `customer:tier_premium`.name, `customer:tier_standard`.name\n        from orders selecto_root left join customers `customer:tier_premium` on `customer:tier_premium`.id = selecto_root.customer_id and  `customer:tier_premium`.tier = ?  left join customers `customer:tier_standard` on `customer:tier_standard`.id = selecto_root.customer_id and  `customer:tier_standard`.tier = ?"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "premium",
-          "standard"
-        ],
-        "sql": "select selecto_root.order_number, [customer:tier_premium].name, [customer:tier_standard].name\n        from orders selecto_root left join customers [customer:tier_premium] on [customer:tier_premium].id = selecto_root.customer_id and  [customer:tier_premium].tier = @p1  left join customers [customer:tier_standard] on [customer:tier_standard].id = selecto_root.customer_id and  [customer:tier_standard].tier = @p2"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2938,9 +2805,8 @@
         "sql": "select selecto_root.name, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '$.warehouse.zone'))\n        from products selecto_root\n        where (( JSON_CONTAINS_PATH(`selecto_root`.`metadata`, 'one', '$.warehouse.zone') ))\n      \n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.name, JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone')\n        from products selecto_root\n        where (( (JSON_QUERY([selecto_root].[metadata], '$.warehouse.zone') IS NOT NULL OR JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone') IS NOT NULL) ))\n      \n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -2970,9 +2836,8 @@
         "sql": "select customer.tier, SUM(selecto_root.total)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        group by customer.tier\n      \n        order by CASE WHEN MIN(customer.tier) IS NULL THEN 1 ELSE 0 END asc, MIN(customer.tier) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select customer.tier, SUM(selecto_root.total)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        group by customer.tier\n      \n        order by customer.tier asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3008,12 +2873,8 @@
         "sql": "select selecto_root.order_number, selecto_root.customer_id, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.customer_id in (\n        select subq_root_customers.id\n        from customers subq_root_customers\n        where (( subq_root_customers.tier = ? ))\n      ) ) and ( selecto_root.status = ? ))\n      \n        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "platinum",
-          "processing"
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.customer_id, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.customer_id in (\n        select subq_root_customers.id\n        from customers subq_root_customers\n        where (( subq_root_customers.tier = @p1 ))\n      ) ) and ( selecto_root.status = @p2 ))\n      \n        order by selecto_root.total desc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3056,11 +2917,8 @@
         "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.total > all (\n        select subq_root_orders.total\n        from orders subq_root_orders\n        where (( subq_root_orders.status = ? ))\n      ) ))\n      \n        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "returned"
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.total > all (\n        select subq_root_orders.total\n        from orders subq_root_orders\n        where (( subq_root_orders.status = @p1 ))\n      ) ))\n      \n        order by selecto_root.total desc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3098,12 +2956,8 @@
         "sql": "select selecto_root.name, selecto_root.sku, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '$.warehouse.zone'))\n        from products selecto_root\n        where (( JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '$.warehouse.zone')) = ? ) and ( selecto_root.active = ? ))\n      \n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "A1",
-          true
-        ],
-        "sql": "select selecto_root.name, selecto_root.sku, JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone')\n        from products selecto_root\n        where (( JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone') = @p1 ) and ( selecto_root.active = @p2 ))\n      \n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3146,11 +3000,8 @@
         "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.id < ? ))\n      \n        order by CASE WHEN selecto_root.id IS NULL THEN 0 ELSE 1 END asc, selecto_root.id desc\n      \n        limit 20"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          5000
-        ],
-        "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.id < @p1 ))\n      \n        order by selecto_root.id desc\n      \n        offset 0 rows fetch next 20 rows only"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3190,11 +3041,8 @@
         "sql": "WITH order_totals (id, total) AS (\n    \n        select cte_order_totals.id, cte_order_totals.total\n        from orders cte_order_totals\n        where (( cte_order_totals.status = ? ))\n      \n)\n\n        select selecto_root.order_number, order_totals.total\n        from orders selecto_root left join order_totals order_totals on order_totals.id = selecto_root.id"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "delivered"
-        ],
-        "sql": "WITH order_totals (id, total) AS (\n    \n        select cte_order_totals.id, cte_order_totals.total\n        from orders cte_order_totals\n        where (( cte_order_totals.status = @p1 ))\n      \n)\n\n        select selecto_root.order_number, order_totals.total\n        from orders selecto_root left join order_totals order_totals on order_totals.id = selecto_root.id"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3230,9 +3078,8 @@
         "sql": "(\n        select selecto_root.id, selecto_root.name\n        from premium_customers selecto_root)\nINTERSECT ALL\n(\n        select selecto_root.id, selecto_root.name\n        from active_customers selecto_root)"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "(\n        select selecto_root.id, selecto_root.name\n        from premium_customers selecto_root)\nINTERSECT ALL\n(\n        select selecto_root.id, selecto_root.name\n        from active_customers selecto_root)"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3265,11 +3112,8 @@
         "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = ?) ))\n      \n        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "gold"
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total\n        from orders selecto_root\n        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = @p1) ))\n      \n        order by selecto_root.total desc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3309,11 +3153,8 @@
         "sql": "select selecto_root.name, delivered_orders.order_number, delivered_orders.total\n        from customers selecto_root left join (\n        select subq_root_orders_delivered_orders.customer_id, subq_root_orders_delivered_orders.order_number, subq_root_orders_delivered_orders.total\n        from orders subq_root_orders_delivered_orders\n        where (( subq_root_orders_delivered_orders.status = ? ))\n      ) delivered_orders on selecto_root.id = delivered_orders.customer_id\n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "delivered"
-        ],
-        "sql": "select selecto_root.name, delivered_orders.order_number, delivered_orders.total\n        from customers selecto_root left join (\n        select subq_root_orders_delivered_orders.customer_id, subq_root_orders_delivered_orders.order_number, subq_root_orders_delivered_orders.total\n        from orders subq_root_orders_delivered_orders\n        where (( subq_root_orders_delivered_orders.status = @p1 ))\n      ) delivered_orders on selecto_root.id = delivered_orders.customer_id\n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3353,11 +3194,8 @@
         "sql": "select customer.tier, count(*)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        where (( selecto_root.status = ? ))\n      \n        group by customer.tier\n      \n        order by CASE WHEN MIN(customer.tier) IS NULL THEN 1 ELSE 0 END asc, MIN(customer.tier) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "delivered"
-        ],
-        "sql": "select customer.tier, count(*)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        where (( selecto_root.status = @p1 ))\n      \n        group by customer.tier\n      \n        order by customer.tier asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3394,7 +3232,7 @@
         "sql": "select selecto_root.name, product_tag.value\n        from products selecto_root CROSS JOIN JSON_TABLE(`selecto_root`.`tags`, '$[*]' COLUMNS (value LONGTEXT PATH '$')) AS `product_tag`\n        where (( selecto_root.active = ? ))"
       },
       "mssql": {
-        "error": "SQL Server does not support this collection operation",
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unsupported"
       },
       "mysql": {
@@ -3435,11 +3273,8 @@
         "sql": "select selecto_root.name, selecto_root.tier, processing_orders_member.order_number\n        from customers selecto_root left join (\n        select subq_root_orders_processing_orders_member.customer_id, subq_root_orders_processing_orders_member.order_number, subq_root_orders_processing_orders_member.total\n        from orders subq_root_orders_processing_orders_member\n        where (( subq_root_orders_processing_orders_member.status = ? ))\n      ) processing_orders_member on selecto_root.id = processing_orders_member.customer_id\n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "processing"
-        ],
-        "sql": "select selecto_root.name, selecto_root.tier, processing_orders_member.order_number\n        from customers selecto_root left join (\n        select subq_root_orders_processing_orders_member.customer_id, subq_root_orders_processing_orders_member.order_number, subq_root_orders_processing_orders_member.total\n        from orders subq_root_orders_processing_orders_member\n        where (( subq_root_orders_processing_orders_member.status = @p1 ))\n      ) processing_orders_member on selecto_root.id = processing_orders_member.customer_id\n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3475,9 +3310,8 @@
         "sql": "select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LEAD(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END ASC, selecto_root.inserted_at ASC) AS `next_order_at`\n        from orders selecto_root\n        where (( selecto_root.customer_id is not null ))\n      \n        order by CASE WHEN selecto_root.customer_id IS NULL THEN 1 ELSE 0 END asc, selecto_root.customer_id asc, CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END asc, selecto_root.inserted_at asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LEAD(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS [next_order_at]\n        from orders selecto_root\n        where (( selecto_root.customer_id is not null ))\n      \n        order by selecto_root.customer_id asc, selecto_root.inserted_at asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3507,9 +3341,8 @@
         "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (ORDER BY CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END ASC, selecto_root.inserted_at ASC) AS `running_total`\n        from orders selecto_root\n        order by CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END asc, selecto_root.inserted_at asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS [running_total]\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3540,7 +3373,7 @@
         "sql": "select selecto_root.name, selecto_root.tags\n        from products selecto_root\n        where (( (CASE WHEN selecto_root.tags IS NULL THEN NULL WHEN JSON_TYPE(selecto_root.tags) = 'ARRAY' THEN JSON_CONTAINS(selecto_root.tags, ?) ELSE 0 END) ))\n      \n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "error": "SQL Server does not support this collection operation",
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unsupported"
       },
       "mysql": {
@@ -3584,11 +3417,8 @@
         "sql": "select selecto_root.customer_id, SUM(selecto_root.total)\n        from orders selecto_root\n        where (( selecto_root.status = ? ))\n      \n        group by selecto_root.customer_id\n      \n        order by CASE WHEN MIN(selecto_root.customer_id) IS NULL THEN 1 ELSE 0 END asc, MIN(selecto_root.customer_id) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "delivered"
-        ],
-        "sql": "select selecto_root.customer_id, SUM(selecto_root.total)\n        from orders selecto_root\n        where (( selecto_root.status = @p1 ))\n      \n        group by selecto_root.customer_id\n      \n        order by selecto_root.customer_id asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3624,9 +3454,8 @@
         "sql": "select selecto_root.customer_id, selecto_root.cohort_start, orders.order_number, orders.inserted_at, ROW_NUMBER() OVER (PARTITION BY selecto_root.customer_id ORDER BY CASE WHEN orders.inserted_at IS NULL THEN 1 ELSE 0 END ASC, orders.inserted_at ASC) AS `cohort_order_number`\n        from first_order_cohorts selecto_root left join orders orders on orders.customer_id = selecto_root.customer_id\n        order by CASE WHEN selecto_root.customer_id IS NULL THEN 1 ELSE 0 END asc, selecto_root.customer_id asc, CASE WHEN orders.inserted_at IS NULL THEN 1 ELSE 0 END asc, orders.inserted_at asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.customer_id, selecto_root.cohort_start, orders.order_number, orders.inserted_at, ROW_NUMBER() OVER (PARTITION BY selecto_root.customer_id ORDER BY orders.inserted_at ASC) AS [cohort_order_number]\n        from first_order_cohorts selecto_root left join orders orders on orders.customer_id = selecto_root.customer_id\n        order by selecto_root.customer_id asc, orders.inserted_at asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3656,9 +3485,8 @@
         "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( ST_Intersects(selecto_root.geom, ST_Buffer(ST_SetSRID(ST_MakePoint(-73.98, 40.75), 4326), 0.01)) ))\n      \n        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( ST_Intersects(selecto_root.geom, ST_Buffer(ST_SetSRID(ST_MakePoint(-73.98, 40.75), 4326), 0.01)) ))\n      \n        order by selecto_root.id asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3692,11 +3520,8 @@
         "sql": "WITH delivered_totals (id, total) AS (\n    \n        select cte_delivered_totals.id, cte_delivered_totals.total\n        from orders cte_delivered_totals\n        where (( cte_delivered_totals.status = ? ))\n      \n)\n\n        select selecto_root.order_number, customer.name, delivered_totals.total\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id left join delivered_totals delivered_totals on delivered_totals.id = selecto_root.id\n        order by CASE WHEN selecto_root.order_number IS NULL THEN 1 ELSE 0 END asc, selecto_root.order_number asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "delivered"
-        ],
-        "sql": "WITH delivered_totals (id, total) AS (\n    \n        select cte_delivered_totals.id, cte_delivered_totals.total\n        from orders cte_delivered_totals\n        where (( cte_delivered_totals.status = @p1 ))\n      \n)\n\n        select selecto_root.order_number, customer.name, delivered_totals.total\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id left join delivered_totals delivered_totals on delivered_totals.id = selecto_root.id\n        order by selecto_root.order_number asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3732,9 +3557,8 @@
         "sql": "select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), selecto_root.total\n        from orders selecto_root\n        order by CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END asc, selecto_root.inserted_at asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), selecto_root.total\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3763,9 +3587,8 @@
         "sql": "select selecto_root.name, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '$.stock.quantity')) AS `stock_quantity`\n        from products selecto_root\n        where (( JSON_CONTAINS_PATH(`selecto_root`.`metadata`, 'one', '$.stock.quantity') ))\n      \n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.name, JSON_VALUE([metadata], '$.stock.quantity') AS [stock_quantity]\n        from products selecto_root\n        where (( (JSON_QUERY([metadata], '$.stock.quantity') IS NOT NULL OR JSON_VALUE([metadata], '$.stock.quantity') IS NOT NULL) ))\n      \n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3795,9 +3618,8 @@
         "sql": "select selecto_root.order_number, coalesce( customer.name, 'Unassigned' ), nullif( selecto_root.status, 'processing' )\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        order by CASE WHEN selecto_root.order_number IS NULL THEN 1 ELSE 0 END asc, selecto_root.order_number asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, coalesce( customer.name, 'Unassigned' ), nullif( selecto_root.status, 'processing' )\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        order by selecto_root.order_number asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3828,11 +3650,8 @@
         "sql": "select selecto_root.name, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '$.warehouse.zone'))\n        from products selecto_root\n        where (( JSON_CONTAINS_PATH(`selecto_root`.`metadata`, 'one', '$.warehouse.zone') ) and ( JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '$.warehouse.zone')) = ? ))\n      \n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "A1"
-        ],
-        "sql": "select selecto_root.name, JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone')\n        from products selecto_root\n        where (( (JSON_QUERY([selecto_root].[metadata], '$.warehouse.zone') IS NOT NULL OR JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone') IS NOT NULL) ) and ( JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone') = @p1 ))\n      \n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3876,13 +3695,8 @@
         "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.total\n        from orders selecto_root\n        where (((( selecto_root.total < ? ) or ((( selecto_root.total = ? ) and ( selecto_root.id < ? ))))))\n      \n        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc, CASE WHEN selecto_root.id IS NULL THEN 0 ELSE 1 END asc, selecto_root.id desc\n      \n        limit 20"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          1000,
-          1000,
-          500
-        ],
-        "sql": "select selecto_root.id, selecto_root.order_number, selecto_root.total\n        from orders selecto_root\n        where (((( selecto_root.total < @p1 ) or ((( selecto_root.total = @p2 ) and ( selecto_root.id < @p3 ))))))\n      \n        order by selecto_root.total desc, selecto_root.id desc\n      \n        offset 0 rows fetch next 20 rows only"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3928,11 +3742,8 @@
         "sql": "select selecto_root.order_number, gold_customers.name, selecto_root.total\n        from orders selecto_root inner join (\n        select subq_root_customers_gold_customers.id, subq_root_customers_gold_customers.name, subq_root_customers_gold_customers.tier\n        from customers subq_root_customers_gold_customers\n        where (( subq_root_customers_gold_customers.tier = ? ))\n      ) gold_customers on selecto_root.customer_id = gold_customers.id\n        order by CASE WHEN selecto_root.order_number IS NULL THEN 1 ELSE 0 END asc, selecto_root.order_number asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "gold"
-        ],
-        "sql": "select selecto_root.order_number, gold_customers.name, selecto_root.total\n        from orders selecto_root inner join (\n        select subq_root_customers_gold_customers.id, subq_root_customers_gold_customers.name, subq_root_customers_gold_customers.tier\n        from customers subq_root_customers_gold_customers\n        where (( subq_root_customers_gold_customers.tier = @p1 ))\n      ) gold_customers on selecto_root.customer_id = gold_customers.id\n        order by selecto_root.order_number asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -3972,11 +3783,8 @@
         "sql": "select selecto_root.order_number, selecto_root.customer_id, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.customer_id in (\n        select subq_root_customers.id\n        from customers subq_root_customers\n        where (( subq_root_customers.tier = ? ))\n      ) ))\n      \n        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "silver"
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.customer_id, selecto_root.total\n        from orders selecto_root\n        where (( selecto_root.customer_id in (\n        select subq_root_customers.id\n        from customers subq_root_customers\n        where (( subq_root_customers.tier = @p1 ))\n      ) ))\n      \n        order by selecto_root.total desc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4012,9 +3820,8 @@
         "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END ASC, selecto_root.inserted_at ASC ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS `trailing_avg_total`\n        from orders selecto_root\n        order by CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END asc, selecto_root.inserted_at asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS [trailing_avg_total]\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4043,9 +3850,8 @@
         "sql": "select selecto_root.name, selecto_root.sku, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '$.warehouse.zone')) AS `warehouse_zone`, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '$.stock.quantity')) AS `stock_quantity`\n        from products selecto_root\n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.name, selecto_root.sku, JSON_VALUE([metadata], '$.warehouse.zone') AS [warehouse_zone], JSON_VALUE([metadata], '$.stock.quantity') AS [stock_quantity]\n        from products selecto_root\n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4075,9 +3881,8 @@
         "sql": "select selecto_root.status, SUM(selecto_root.total), count(*)\n        from orders selecto_root\n        group by selecto_root.status\n      \n        order by CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, MIN(selecto_root.status) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.status, SUM(selecto_root.total), count(*)\n        from orders selecto_root\n        group by selecto_root.status\n      \n        order by selecto_root.status asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4111,11 +3916,8 @@
         "sql": "select selecto_root.product_name, selecto_root.quantity\n        from orders selecto_root\n        where (( exists (select 1 from (\n        select orders.order_id\n        from events selecto_root left join attendees attendees on attendees.event_id = selecto_root.event_id left join orders orders on orders.attendee_id = attendees.attendee_id\n        where (( selecto_root.event_id = ? ))\n      ) selecto_retarget_context where selecto_retarget_context.order_id = selecto_root.order_id) ))"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          1000
-        ],
-        "sql": "select selecto_root.product_name, selecto_root.quantity\n        from orders selecto_root\n        where (( exists (select 1 from (\n        select orders.order_id\n        from events selecto_root left join attendees attendees on attendees.event_id = selecto_root.event_id left join orders orders on orders.attendee_id = attendees.attendee_id\n        where (( selecto_root.event_id = @p1 ))\n      ) selecto_retarget_context where selecto_retarget_context.order_id = selecto_root.order_id) ))"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4150,7 +3952,7 @@
         "sql": "select selecto_root.name, selecto_root.email, (SELECT JSON_ARRAYAGG(JSON_OBJECT('product_name', sub_orders.`product_name`, 'quantity', sub_orders.`quantity`)) FROM orders sub_orders WHERE sub_orders.`attendee_id` = selecto_root.`attendee_id`) AS `order_items`\n        from attendees selecto_root\n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "error": "SQL Server does not support this JSON operation",
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unsupported"
       },
       "mysql": {
@@ -4180,9 +3982,8 @@
         "sql": "select selecto_root.name, selecto_root.sku, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '$.price_band')) AS `price_band`\n        from products selecto_root\n        where (( JSON_CONTAINS(`selecto_root`.`metadata`, _utf8mb4 X'7B2270726963655F62616E64223A227072656D69756D227D') ))\n      \n        order by CASE WHEN selecto_root.name IS NULL THEN 1 ELSE 0 END asc, selecto_root.name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.name, selecto_root.sku, JSON_VALUE([metadata], '$.price_band') AS [price_band]\n        from products selecto_root\n        where (( JSON_VALUE([metadata], '$.price_band') = 'premium' ))\n      \n        order by selecto_root.name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4214,9 +4015,8 @@
         "sql": "select selecto_root.first_name, manager.first_name\n        from employees selecto_root left join employees manager on manager.id = selecto_root.manager_id\n        order by CASE WHEN selecto_root.first_name IS NULL THEN 1 ELSE 0 END asc, selecto_root.first_name asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.first_name, manager.first_name\n        from employees selecto_root left join employees manager on manager.id = selecto_root.manager_id\n        order by selecto_root.first_name asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4246,9 +4046,8 @@
         "sql": "select selecto_root.order_number, selecto_root.total, PERCENT_RANK() OVER (ORDER BY CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END ASC, selecto_root.total DESC) AS `total_percent_rank`\n        from orders selecto_root"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.total, PERCENT_RANK() OVER (ORDER BY selecto_root.total DESC) AS [total_percent_rank]\n        from orders selecto_root"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4278,9 +4077,8 @@
         "sql": "(\n        select selecto_root.order_number AS selecto_projection_1, selecto_root.total AS selecto_projection_2\n        from orders selecto_root)\nUNION ALL\n(\n        select selecto_root.order_number AS selecto_projection_1, selecto_root.total AS selecto_projection_2\n        from archived_orders selecto_root)\nORDER BY CASE WHEN `selecto_projection_1` IS NULL THEN 1 ELSE 0 END asc, 1 asc\nlimit 20\noffset 20"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "(\n        select selecto_root.order_number, selecto_root.total\n        from orders selecto_root)\nUNION ALL\n(\n        select selecto_root.order_number, selecto_root.total\n        from archived_orders selecto_root)\nORDER BY 1 asc\noffset 20 rows fetch next 20 rows only"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4310,9 +4108,8 @@
         "sql": "select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev(selecto_root.total), variance(selecto_root.total)\n        from orders selecto_root\n        group by selecto_root.status\n      \n        order by CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, MIN(selecto_root.status) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev(selecto_root.total), variance(selecto_root.total)\n        from orders selecto_root\n        group by selecto_root.status\n      \n        order by selecto_root.status asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4342,9 +4139,8 @@
         "sql": "select selecto_root.status, count(*)\n        from orders selecto_root\n        group by selecto_root.status\n      \n        order by CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, MIN(selecto_root.status) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.status, count(*)\n        from orders selecto_root\n        group by selecto_root.status\n      \n        order by selecto_root.status asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4374,9 +4170,8 @@
         "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, COUNT(*) OVER (PARTITION BY selecto_root.customer_id) AS `customer_order_count`\n        from orders selecto_root"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, COUNT(*) OVER (PARTITION BY selecto_root.customer_id) AS [customer_order_count]\n        from orders selecto_root"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4406,9 +4201,8 @@
         "sql": "WITH status_labels AS (SELECT 'processing' AS \"status\", 'In Progress' AS \"status_label\" UNION ALL SELECT 'shipped' AS \"status\", 'In Transit' AS \"status_label\" UNION ALL SELECT 'delivered' AS \"status\", 'Completed' AS \"status_label\")\n\n        select selecto_root.order_number, selecto_root.status, status_labels.status_label\n        from orders selecto_root left join status_labels status_labels on status_labels.status = selecto_root.status"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "WITH status_labels (\"status\", \"status_label\") AS (VALUES ('processing', 'In Progress'), ('shipped', 'In Transit'), ('delivered', 'Completed'))\n\n        select selecto_root.order_number, selecto_root.status, status_labels.status_label\n        from orders selecto_root left join status_labels status_labels on status_labels.status = selecto_root.status"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4444,12 +4238,8 @@
         "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total\n        from orders selecto_root\n        where (( ( selecto_root.inserted_at >= ?  and  selecto_root.inserted_at < ? ) ))\n      \n        order by CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END asc, selecto_root.inserted_at asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [
-          "2024-01-01T00:00:00",
-          "2024-02-01T00:00:00"
-        ],
-        "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total\n        from orders selecto_root\n        where (( ( selecto_root.inserted_at >= @p1  and  selecto_root.inserted_at < @p2 ) ))\n      \n        order by selecto_root.inserted_at asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",
@@ -4488,9 +4278,8 @@
         "sql": "select selecto_root.status, AVG(selecto_root.total)\n        from orders selecto_root\n        group by selecto_root.status\n      \n        order by CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, MIN(selecto_root.status) asc"
       },
       "mssql": {
-        "status": "ok",
-        "params": [],
-        "sql": "select selecto_root.status, AVG(selecto_root.total)\n        from orders selecto_root\n        group by selecto_root.status\n      \n        order by selecto_root.status asc"
+        "error": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
+        "status": "unsupported"
       },
       "mysql": {
         "status": "ok",

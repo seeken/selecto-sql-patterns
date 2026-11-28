@@ -51,10 +51,7 @@ defmodule SelectoSqlPatterns.LiveValidation do
            "This example intentionally uses raw PostgreSQL date_trunc SQL; MySQL requires a portable datetime-bucket expression."},
         "mariadb" =>
           {:generated_only,
-           "This example intentionally uses raw PostgreSQL date_trunc SQL; MariaDB requires a portable datetime-bucket expression."},
-        "mssql" =>
-          {:generated_only,
-           "This example intentionally uses raw PostgreSQL date_trunc SQL; SQL Server requires a portable datetime-bucket expression."}
+           "This example intentionally uses raw PostgreSQL date_trunc SQL; MariaDB requires a portable datetime-bucket expression."}
       }
     },
     %{
@@ -67,10 +64,7 @@ defmodule SelectoSqlPatterns.LiveValidation do
            "This example intentionally uses raw PostgreSQL date_trunc SQL; MySQL requires a portable datetime-bucket expression."},
         "mariadb" =>
           {:generated_only,
-           "This example intentionally uses raw PostgreSQL date_trunc SQL; MariaDB requires a portable datetime-bucket expression."},
-        "mssql" =>
-          {:generated_only,
-           "This example intentionally uses raw PostgreSQL date_trunc SQL; SQL Server requires a portable datetime-bucket expression."}
+           "This example intentionally uses raw PostgreSQL date_trunc SQL; MariaDB requires a portable datetime-bucket expression."}
       }
     },
     %{id: "T011", assert: {:columns_include, ["customer_id", "order_number", "inserted_at"]}},
@@ -86,10 +80,7 @@ defmodule SelectoSqlPatterns.LiveValidation do
            "This example intentionally uses raw PostgreSQL date_trunc SQL; MySQL requires a portable datetime-bucket expression."},
         "mariadb" =>
           {:generated_only,
-           "This example intentionally uses raw PostgreSQL date_trunc SQL; MariaDB requires a portable datetime-bucket expression."},
-        "mssql" =>
-          {:generated_only,
-           "This example intentionally uses raw PostgreSQL date_trunc SQL; SQL Server requires a portable datetime-bucket expression."}
+           "This example intentionally uses raw PostgreSQL date_trunc SQL; MariaDB requires a portable datetime-bucket expression."}
       }
     },
     %{id: "CA003", assert: {:columns_include, ["cohort_start", "status"]}},
@@ -104,9 +95,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
         "sqlite" => {:unsupported_expected, "Adapter does not support lateral/apply joins"},
         "mysql" => {:unsupported_expected, "Adapter does not support lateral/apply joins"},
         "mariadb" => {:unsupported_expected, "Adapter does not support lateral/apply joins"},
-        "mssql" =>
-          {:generated_only,
-           "APPLY join smoke case needs a richer seeded product/order dataset before live execution is meaningful."},
         "duckdb" => {:unsupported_expected, "Adapter does not support lateral/apply joins"}
       }
     },
@@ -135,9 +123,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
         "mariadb" =>
           {:unsupported_expected,
            "MariaDB text-search support is not wired into this smoke harness yet."},
-        "mssql" =>
-          {:unsupported_expected,
-           "MSSQL full-text search support is not wired into this smoke harness yet."},
         "duckdb" =>
           {:unsupported_expected,
            "DuckDB does not currently support the text-search feature used by this pattern."}
@@ -218,9 +203,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
         "mariadb" =>
           {:generated_only,
            "Array-overlap smoke validation still needs adapter-specific array fixtures instead of JSON-backed tag storage."},
-        "mssql" =>
-          {:generated_only,
-           "Array-overlap smoke validation still needs adapter-specific array fixtures instead of JSON-backed tag storage."},
         "duckdb" =>
           {:unsupported_expected,
            "DuckDB array overlap validation is not wired into this harness yet."}
@@ -240,9 +222,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
           {:generated_only,
            "Array-containment smoke validation still needs adapter-specific array fixtures instead of JSON-backed tag storage."},
         "mariadb" =>
-          {:generated_only,
-           "Array-containment smoke validation still needs adapter-specific array fixtures instead of JSON-backed tag storage."},
-        "mssql" =>
           {:generated_only,
            "Array-containment smoke validation still needs adapter-specific array fixtures instead of JSON-backed tag storage."},
         "duckdb" =>
@@ -307,9 +286,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
         "mariadb" =>
           {:generated_only,
            "MariaDB still needs a simplified UNION wrapper for this timeseries set-operation pattern."},
-        "mssql" =>
-          {:generated_only,
-           "MSSQL still needs a simplified UNION wrapper for this timeseries set-operation pattern."},
         "duckdb" =>
           {:generated_only,
            "DuckDB still needs a simplified UNION wrapper for this timeseries set-operation pattern."}
@@ -382,10 +358,7 @@ defmodule SelectoSqlPatterns.LiveValidation do
       adapters: %{
         "sqlite" =>
           {:generated_only,
-           "SQLite still needs INTERSECT ALL execution handling in this smoke harness."},
-        "mssql" =>
-          {:generated_only,
-           "MSSQL still needs INTERSECT ALL execution handling in this smoke harness."}
+           "SQLite still needs INTERSECT ALL execution handling in this smoke harness."}
       }
     },
     %{id: "F001", assert: {:columns_include, ["order_number", "name", "status"]}},
@@ -406,9 +379,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
           {:generated_only,
            "Array-contains smoke validation still needs adapter-specific array fixtures instead of JSON-backed tag storage."},
         "mariadb" =>
-          {:generated_only,
-           "Array-contains smoke validation still needs adapter-specific array fixtures instead of JSON-backed tag storage."},
-        "mssql" =>
           {:generated_only,
            "Array-contains smoke validation still needs adapter-specific array fixtures instead of JSON-backed tag storage."},
         "duckdb" =>
@@ -447,9 +417,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
         "mariadb" =>
           {:generated_only,
            "Set-operation pagination still needs a simplified UNION wrapper or a larger fixture window for live execution."},
-        "mssql" =>
-          {:generated_only,
-           "Set-operation pagination still needs a simplified UNION wrapper or a larger fixture window for live execution."},
         "duckdb" =>
           {:generated_only,
            "Set-operation pagination still needs a simplified UNION wrapper or a larger fixture window for live execution."}
@@ -462,10 +429,7 @@ defmodule SelectoSqlPatterns.LiveValidation do
       adapters: %{
         "sqlite" =>
           {:generated_only,
-           "SQLite still needs EXCEPT ALL execution handling in this smoke harness."},
-        "mssql" =>
-          {:generated_only,
-           "MSSQL still needs EXCEPT ALL execution handling in this smoke harness."}
+           "SQLite still needs EXCEPT ALL execution handling in this smoke harness."}
       }
     },
     %{
@@ -516,9 +480,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
         "mariadb" =>
           {:generated_only,
            "Nested JSON tree execution still needs an order_items fixture in this smoke harness."},
-        "mssql" =>
-          {:generated_only,
-           "Nested JSON tree execution still needs an order_items fixture in this smoke harness."},
         "duckdb" =>
           {:unsupported_expected,
            "DuckDB does not support this nested JSON aggregation output in the canonical adapter oracle."}
@@ -537,9 +498,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
           {:generated_only,
            "Spatial predicate smoke validation requires geo fixtures and is not executed in this harness."},
         "mariadb" =>
-          {:generated_only,
-           "Spatial predicate smoke validation requires geo fixtures and is not executed in this harness."},
-        "mssql" =>
           {:generated_only,
            "Spatial predicate smoke validation requires geo fixtures and is not executed in this harness."},
         "duckdb" =>
@@ -562,9 +520,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
         "mariadb" =>
           {:generated_only,
            "Spatial exists-join smoke validation requires geo fixtures and is not executed in this harness."},
-        "mssql" =>
-          {:generated_only,
-           "Spatial exists-join smoke validation requires geo fixtures and is not executed in this harness."},
         "duckdb" =>
           {:unsupported_expected,
            "DuckDB spatial smoke execution is not wired into this harness."}
@@ -583,9 +538,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
           {:generated_only,
            "Spatial containment smoke validation requires geo fixtures and is not executed in this harness."},
         "mariadb" =>
-          {:generated_only,
-           "Spatial containment smoke validation requires geo fixtures and is not executed in this harness."},
-        "mssql" =>
           {:generated_only,
            "Spatial containment smoke validation requires geo fixtures and is not executed in this harness."},
         "duckdb" =>
@@ -608,9 +560,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
         "mariadb" =>
           {:generated_only,
            "Spatial bbox smoke validation requires geo fixtures and is not executed in this harness."},
-        "mssql" =>
-          {:generated_only,
-           "Spatial bbox smoke validation requires geo fixtures and is not executed in this harness."},
         "duckdb" =>
           {:unsupported_expected,
            "DuckDB spatial smoke execution is not wired into this harness."}
@@ -629,9 +578,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
           {:generated_only,
            "Spatial buffer/intersects smoke validation requires geo fixtures and is not executed in this harness."},
         "mariadb" =>
-          {:generated_only,
-           "Spatial buffer/intersects smoke validation requires geo fixtures and is not executed in this harness."},
-        "mssql" =>
           {:generated_only,
            "Spatial buffer/intersects smoke validation requires geo fixtures and is not executed in this harness."},
         "duckdb" =>
@@ -654,9 +600,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
         "mariadb" =>
           {:generated_only,
            "Spatial distance-order smoke validation requires geo fixtures and is not executed in this harness."},
-        "mssql" =>
-          {:generated_only,
-           "Spatial distance-order smoke validation requires geo fixtures and is not executed in this harness."},
         "duckdb" =>
           {:unsupported_expected,
            "DuckDB spatial smoke execution is not wired into this harness."}
@@ -675,9 +618,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
           {:generated_only,
            "Spatial grouping smoke validation requires geo fixtures and is not executed in this harness."},
         "mariadb" =>
-          {:generated_only,
-           "Spatial grouping smoke validation requires geo fixtures and is not executed in this harness."},
-        "mssql" =>
           {:generated_only,
            "Spatial grouping smoke validation requires geo fixtures and is not executed in this harness."},
         "duckdb" =>
@@ -700,20 +640,13 @@ defmodule SelectoSqlPatterns.LiveValidation do
         "mariadb" =>
           {:generated_only,
            "Spatial parameterized exists smoke validation requires geo fixtures and is not executed in this harness."},
-        "mssql" =>
-          {:generated_only,
-           "Spatial parameterized exists smoke validation requires geo fixtures and is not executed in this harness."},
         "duckdb" =>
           {:unsupported_expected,
            "DuckDB spatial smoke execution is not wired into this harness."}
       }
     },
     %{id: "C001", assert: {:columns_include, ["order_number"]}},
-    %{
-      id: "C004",
-      assert: {:columns_include, ["order_number"]},
-      adapters: %{}
-    },
+    %{id: "C004", assert: {:columns_include, ["order_number"]}},
     %{id: "C002", assert: {:columns_include, ["order_number"]}},
     %{id: "C003", assert: {:columns_include, ["order_number"]}},
     %{id: "C005", assert: {:columns_include, ["order_number"]}},
@@ -728,11 +661,7 @@ defmodule SelectoSqlPatterns.LiveValidation do
     %{id: "A008", assert: {:columns_include, ["tier"]}},
     %{id: "A009", assert: {:columns_include, ["status"]}},
     %{id: "A010", assert: {:columns_include, ["name"]}},
-    %{
-      id: "C008",
-      assert: {:columns_include, ["order_number", "status", "status_label"]},
-      adapters: %{}
-    },
+    %{id: "C008", assert: {:columns_include, ["order_number", "status", "status_label"]}},
     %{id: "J002", assert: {:columns_include, ["name"]}},
     %{id: "J003", assert: {:columns_include, ["name", "tier", "order_number", "total"]}},
     %{id: "J004", assert: {:columns_include, ["first_name"]}},
@@ -752,9 +681,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
           {:generated_only,
            "UNNEST join smoke validation still needs true array-backed tags fixtures instead of JSON/text tags."},
         "mariadb" =>
-          {:generated_only,
-           "UNNEST join smoke validation still needs true array-backed tags fixtures instead of JSON/text tags."},
-        "mssql" =>
           {:generated_only,
            "UNNEST join smoke validation still needs true array-backed tags fixtures instead of JSON/text tags."},
         "duckdb" =>
@@ -782,9 +708,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
         "mariadb" =>
           {:generated_only,
            "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto."},
-        "mssql" =>
-          {:generated_only,
-           "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto."},
         "duckdb" =>
           {:generated_only,
            "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto."}
@@ -802,7 +725,11 @@ defmodule SelectoSqlPatterns.LiveValidation do
     %{key: "sqlite", label: "SQLite", module: SelectoDBSQLite.Adapter, connection: :sqlite},
     %{key: "mysql", label: "MySQL", module: Selecto.DB.MySQL, connection: :mysql},
     %{key: "mariadb", label: "MariaDB", module: SelectoDBMariaDB.Adapter, connection: :mariadb},
-    %{key: "mssql", label: "MSSQL", module: SelectoDBMSSQL.Adapter, connection: :mssql},
+    %{
+      key: "mssql",
+      label: "MSSQL",
+      unavailable: SelectoSqlPatterns.VerifyExamples.unavailable_reason("mssql")
+    },
     %{key: "duckdb", label: "DuckDB", module: SelectoDBDuckDB.Adapter, connection: :duckdb}
   ]
 
@@ -847,27 +774,42 @@ defmodule SelectoSqlPatterns.LiveValidation do
          end)}
       end)
 
+    generated_at = DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601()
+
     %{
-      generated_at: DateTime.utc_now() |> DateTime.truncate(:second) |> DateTime.to_iso8601(),
+      generated_at: generated_at,
       mode: "smoke",
       adapters: Enum.map(@adapters, &Map.take(&1, [:key, :label])),
       engines:
         Enum.into(@adapters, %{}, fn adapter ->
           env_key = "SELECTO_LIVE_" <> String.upcase(adapter.key) <> "_ENGINE"
-          {adapter.key, System.get_env(env_key) || default_engine_label(adapter.key)}
+          {adapter.key, System.get_env(env_key) || default_engine_label(adapter)}
         end),
+      adapter_availability:
+        Enum.into(@adapters, %{}, fn adapter ->
+          {adapter.key, if(Map.has_key?(adapter, :unavailable), do: "unavailable", else: "available")}
+        end),
+      adapter_recorded_at:
+        for(adapter <- @adapters, not Map.has_key?(adapter, :unavailable), into: %{}, do: {adapter.key, generated_at}),
+      unavailable_adapters:
+        for(%{unavailable: reason} = adapter <- @adapters, into: %{}, do: {adapter.key, reason}),
       patterns: patterns
     }
   end
 
-  defp default_engine_label("sqlite"), do: "SQLite temporary-file fixture"
-  defp default_engine_label("duckdb"), do: "DuckDB temporary-file fixture"
+  defp default_engine_label(%{unavailable: _reason}), do: "adapter not loaded"
+  defp default_engine_label(%{key: "sqlite"}), do: "SQLite temporary-file fixture"
+  defp default_engine_label(%{key: "duckdb"}), do: "DuckDB temporary-file fixture"
   defp default_engine_label(_adapter), do: "engine identity not recorded"
 
   defp connect_available_adapters(opts) do
     Enum.into(@adapters, %{}, fn adapter ->
       {adapter.key, connect_and_seed(adapter, opts)}
     end)
+  end
+
+  defp connect_and_seed(%{unavailable: reason}, _opts) do
+    %{status: :unavailable, reason: reason}
   end
 
   defp connect_and_seed(adapter, _opts) do
@@ -891,10 +833,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
 
   defp connection_options(:mariadb) do
     env_connection_options("SELECTO_LIVE_MARIADB")
-  end
-
-  defp connection_options(:mssql) do
-    env_connection_options("SELECTO_LIVE_MSSQL")
   end
 
   defp connection_options(:sqlite) do
@@ -992,9 +930,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
   defp execute_seed_statement("mariadb", connection, statement),
     do: MyXQL.query(connection, statement, [])
 
-  defp execute_seed_statement("mssql", connection, statement),
-    do: Tds.query(connection, statement, [])
-
   defp execute_seed_statement("duckdb", connection, statement),
     do: SelectoDBDuckDB.Adapter.execute(connection, statement, [], [])
 
@@ -1003,6 +938,10 @@ defmodule SelectoSqlPatterns.LiveValidation do
 
   defp execute_seed_statement(_adapter_key, _connection, statement),
     do: {:error, {:unsupported_seed_adapter, statement}}
+
+  defp validate_pattern(_spec, _adapter, %{status: :unavailable, reason: reason}) do
+    %{status: "unavailable", reason: reason}
+  end
 
   defp validate_pattern(_spec, _adapter, %{status: :skipped, reason: reason}) do
     %{status: "skipped", reason: reason}
@@ -1108,41 +1047,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
 
       IO.puts("#{pattern_id}: #{line}")
     end)
-  end
-
-  defp fixture_sql("mssql") do
-    [
-      "IF OBJECT_ID('first_order_cohorts', 'V') IS NOT NULL DROP VIEW first_order_cohorts",
-      "IF OBJECT_ID('active_customers_view', 'V') IS NOT NULL DROP VIEW active_customers_view",
-      "IF OBJECT_ID('products', 'U') IS NOT NULL DROP TABLE products",
-      "IF OBJECT_ID('reviews', 'U') IS NOT NULL DROP TABLE reviews",
-      "IF OBJECT_ID('attendees', 'U') IS NOT NULL DROP TABLE attendees",
-      "IF OBJECT_ID('events', 'U') IS NOT NULL DROP TABLE events",
-      "IF OBJECT_ID('premium_customers', 'U') IS NOT NULL DROP TABLE premium_customers",
-      "IF OBJECT_ID('active_customers', 'U') IS NOT NULL DROP TABLE active_customers",
-      "IF OBJECT_ID('blocked_customers', 'U') IS NOT NULL DROP TABLE blocked_customers",
-      "IF OBJECT_ID('archived_orders', 'U') IS NOT NULL DROP TABLE archived_orders",
-      "IF OBJECT_ID('orders', 'U') IS NOT NULL DROP TABLE orders",
-      "IF OBJECT_ID('customers', 'U') IS NOT NULL DROP TABLE customers",
-      "IF OBJECT_ID('employees', 'U') IS NOT NULL DROP TABLE employees",
-      "IF OBJECT_ID('vendor_contacts', 'U') IS NOT NULL DROP TABLE vendor_contacts",
-      "IF OBJECT_ID('vendors', 'U') IS NOT NULL DROP TABLE vendors",
-      "CREATE TABLE customers (id INT PRIMARY KEY, name VARCHAR(255), tier VARCHAR(50))",
-      "CREATE TABLE orders (id INT PRIMARY KEY, order_id INT NULL, order_number VARCHAR(50), customer_id INT NULL, attendee_id INT NULL, product_name VARCHAR(255) NULL, quantity INT NULL, price DECIMAL(10,2) NULL, status VARCHAR(50), total DECIMAL(10,2), inserted_at DATETIME2)",
-      "CREATE TABLE archived_orders (id INT PRIMARY KEY, order_number VARCHAR(50), total DECIMAL(10,2))",
-      "CREATE TABLE events (event_id INT PRIMARY KEY, name VARCHAR(255), date DATE)",
-      "CREATE TABLE attendees (attendee_id INT PRIMARY KEY, event_id INT, name VARCHAR(255), email VARCHAR(255))",
-      "CREATE TABLE premium_customers (id INT PRIMARY KEY, name VARCHAR(255))",
-      "CREATE TABLE active_customers (id INT PRIMARY KEY, name VARCHAR(255))",
-      "CREATE TABLE blocked_customers (id INT PRIMARY KEY, name VARCHAR(255))",
-      "CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(255), sku VARCHAR(50), price DECIMAL(10,2), active BIT, tags NVARCHAR(MAX), metadata NVARCHAR(MAX))",
-      "CREATE TABLE reviews (id INT PRIMARY KEY, product_id INT, rating INT)",
-      "CREATE TABLE employees (id INT PRIMARY KEY, first_name VARCHAR(255), manager_id INT NULL, department VARCHAR(100), salary DECIMAL(10,2))",
-      "CREATE TABLE vendors (id INT PRIMARY KEY, name VARCHAR(255), tier VARCHAR(50))",
-      vendor_contacts_table_sql("mssql"),
-      active_customers_view_sql(),
-      first_order_cohorts_view_sql()
-    ] ++ mssql_insert_statements()
   end
 
   defp fixture_sql("postgresql") do
@@ -1353,10 +1257,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
     ] ++ insert_statements()
   end
 
-  defp vendor_contacts_table_sql("mssql") do
-    "CREATE TABLE vendor_contacts (id INT PRIMARY KEY, company_name VARCHAR(255), segment VARCHAR(50))"
-  end
-
   defp vendor_contacts_table_sql(_adapter_key) do
     "CREATE TABLE vendor_contacts (id INTEGER PRIMARY KEY, company_name VARCHAR(255), segment VARCHAR(50))"
   end
@@ -1380,24 +1280,6 @@ defmodule SelectoSqlPatterns.LiveValidation do
       "INSERT INTO active_customers (id, name) VALUES (1, 'Alice'), (4, 'Dina')",
       "INSERT INTO blocked_customers (id, name) VALUES (2, 'Bob')",
       "INSERT INTO products (id, name, sku, price, active, tags, metadata) VALUES (1, 'Charger', 'SKU-1', 49.99, true, '[\"featured\",\"electronics\"]', '{\"warehouse\":{\"zone\":\"A1\"},\"stock\":{\"quantity\":12},\"price_band\":\"premium\"}'), (2, 'Cable', 'SKU-2', 19.99, true, '[\"clearance\",\"electronics\"]', '{\"warehouse\":{\"zone\":\"B2\"},\"stock\":{\"quantity\":3},\"price_band\":\"budget\"}'), (3, 'Stand', 'SKU-3', 29.99, false, '[\"office\"]', '{\"stock\":{\"quantity\":0},\"price_band\":\"standard\"}')",
-      "INSERT INTO reviews (id, product_id, rating) VALUES (1, 1, 5), (2, 1, 4), (3, 2, 3)",
-      "INSERT INTO employees (id, first_name, manager_id, department, salary) VALUES (1, 'Ellen', NULL, 'Sales', 90000.00), (2, 'Marco', 1, 'Sales', 85000.00), (3, 'Priya', NULL, 'Engineering', 120000.00), (4, 'Luis', 3, 'Engineering', 110000.00)",
-      "INSERT INTO vendors (id, name, tier) VALUES (1, 'SupplyCo', 'gold'), (2, 'Northwind', 'silver')",
-      vendor_contacts_insert_statement()
-    ]
-  end
-
-  defp mssql_insert_statements do
-    [
-      "INSERT INTO customers (id, name, tier) VALUES (1, 'Alice', 'gold'), (2, 'Bob', 'silver'), (3, 'Cara', 'premium'), (4, 'Dina', 'platinum')",
-      mssql_orders_insert_statement(),
-      mssql_archived_orders_insert_statement(),
-      attendee_events_insert_statement(),
-      attendees_insert_statement(),
-      "INSERT INTO premium_customers (id, name) VALUES (1, 'Alice'), (3, 'Cara'), (4, 'Dina')",
-      "INSERT INTO active_customers (id, name) VALUES (1, 'Alice'), (4, 'Dina')",
-      "INSERT INTO blocked_customers (id, name) VALUES (2, 'Bob')",
-      "INSERT INTO products (id, name, sku, price, active, tags, metadata) VALUES (1, 'Charger', 'SKU-1', 49.99, 1, '[\"featured\",\"electronics\"]', '{\"warehouse\":{\"zone\":\"A1\"},\"stock\":{\"quantity\":12},\"price_band\":\"premium\"}'), (2, 'Cable', 'SKU-2', 19.99, 1, '[\"clearance\",\"electronics\"]', '{\"warehouse\":{\"zone\":\"B2\"},\"stock\":{\"quantity\":3},\"price_band\":\"budget\"}'), (3, 'Stand', 'SKU-3', 29.99, 0, '[\"office\"]', '{\"stock\":{\"quantity\":0},\"price_band\":\"standard\"}')",
       "INSERT INTO reviews (id, product_id, rating) VALUES (1, 1, 5), (2, 1, 4), (3, 2, 3)",
       "INSERT INTO employees (id, first_name, manager_id, department, salary) VALUES (1, 'Ellen', NULL, 'Sales', 90000.00), (2, 'Marco', 1, 'Sales', 85000.00), (3, 'Priya', NULL, 'Engineering', 120000.00), (4, 'Luis', 3, 'Engineering', 110000.00)",
       "INSERT INTO vendors (id, name, tier) VALUES (1, 'SupplyCo', 'gold'), (2, 'Northwind', 'silver')",
@@ -1441,44 +1323,12 @@ defmodule SelectoSqlPatterns.LiveValidation do
     "INSERT INTO archived_orders (id, order_number, total) VALUES " <> Enum.join(rows, ", ")
   end
 
-  defp mssql_orders_insert_statement do
-    rows =
-      [
-        "(1001, 1001, 'ORD-1001', 1, NULL, NULL, NULL, NULL, 'delivered', 120.50, '2024-01-05T10:00:00')",
-        "(1002, 1002, 'ORD-1002', 1, NULL, NULL, NULL, NULL, 'processing', 75.00, '2024-01-10T12:00:00')",
-        "(1003, 1003, 'ORD-1003', 2, NULL, NULL, NULL, NULL, 'delivered', 210.00, '2024-01-18T09:00:00')",
-        "(1004, 1004, 'ORD-1004', 3, NULL, NULL, NULL, NULL, 'shipped', 95.25, '2024-02-03T08:30:00')",
-        "(1005, 1005, 'ORD-1005', 2, NULL, NULL, NULL, NULL, 'delivered', 55.75, '2024-01-28T15:15:00')",
-        "(1006, 1006, 'ORD-1006', 3, NULL, NULL, NULL, NULL, 'processing', 180.00, '2024-02-10T11:45:00')",
-        "(1007, 1007, 'ORD-1007', 4, NULL, NULL, NULL, NULL, 'processing', 320.00, '2024-02-14T14:20:00')",
-        "(1008, 1008, 'ORD-1008', 4, NULL, NULL, NULL, NULL, 'delivered', 1450.00, '2024-02-15T09:10:00')",
-        "(3001, 3001, 'EVT-3001', NULL, 1, 'Badge', 2, 25.00, 'completed', 50.00, '2024-01-02T09:00:00')",
-        "(3002, 3002, 'EVT-3002', NULL, 1, 'Lanyard', 1, 5.00, 'completed', 5.00, '2024-01-02T09:05:00')",
-        "(3003, 3003, 'EVT-3003', NULL, 2, 'Notebook', 3, 12.00, 'completed', 36.00, '2024-01-03T10:00:00')",
-        "(3004, 3004, 'EVT-3004', NULL, 3, 'Sticker Pack', 4, 3.00, 'completed', 12.00, '2024-01-04T11:00:00')"
-      ] ++ generated_order_rows("T")
-
-    "INSERT INTO orders (id, order_id, order_number, customer_id, attendee_id, product_name, quantity, price, status, total, inserted_at) VALUES " <>
-      Enum.join(rows, ", ")
-  end
-
   defp attendee_events_insert_statement do
     "INSERT INTO events (event_id, name, date) VALUES (1000, 'Launch Day', '2024-01-10'), (2000, 'Customer Summit', '2024-02-20')"
   end
 
   defp attendees_insert_statement do
     "INSERT INTO attendees (attendee_id, event_id, name, email) VALUES (1, 1000, 'Avery', 'avery@example.com'), (2, 1000, 'Blair', 'blair@example.com'), (3, 2000, 'Casey', 'casey@example.com')"
-  end
-
-  defp mssql_archived_orders_insert_statement do
-    rows =
-      [
-        "(2001, 'ORD-0901', 44.00)",
-        "(2002, 'ORD-0902', 88.50)",
-        "(2003, 'ORD-1003', 210.00)"
-      ] ++ generated_archived_order_rows()
-
-    "INSERT INTO archived_orders (id, order_number, total) VALUES " <> Enum.join(rows, ", ")
   end
 
   defp generated_order_rows(separator) do

@@ -2,6 +2,10 @@
 
 Tracking plan for the first rebuild pack plus companion capability guides.
 
+Generated SQL covers PostgreSQL, SQLite, MySQL, MariaDB, and DuckDB. The MSSQL
+column records every pattern as unavailable: SQL Server support is a separate
+private adapter that this repository does not load.
+
 | Category | Target | Done |
 | --- | ---: | ---: |
 | Joins | 12 | 12 |

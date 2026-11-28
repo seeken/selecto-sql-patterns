@@ -61,6 +61,15 @@ and regression checks across the Selecto ecosystem.
 
 ## Verify Examples
 
+### SQL Server
+
+The MSSQL column is kept in every export but records each pattern as
+unavailable. SQL Server support is a separately licensed, private adapter, and
+these scripts do not load it (the frozen `selecto_db_mssql` package is no
+longer used because the core's SQL Server lowerings moved to the private
+adapter). `SELECTO_ADAPTER_OUTPUTS.json`, `SELECTO_YIELDED_SQL.md`, and
+`SELECTO_LIVE_VALIDATION.json` therefore show MSSQL as unavailable.
+
 Run all current examples through `Selecto.to_sql/1` for the configured adapter matrix:
 
 ```bash
@@ -99,11 +108,12 @@ elixir scripts/validate_live_examples.exs --output patterns/SELECTO_LIVE_VALIDAT
 ```
 
 The live harness pulls local adapter repos when available. Override their
-locations with `SELECTO_DB_POSTGRESQL_PATH`, `SELECTO_DB_MARIADB_PATH`,
-`SELECTO_DB_MSSQL_PATH`, and `SELECTO_DB_DUCKDB_PATH`. Configure real database
-connections with `SELECTO_LIVE_POSTGRES_*`, `SELECTO_LIVE_MYSQL_*`,
-`SELECTO_LIVE_MARIADB_*`, and `SELECTO_LIVE_MSSQL_*`; SQLite and DuckDB use
-`SELECTO_LIVE_SQLITE_PATH` and `SELECTO_LIVE_DUCKDB_PATH` or temporary files.
+locations with `SELECTO_DB_POSTGRESQL_PATH`, `SELECTO_DB_MYSQL_PATH`,
+`SELECTO_DB_MARIADB_PATH`, `SELECTO_DB_SQLITE_PATH`, and
+`SELECTO_DB_DUCKDB_PATH`. Configure real database connections with
+`SELECTO_LIVE_POSTGRES_*`, `SELECTO_LIVE_MYSQL_*`, and `SELECTO_LIVE_MARIADB_*`;
+SQLite and DuckDB use `SELECTO_LIVE_SQLITE_PATH` and `SELECTO_LIVE_DUCKDB_PATH`
+(`:memory:` works) or temporary files.
 
 Verify portable write previews against the current write-capable adapter:
 
@@ -122,7 +132,8 @@ python scripts/build_book_site.py
 Then open `_site/index.html` in a browser.
 
 Each pattern page keeps the original SQL visible and adds adapter switchers for
-PostgreSQL, SQLite, MySQL, MariaDB, MSSQL, and DuckDB, plus a command-mode toggle
+PostgreSQL, SQLite, MySQL, MariaDB, MSSQL (unavailable, see above), and DuckDB,
+plus a command-mode toggle
 for classic vs Expr Selecto examples and live-validation status badges when available.
 
 This repository also includes a GitHub Pages workflow at
