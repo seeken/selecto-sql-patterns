@@ -587,7 +587,7 @@ select selecto_root.order_number, "customer:alias_a".name, "customer:alias_b".ti
 
 ```sql
 select customer.name, count(*)
-        from orders selecto_root LEFT JOIN customers customer ON selecto_root.customer_id = customer.id
+        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         group by customer.name
 
         order by customer.name asc
@@ -599,7 +599,7 @@ select customer.name, count(*)
 
 ```sql
 select customer.name, count(*)
-        from orders selecto_root LEFT JOIN customers customer ON selecto_root.customer_id = customer.id
+        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         group by customer.name
 
         order by CASE WHEN MIN(customer.name) IS NULL THEN 1 ELSE 0 END asc, MIN(customer.name) asc
@@ -611,7 +611,7 @@ select customer.name, count(*)
 
 ```sql
 select customer.name, count(*)
-        from orders selecto_root LEFT JOIN customers customer ON selecto_root.customer_id = customer.id
+        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         group by customer.name
 
         order by CASE WHEN MIN(customer.name) IS NULL THEN 1 ELSE 0 END asc, MIN(customer.name) asc
@@ -623,7 +623,7 @@ select customer.name, count(*)
 
 ```sql
 select customer.name, count(*)
-        from orders selecto_root LEFT JOIN customers customer ON selecto_root.customer_id = customer.id
+        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         group by customer.name
 
         order by CASE WHEN MIN(customer.name) IS NULL THEN 1 ELSE 0 END asc, MIN(customer.name) asc
@@ -635,7 +635,7 @@ select customer.name, count(*)
 
 ```sql
 select customer.name, count(*)
-        from orders selecto_root LEFT JOIN customers customer ON selecto_root.customer_id = customer.id
+        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         group by customer.name
 
         order by customer.name asc
@@ -647,7 +647,7 @@ select customer.name, count(*)
 
 ```sql
 select customer.name, count(*)
-        from orders selecto_root LEFT JOIN customers customer ON selecto_root.customer_id = customer.id
+        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         group by customer.name
 
         order by customer.name asc
@@ -1780,7 +1780,7 @@ select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev(sel
 ### MSSQL
 
 ```sql
-select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), STDEV(selecto_root.total), VAR(selecto_root.total)
+select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev(selecto_root.total), variance(selecto_root.total)
         from orders selecto_root
         group by selecto_root.status
 
@@ -5320,9 +5320,9 @@ select selecto_root.name, selecto_root.sku, JSON_UNQUOTE(JSON_EXTRACT(`selecto_r
 ### MSSQL
 
 ```sql
-select selecto_root.name, selecto_root.sku, JSON_VALUE([selecto_root].[metadata], '$.price_band') AS [price_band]
+select selecto_root.name, selecto_root.sku, JSON_VALUE([metadata], '$.price_band') AS [price_band]
         from products selecto_root
-        where (( JSON_VALUE([selecto_root].[metadata], '$.price_band') = 'premium' ))
+        where (( JSON_VALUE([metadata], '$.price_band') = 'premium' ))
 
         order by selecto_root.name asc
 ```
@@ -5510,9 +5510,9 @@ select selecto_root.name, JSON_UNQUOTE(JSON_EXTRACT(`selecto_root`.`metadata`, '
 ### MSSQL
 
 ```sql
-select selecto_root.name, JSON_VALUE([selecto_root].[metadata], '$.stock.quantity') AS [stock_quantity]
+select selecto_root.name, JSON_VALUE([metadata], '$.stock.quantity') AS [stock_quantity]
         from products selecto_root
-        where (( (JSON_QUERY([selecto_root].[metadata], '$.stock.quantity') IS NOT NULL OR JSON_VALUE([selecto_root].[metadata], '$.stock.quantity') IS NOT NULL) ))
+        where (( (JSON_QUERY([metadata], '$.stock.quantity') IS NOT NULL OR JSON_VALUE([metadata], '$.stock.quantity') IS NOT NULL) ))
 
         order by selecto_root.name asc
 ```
@@ -5568,9 +5568,9 @@ select selecto_root.name, selecto_root.sku, JSON_UNQUOTE(JSON_EXTRACT(`selecto_r
 ### MSSQL
 
 ```sql
-select selecto_root.name, selecto_root.sku, JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone') AS [warehouse_zone]
+select selecto_root.name, selecto_root.sku, JSON_VALUE([metadata], '$.warehouse.zone') AS [warehouse_zone]
         from products selecto_root
-        order by JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone') asc
+        order by JSON_VALUE([metadata], '$.warehouse.zone') asc
 ```
 
 **Params:** `[]`
@@ -5748,7 +5748,7 @@ select selecto_root.name, selecto_root.sku, JSON_UNQUOTE(JSON_EXTRACT(`selecto_r
 ### MSSQL
 
 ```sql
-select selecto_root.name, selecto_root.sku, JSON_VALUE([selecto_root].[metadata], '$.warehouse.zone') AS [warehouse_zone], JSON_VALUE([selecto_root].[metadata], '$.stock.quantity') AS [stock_quantity]
+select selecto_root.name, selecto_root.sku, JSON_VALUE([metadata], '$.warehouse.zone') AS [warehouse_zone], JSON_VALUE([metadata], '$.stock.quantity') AS [stock_quantity]
         from products selecto_root
         order by selecto_root.name asc
 ```
@@ -5803,13 +5803,7 @@ select selecto_root.name, selecto_root.email, (SELECT JSON_ARRAYAGG(JSON_OBJECT(
 
 ### MSSQL
 
-```sql
-select selecto_root.name, selecto_root.email, (SELECT COALESCE((SELECT sub_orders.[product_name] AS [product_name], sub_orders.[quantity] AS [quantity] FROM orders sub_orders WHERE sub_orders.[attendee_id] = selecto_root.[attendee_id] FOR JSON PATH), '[]')) AS [order_items]
-        from attendees selecto_root
-        order by selecto_root.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server does not support this JSON operation`
 
 ### DuckDB
 
@@ -6031,13 +6025,7 @@ select selecto_root.name, selecto_root.email, (SELECT JSON_ARRAYAGG(sub_orders.`
 
 ### MSSQL
 
-```sql
-select selecto_root.name, selecto_root.email, (SELECT COALESCE((SELECT sub_orders.[product_name] AS [product_name] FROM orders sub_orders WHERE sub_orders.[attendee_id] = selecto_root.[attendee_id] FOR JSON PATH), '[]')) AS [products], (SELECT COALESCE((SELECT sub_orders.[quantity] AS [quantity] FROM orders sub_orders WHERE sub_orders.[attendee_id] = selecto_root.[attendee_id] FOR JSON PATH), '[]')) AS [quantities]
-        from attendees selecto_root
-        order by selecto_root.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server does not support this JSON operation`
 
 ### DuckDB
 
@@ -6591,13 +6579,7 @@ select selecto_root.name, selecto_root.email, (SELECT JSON_ARRAYAGG(JSON_OBJECT(
 
 ### MSSQL
 
-```sql
-select selecto_root.name, selecto_root.email, (SELECT COALESCE((SELECT sub_orders.[product_name] AS [product_name] FROM orders sub_orders WHERE sub_orders.[attendee_id] = selecto_root.[attendee_id] FOR JSON PATH), '[]')) AS [orders]
-        from attendees selecto_root
-        order by selecto_root.name asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `SQL Server does not support this JSON operation`
 
 ### DuckDB
 
@@ -8516,7 +8498,7 @@ WITH RECURSIVE order_chain (id, status) AS (
 ### MSSQL
 
 ```sql
-WITH order_chain (id, status) AS (
+WITH RECURSIVE order_chain (id, status) AS (
 
         select cte_order_chain.id, cte_order_chain.status
         from orders cte_order_chain
@@ -8726,7 +8708,7 @@ WITH status_labels AS (SELECT 'processing' AS "status", 'In Progress' AS "status
 ### MSSQL
 
 ```sql
-WITH status_labels AS (SELECT 'processing' AS "status", 'In Progress' AS "status_label" UNION ALL SELECT 'shipped' AS "status", 'In Transit' AS "status_label" UNION ALL SELECT 'delivered' AS "status", 'Completed' AS "status_label")
+WITH status_labels ("status", "status_label") AS (VALUES ('processing', 'In Progress'), ('shipped', 'In Transit'), ('delivered', 'Completed'))
 
         select selecto_root.order_number, status_labels.status_label
         from orders selecto_root left join status_labels status_labels on status_labels.status = selecto_root.status
@@ -8886,7 +8868,7 @@ WITH status_labels AS (SELECT 'processing' AS "status", 'In Progress' AS "status
 ### MSSQL
 
 ```sql
-WITH status_labels AS (SELECT 'processing' AS "status", 'In Progress' AS "status_label" UNION ALL SELECT 'shipped' AS "status", 'In Transit' AS "status_label")
+WITH status_labels ("status", "status_label") AS (VALUES ('processing', 'In Progress'), ('shipped', 'In Transit'))
 
         select selecto_root.order_number, status_labels.status_label
         from orders selecto_root left join status_labels status_labels on status_labels.status = selecto_root.status
@@ -8994,7 +8976,7 @@ WITH RECURSIVE order_chain (id, status) AS (
 ### MSSQL
 
 ```sql
-WITH order_chain (id, status) AS (
+WITH RECURSIVE order_chain (id, status) AS (
 
         select cte_order_chain.id, cte_order_chain.status
         from orders cte_order_chain
@@ -9082,7 +9064,7 @@ WITH status_labels AS (SELECT 'processing' AS "status", 'In Progress' AS "status
 ### MSSQL
 
 ```sql
-WITH status_labels AS (SELECT 'processing' AS "status", 'In Progress' AS "status_label" UNION ALL SELECT 'shipped' AS "status", 'In Transit' AS "status_label" UNION ALL SELECT 'delivered' AS "status", 'Completed' AS "status_label")
+WITH status_labels ("status", "status_label") AS (VALUES ('processing', 'In Progress'), ('shipped', 'In Transit'), ('delivered', 'Completed'))
 
         select selecto_root.order_number, selecto_root.status, status_labels.status_label
         from orders selecto_root left join status_labels status_labels on status_labels.status = selecto_root.status

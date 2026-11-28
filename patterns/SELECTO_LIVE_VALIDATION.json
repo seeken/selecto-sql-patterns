@@ -6561,13 +6561,13 @@
       }
     }
   },
-  "generated_at": "2026-11-13T17:50:12Z",
+  "generated_at": "2026-11-28T02:39:34Z",
   "engines": {
     "duckdb": "DuckDB :memory: fixture",
-    "mariadb": "engine identity not recorded",
+    "mariadb": "tmpfs MariaDB 11.4 on port 55863",
     "mssql": "SQL Server 2022 isolated Compose fixture",
-    "mysql": "engine identity not recorded",
-    "postgresql": "engine identity not recorded",
+    "mysql": "tmpfs MySQL 8.4 on port 55862",
+    "postgresql": "RAM PostgreSQL 18 on port 55861",
     "sqlite": "SQLite :memory: fixture"
   },
   "adapter_availability": {
@@ -6579,12 +6579,12 @@
     "duckdb": "available"
   },
   "adapter_recorded_at": {
-    "postgresql": "2026-11-13T17:50:12Z",
-    "sqlite": "2026-11-13T17:50:12Z",
-    "mysql": "2026-11-13T17:50:12Z",
-    "mariadb": "2026-11-13T17:50:12Z",
+    "postgresql": "2026-11-28T02:39:34Z",
+    "sqlite": "2026-11-28T02:39:34Z",
+    "mysql": "2026-11-28T02:39:34Z",
+    "mariadb": "2026-11-28T02:39:34Z",
     "mssql": "2026-09-03T21:31:27Z",
-    "duckdb": "2026-11-13T17:50:12Z"
+    "duckdb": "2026-11-28T02:39:34Z"
   },
   "unavailable_adapters": {
     "mssql": "No SQL Server supplied; prior results and evidence date retained without re-execution."

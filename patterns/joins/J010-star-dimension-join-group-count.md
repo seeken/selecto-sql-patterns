@@ -58,7 +58,7 @@ configure(star_domain, :mock_connection, validate: false)
 
 ```sql
 select customer.name, count(*)
-        from orders selecto_root LEFT JOIN customers customer ON selecto_root.customer_id = customer.id
+        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         group by customer.name
 
         order by customer.name asc
