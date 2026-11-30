@@ -28,7 +28,7 @@ ORDER BY o.customer_id ASC;
 
 ```elixir
 query =
-  Selecto.configure(order_timeseries_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_timeseries_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer_id", {:field, {:func, "MIN", ["inserted_at"]}, "cohort_start"}])
   |> Selecto.filter({"customer_id", :not_null})
   |> Selecto.group_by(["customer_id"])
@@ -40,9 +40,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_timeseries_domain(), :mock_connection, validate: false)
+Selecto.configure!(order_timeseries_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["customer_id", as(min("inserted_at"), "cohort_start")])
 |> Selecto.filter(not_null("customer_id"))
 |> Selecto.group_by(["customer_id"])

@@ -30,7 +30,7 @@ FROM employees AS e;
 
 ```elixir
 query =
-  Selecto.configure(employee_domain(), :mock_connection, validate: false)
+  Selecto.configure!(employee_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["first_name", "department", "salary"])
   |> Selecto.window_function(:row_number, [],
     over: [partition_by: ["department"], order_by: [{"salary", :desc}]],
@@ -43,9 +43,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(employee_domain(), :mock_connection, validate: false)
+Selecto.configure!(employee_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["first_name", "department", "salary"])
 |> Selecto.window_function(:row_number, [],
   over: [partition_by: ["department"], order_by: [desc("salary")]],

@@ -30,7 +30,7 @@ ORDER BY a.name ASC;
 
 ```elixir
 query =
-  Selecto.configure(attendee_domain_with_orders_join(), :mock_connection, validate: false)
+  Selecto.configure!(attendee_domain_with_orders_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["name", "email"])
   |> Selecto.subselect([
     %{
@@ -48,9 +48,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(attendee_domain_with_orders_join(), :mock_connection, validate: false)
+Selecto.configure!(attendee_domain_with_orders_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["name", "email"])
 |> Selecto.subselect([
   %{fields: ["order_id"], target_schema: :orders, format: :count, alias: "order_count"}

@@ -26,7 +26,7 @@ ORDER BY o.inserted_at ASC;
 
 ```elixir
 query =
-  Selecto.configure(order_timeseries_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_timeseries_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "inserted_at", "total"])
   |> Selecto.filter({"inserted_at", {:between, ~N[2024-01-01 00:00:00], ~N[2024-02-01 00:00:00]}})
   |> Selecto.order_by({"inserted_at", :asc})
@@ -37,9 +37,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_timeseries_domain(), :mock_connection, validate: false)
+Selecto.configure!(order_timeseries_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["order_number", "inserted_at", "total"])
 |> Selecto.filter(between("inserted_at", ~N[2024-01-01 00:00:00], ~N[2024-02-01 00:00:00]))
 |> Selecto.order_by([asc("inserted_at")])

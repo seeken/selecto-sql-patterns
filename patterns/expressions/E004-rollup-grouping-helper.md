@@ -29,7 +29,7 @@ ORDER BY c.tier ASC, o.status ASC;
 
 ```elixir
 query =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer.tier", "status", {:field, {:count, "*"}, "order_count"}])
   |> Selecto.group_by(rollup: ["customer.tier", "status"])
   |> Selecto.order_by([{"customer.tier", :asc}, {"status", :asc}])
@@ -40,9 +40,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+Selecto.configure!(order_domain_with_customer_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["customer.tier", "status", as(count("*"), "order_count")])
 |> Selecto.group_by(group_by([rollup([customer.tier, status])]))
 |> Selecto.order_by([asc("customer.tier"), asc("status")])

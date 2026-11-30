@@ -28,11 +28,11 @@ LIMIT 50;
 
 ```elixir
 current_events =
-  Selecto.configure(order_timeseries_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_timeseries_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "inserted_at", "total"])
 
 archived_events =
-  Selecto.configure(archived_order_timeseries_domain(), :mock_connection, validate: false)
+  Selecto.configure!(archived_order_timeseries_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "inserted_at", "total"])
 
 query =
@@ -46,14 +46,21 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 current_events =
-  configure(order_timeseries_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_timeseries_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["order_number", "inserted_at", "total"])
 
 archived_events =
-  configure(archived_order_timeseries_domain(), :mock_connection, validate: false)
+  Selecto.configure!(archived_order_timeseries_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["order_number", "inserted_at", "total"])
 
 Selecto.union(current_events, archived_events, all: true)

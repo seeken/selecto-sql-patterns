@@ -26,11 +26,11 @@ FROM active_customers AS ac;
 
 ```elixir
 premium_customers =
-  Selecto.configure(premium_customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(premium_customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["id", "name"])
 
 active_customers =
-  Selecto.configure(active_customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(active_customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["id", "name"])
 
 query = Selecto.intersect(premium_customers, active_customers, all: true)
@@ -41,14 +41,21 @@ query = Selecto.intersect(premium_customers, active_customers, all: true)
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 premium_customers =
-  configure(premium_customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(premium_customer_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["id", "name"])
 
 active_customers =
-  configure(active_customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(active_customer_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["id", "name"])
 
 Selecto.intersect(premium_customers, active_customers, all: true)

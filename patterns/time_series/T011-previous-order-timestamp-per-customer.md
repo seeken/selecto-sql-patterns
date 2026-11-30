@@ -31,7 +31,7 @@ ORDER BY o.customer_id ASC, o.inserted_at ASC;
 
 ```elixir
 query =
-  Selecto.configure(order_timeseries_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_timeseries_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer_id", "order_number", "inserted_at"])
   |> Selecto.filter({"customer_id", :not_null})
   |> Selecto.window_function(:lag, ["inserted_at", 1],
@@ -46,9 +46,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_timeseries_domain(), :mock_connection, validate: false)
+Selecto.configure!(order_timeseries_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["customer_id", "order_number", "inserted_at"])
 |> Selecto.filter(not_null("customer_id"))
 |> Selecto.window_function(:lag, ["inserted_at", 1],

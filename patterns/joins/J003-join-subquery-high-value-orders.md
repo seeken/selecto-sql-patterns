@@ -29,12 +29,12 @@ ORDER BY h.total DESC;
 
 ```elixir
 high_value_delivered_orders =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer_id", "order_number", "total"])
   |> Selecto.filter({:and, [{"status", "delivered"}, {"total", {:>, 1000}}]})
 
 query =
-  Selecto.configure(customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.join_subquery(:high_value_delivered, high_value_delivered_orders,
     type: :inner,
     on: [%{left: "id", right: "customer_id"}]
@@ -47,14 +47,21 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 high_value_delivered_orders =
-  configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["customer_id", "order_number", "total"])
   |> Selecto.filter(compact_and([eq("status", "delivered"), gt("total", 1000)]))
 
-configure(customer_domain(), :mock_connection, validate: false)
+Selecto.configure!(customer_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.join_subquery(:high_value_delivered, high_value_delivered_orders,
   type: :inner,
   on: [%{left: "id", right: "customer_id"}]

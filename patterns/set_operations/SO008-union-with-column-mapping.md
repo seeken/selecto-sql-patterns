@@ -26,11 +26,11 @@ FROM vendor_contacts AS vc;
 
 ```elixir
 customers =
-  Selecto.configure(customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["name", "tier"])
 
 vendor_contacts =
-  Selecto.configure(vendor_contact_domain(), :mock_connection, validate: false)
+  Selecto.configure!(vendor_contact_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["company_name", "segment"])
 
 query =
@@ -47,14 +47,21 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 customers =
-  configure(customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["name", "tier"])
 
 vendor_contacts =
-  configure(vendor_contact_domain(), :mock_connection, validate: false)
+  Selecto.configure!(vendor_contact_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["company_name", "segment"])
 
 Selecto.union(customers, vendor_contacts,

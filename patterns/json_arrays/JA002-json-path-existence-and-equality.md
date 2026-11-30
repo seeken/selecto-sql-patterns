@@ -27,7 +27,7 @@ ORDER BY p.name ASC;
 
 ```elixir
 query =
-  Selecto.configure(product_domain(), :mock_connection, validate: false)
+  Selecto.configure!(product_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["name", "metadata.warehouse.zone"])
   |> Selecto.filter({"metadata.warehouse.zone", :exists})
   |> Selecto.filter({"metadata.warehouse.zone", "A1"})
@@ -39,9 +39,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(product_domain(), :mock_connection, validate: false)
+Selecto.configure!(product_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["name", "metadata.warehouse.zone"])
 |> Selecto.filter(eq("metadata.warehouse.zone", :exists))
 |> Selecto.filter(eq("metadata.warehouse.zone", "A1"))

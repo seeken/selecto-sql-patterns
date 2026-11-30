@@ -27,7 +27,7 @@ ORDER BY c.tier ASC;
 
 ```elixir
 query =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer.tier", {:func, "AVG", ["total"], as: "avg_delivered_total"}])
   |> Selecto.filter({"status", "delivered"})
   |> Selecto.group_by(["customer.tier"])
@@ -39,9 +39,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+Selecto.configure!(order_domain_with_customer_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["customer.tier", as(avg("total"), "avg_delivered_total")])
 |> Selecto.filter(eq("status", "delivered"))
 |> Selecto.group_by(["customer.tier"])

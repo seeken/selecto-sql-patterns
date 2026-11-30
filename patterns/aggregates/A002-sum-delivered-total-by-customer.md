@@ -26,7 +26,7 @@ ORDER BY o.customer_id ASC;
 
 ```elixir
 query =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer_id", {:func, "SUM", ["total"], as: "total_spend"}])
   |> Selecto.filter({"status", "delivered"})
   |> Selecto.group_by(["customer_id"])
@@ -38,9 +38,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+Selecto.configure!(order_domain_with_customer_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["customer_id", as(sum("total"), "total_spend")])
 |> Selecto.filter(eq("status", "delivered"))
 |> Selecto.group_by(["customer_id"])

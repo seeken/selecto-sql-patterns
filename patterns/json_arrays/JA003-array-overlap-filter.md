@@ -26,7 +26,7 @@ ORDER BY p.name ASC;
 
 ```elixir
 query =
-  Selecto.configure(product_domain(), :mock_connection, validate: false)
+  Selecto.configure!(product_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["name", "tags"])
   |> Selecto.filter({:array_overlap, "tags", ["featured", "clearance"]})
   |> Selecto.filter({"active", true})
@@ -38,9 +38,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(product_domain(), :mock_connection, validate: false)
+Selecto.configure!(product_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["name", "tags"])
 |> Selecto.filter(array_overlap("tags", ["featured", "clearance"]))
 |> Selecto.filter(eq("active", true))

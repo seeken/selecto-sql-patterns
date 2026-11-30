@@ -40,7 +40,7 @@ order_totals_cte =
   Selecto.Advanced.CTE.create_cte(
     "order_totals",
     fn ->
-      Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+      Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
       |> Selecto.select(["id", "total"])
     end,
     columns: ["id", "total"]
@@ -50,14 +50,14 @@ customer_spend_cte =
   Selecto.Advanced.CTE.create_cte(
     "customer_spend",
     fn ->
-      Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+      Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
       |> Selecto.select(["customer_id", "total"])
     end,
     columns: ["customer_id", "total"]
   )
 
 query =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.with_ctes([order_totals_cte, customer_spend_cte], joins: true)
   |> Selecto.select(["order_number", "order_totals.total", "customer_spend.total"])
 
@@ -67,13 +67,17 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 order_totals_cte =
   Selecto.Advanced.CTE.create_cte(
     "order_totals",
     fn ->
-      configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+      Selecto.configure!(order_domain_with_customer_join(), connection,
+        adapter: SelectoDBPostgreSQL.Adapter,
+        validate: false
+      )
       |> Selecto.select(["id", "total"])
     end,
     columns: ["id", "total"]
@@ -83,13 +87,19 @@ customer_spend_cte =
   Selecto.Advanced.CTE.create_cte(
     "customer_spend",
     fn ->
-      configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+      Selecto.configure!(order_domain_with_customer_join(), connection,
+        adapter: SelectoDBPostgreSQL.Adapter,
+        validate: false
+      )
       |> Selecto.select(["customer_id", "total"])
     end,
     columns: ["customer_id", "total"]
   )
 
-configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+Selecto.configure!(order_domain_with_customer_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.with_ctes([order_totals_cte, customer_spend_cte], joins: true)
 |> Selecto.select(["order_number", "order_totals.total", "customer_spend.total"])
 ```

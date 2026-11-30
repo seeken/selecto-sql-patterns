@@ -32,11 +32,11 @@ LIMIT 20 OFFSET 20;
 
 ```elixir
 current_orders =
-  Selecto.configure(order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "total"])
 
 archived_orders =
-  Selecto.configure(archived_order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(archived_order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "total"])
 
 query =
@@ -51,14 +51,21 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 current_orders =
-  configure(order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["order_number", "total"])
 
 archived_orders =
-  configure(archived_order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(archived_order_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["order_number", "total"])
 
 Selecto.union(current_orders, archived_orders, all: true)

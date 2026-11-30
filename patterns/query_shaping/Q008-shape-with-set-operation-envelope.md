@@ -28,11 +28,11 @@ EXCEPT
 
 ```elixir
 current_orders =
-  Selecto.configure(order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "total"])
 
 archived_orders =
-  Selecto.configure(archived_order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(archived_order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "total"])
 
 merged_orders = Selecto.union(current_orders, archived_orders, all: true)
@@ -44,14 +44,21 @@ query = Selecto.except(merged_orders, archived_orders)
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 current_orders =
-  configure(order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["order_number", "total"])
 
 archived_orders =
-  configure(archived_order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(archived_order_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["order_number", "total"])
 
 merged_orders = Selecto.union(current_orders, archived_orders, all: true)

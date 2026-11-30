@@ -28,7 +28,7 @@ ORDER BY c.cohort_start ASC, o.status ASC;
 
 ```elixir
 query =
-  Selecto.configure(first_order_cohort_domain(), :mock_connection, validate: false)
+  Selecto.configure!(first_order_cohort_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["cohort_start", "orders.status", {:count, "orders.id"}])
   |> Selecto.group_by(["cohort_start", "orders.status"])
   |> Selecto.order_by([{"cohort_start", :asc}, {"orders.status", :asc}])
@@ -39,9 +39,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(first_order_cohort_domain(), :mock_connection, validate: false)
+Selecto.configure!(first_order_cohort_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["cohort_start", "orders.status", count("orders.id")])
 |> Selecto.group_by(["cohort_start", "orders.status"])
 |> Selecto.order_by([asc("cohort_start"), asc("orders.status")])

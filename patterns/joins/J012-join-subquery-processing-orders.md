@@ -31,12 +31,12 @@ Shared domain configuration: [Join Domain Configuration](./DOMAIN_CONFIGURATION.
 
 ```elixir
 processing_orders =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer_id", "order_number"])
   |> Selecto.filter({"status", "processing"})
 
 query =
-  Selecto.configure(customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.join_subquery(:processing_orders, processing_orders,
     type: :left,
     on: [%{left: "id", right: "customer_id"}]
@@ -50,14 +50,21 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 processing_orders =
-  configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["customer_id", "order_number"])
   |> Selecto.filter(eq("status", "processing"))
 
-configure(customer_domain(), :mock_connection, validate: false)
+Selecto.configure!(customer_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.join_subquery(:processing_orders, processing_orders,
   type: :left,
   on: [%{left: "id", right: "customer_id"}]

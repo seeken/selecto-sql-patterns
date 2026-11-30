@@ -26,7 +26,7 @@ ORDER BY c.tier ASC;
 
 ```elixir
 query =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer.tier", {:func, "SUM", ["total"], as: "tier_total"}])
   |> Selecto.group_by(["customer.tier"])
   |> Selecto.order_by({"customer.tier", :asc})
@@ -37,9 +37,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+Selecto.configure!(order_domain_with_customer_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["customer.tier", as(sum("total"), "tier_total")])
 |> Selecto.group_by(["customer.tier"])
 |> Selecto.order_by([asc("customer.tier")])

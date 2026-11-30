@@ -27,7 +27,7 @@ Shared domain configuration: [Join Domain Configuration](./DOMAIN_CONFIGURATION.
 
 ```elixir
 query =
-  Selecto.configure(employee_domain_with_manager_join(), :mock_connection, validate: false)
+  Selecto.configure!(employee_domain_with_manager_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["first_name", "manager.first_name"])
   |> Selecto.order_by({"first_name", :asc})
 
@@ -37,9 +37,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(employee_domain_with_manager_join(), :mock_connection, validate: false)
+Selecto.configure!(employee_domain_with_manager_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["first_name", "manager.first_name"])
 |> Selecto.order_by([asc("first_name")])
 ```

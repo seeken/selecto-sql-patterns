@@ -27,7 +27,7 @@ ORDER BY o.order_number ASC;
 
 ```elixir
 query =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "customer.name", "status"])
   |> Selecto.filter({"customer.id", :not_null})
   |> Selecto.filter({"status", {:not_in, ["cancelled", "returned"]}})
@@ -39,9 +39,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+Selecto.configure!(order_domain_with_customer_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["order_number", "customer.name", "status"])
 |> Selecto.filter(not_null("customer.id"))
 |> Selecto.filter(not_in("status", ["cancelled", "returned"]))

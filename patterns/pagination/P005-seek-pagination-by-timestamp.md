@@ -26,7 +26,7 @@ LIMIT 25;
 
 ```elixir
 query =
-  Selecto.configure(order_timeseries_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_timeseries_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["id", "order_number", "inserted_at", "total"])
   |> Selecto.filter({"inserted_at", {:>, ~N[2024-01-15 00:00:00]}})
   |> Selecto.order_by({"inserted_at", :asc})
@@ -39,9 +39,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_timeseries_domain(), :mock_connection, validate: false)
+Selecto.configure!(order_timeseries_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["id", "order_number", "inserted_at", "total"])
 |> Selecto.filter(gt("inserted_at", ~N[2024-01-15 00:00:00]))
 |> Selecto.order_by([asc("inserted_at")])

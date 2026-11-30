@@ -15,7 +15,7 @@ EXPR_JSON = PATTERNS_DIR / "SELECTO_EXPR_EXAMPLES.json"
 def build_expr_section(expr_code: str) -> str:
     return (
         "## Selecto Expr\n\n```elixir\n"
-        + "import Selecto.Expr\n\n"
+        + "import Kernel, except: [in: 2, not: 1]\nimport Selecto.Expr\n\n"
         + expr_code.rstrip()
         + "\n```\n\n"
     )

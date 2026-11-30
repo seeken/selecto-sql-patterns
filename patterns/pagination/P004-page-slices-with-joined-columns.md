@@ -26,7 +26,7 @@ LIMIT 15 OFFSET 30;
 
 ```elixir
 query =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "customer.name", "total"])
   |> Selecto.order_by({"customer.name", :asc})
   |> Selecto.order_by({"order_number", :asc})
@@ -39,9 +39,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+Selecto.configure!(order_domain_with_customer_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["order_number", "customer.name", "total"])
 |> Selecto.order_by([asc("customer.name")])
 |> Selecto.order_by([asc("order_number")])

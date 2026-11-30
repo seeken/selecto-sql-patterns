@@ -28,7 +28,7 @@ ORDER BY ac.name ASC;
 customer_tier = "premium"
 
 query =
-  Selecto.configure(active_customer_view_domain(), :mock_connection, validate: false)
+  Selecto.configure!(active_customer_view_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer_id", "name", "tier"])
   |> Selecto.filter({"tier", customer_tier})
   |> Selecto.order_by({"name", :asc})
@@ -39,11 +39,15 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 customer_tier = "premium"
 
-configure(active_customer_view_domain(), :mock_connection, validate: false)
+Selecto.configure!(active_customer_view_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["customer_id", "name", "tier"])
 |> Selecto.filter(~SELECTO"tier == ^customer_tier")
 |> Selecto.order_by([asc("name")])

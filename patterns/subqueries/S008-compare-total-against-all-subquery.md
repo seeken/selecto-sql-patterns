@@ -29,12 +29,12 @@ ORDER BY o.total DESC;
 
 ```elixir
 returned_totals =
-  Selecto.configure(order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["total"])
   |> Selecto.filter({"status", "returned"})
 
 query =
-  Selecto.configure(order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "status", "total"])
   |> Selecto.filter({"total", :>, {:subquery, :all, returned_totals}})
   |> Selecto.order_by({"total", :desc})
@@ -45,9 +45,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain(), :mock_connection, validate: false)
+Selecto.configure!(order_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["order_number", "status", "total"])
 |> Selecto.filter({"total", :>, {:subquery, :all, order_total_subquery_by_status("returned")}})
 |> Selecto.order_by([desc("total")])

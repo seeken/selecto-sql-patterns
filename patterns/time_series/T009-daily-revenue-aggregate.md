@@ -29,7 +29,7 @@ ORDER BY date_trunc('day', o.inserted_at) ASC;
 day_bucket = "date_trunc('day', selecto_root.inserted_at)"
 
 query =
-  Selecto.configure(order_timeseries_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_timeseries_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select([
     {:field, {:raw_sql, day_bucket}, "day_bucket"},
     {:field, {:func, "SUM", ["total"]}, "daily_total"},
@@ -44,11 +44,15 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 day_bucket = "date_trunc('day', selecto_root.inserted_at)"
 
-configure(order_timeseries_domain(), :mock_connection, validate: false)
+Selecto.configure!(order_timeseries_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select([
   as({:raw_sql, day_bucket}, "day_bucket"),
   as(

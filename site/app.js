@@ -20,11 +20,11 @@
       case "sqlite":
         return "SelectoDBSQLite.Adapter"
       case "mysql":
-        return "SelectoDBMySQL.Adapter"
+        return "Selecto.DB.MySQL"
       case "mariadb":
         return "SelectoDBMariaDB.Adapter"
       case "mssql":
-        return "SelectoDBMSSQL.Adapter"
+        return null
       case "duckdb":
         return "SelectoDBDuckDB.Adapter"
       case "postgresql":
@@ -444,27 +444,15 @@
   }
 
   function transformSelectoCode(baseCode, adapterKey) {
-    if (!baseCode) return null
+    const adapter = adapterModuleName(adapterKey)
+    if (!baseCode || !adapter) return null
 
-    const adapterLine = `  |> Map.put(:adapter, ${adapterModuleName(adapterKey)})`
-
-    const lines = baseCode.split("\n")
-    const configureIndex = lines.findIndex((line) => line.includes("Selecto.configure("))
-
-    if (configureIndex === -1) {
-      return baseCode
-    }
-
-    const insertAt = configureIndex + 1
-    const nextLine = lines[insertAt]
-
-    if (nextLine && nextLine.trim().startsWith("|> Map.put(:adapter,")) {
-      lines[insertAt] = adapterLine
-      return lines.join("\n")
-    }
-
-    lines.splice(insertAt, 0, adapterLine)
-    return lines.join("\n")
+    // The adapter is admitted at construction together with its connection.
+    // Mutating only the adapter field leaves the runtime context on the old one.
+    return baseCode.replace(
+      /adapter:\s*SelectoDBPostgreSQL\.Adapter/g,
+      `adapter: ${adapter}`
+    )
   }
 
   function stripAdapterLine(source) {
@@ -501,7 +489,7 @@
     if (!baseCode) return null
 
     const lines = baseCode.split("\n")
-    const prefix = ["import Selecto.Expr", ""]
+    const prefix = ["import Kernel, except: [in: 2, not: 1]", "import Selecto.Expr", ""]
 
     const hasAssignment = lines.some((line) => line.trimStart().startsWith("query ="))
     const body = hasAssignment ? lines.join("\n") : ["query =", ...lines.map((line) => `  ${line}`)].join("\n")

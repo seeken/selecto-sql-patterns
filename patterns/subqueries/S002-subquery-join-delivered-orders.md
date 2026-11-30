@@ -29,12 +29,12 @@ ORDER BY c.name ASC;
 
 ```elixir
 delivered_orders =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer_id", "order_number", "total"])
   |> Selecto.filter({"status", "delivered"})
 
 query =
-  Selecto.configure(customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.join_subquery(:delivered_orders, delivered_orders,
     type: :left,
     on: [%{left: "id", right: "customer_id"}]
@@ -48,14 +48,21 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 delivered_orders =
-  configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["customer_id", "order_number", "total"])
   |> Selecto.filter(eq("status", "delivered"))
 
-configure(customer_domain(), :mock_connection, validate: false)
+Selecto.configure!(customer_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.join_subquery(:delivered_orders, delivered_orders,
   type: :left,
   on: [%{left: "id", right: "customer_id"}]

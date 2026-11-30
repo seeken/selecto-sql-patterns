@@ -38,7 +38,7 @@ status = "active"
 term = "wireless charger"
 
 query =
-  Selecto.configure(product_domain(), :mock_connection, validate: false)
+  Selecto.configure!(product_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(select([name, as(count(), "product_count")]))
   |> Selecto.filter(where(text_search([name, description], ^term) and status == ^status))
   |> Selecto.group_by(group_by([status, rollup([status, category.name])]))
@@ -59,7 +59,7 @@ import Selecto.Sigil
 term = "wireless charger"
 
 query =
-  Selecto.configure(product_domain(), :mock_connection, validate: false)
+  Selecto.configure!(product_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.filter(~SELECTO"text_search([name, description], ^term) and field_exists(metadata.zone)")
 ```
 

@@ -32,16 +32,16 @@ LEFT JOIN order_chain AS oc ON oc.id = o.id;
 
 ```elixir
 query =
-  Selecto.configure(order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.with_recursive_cte(
     "order_chain",
     fn ->
-      Selecto.configure(order_domain(), :mock_connection, validate: false)
+      Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
       |> Selecto.select(["id", "status"])
       |> Selecto.filter({"status", "processing"})
     end,
     fn _cte_ref ->
-      Selecto.configure(order_domain(), :mock_connection, validate: false)
+      Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
       |> Selecto.select(["id", "status"])
     end,
     columns: ["id", "status"],
@@ -55,18 +55,28 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain(), :mock_connection, validate: false)
+Selecto.configure!(order_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.with_recursive_cte(
   "order_chain",
   fn ->
-    configure(order_domain(), :mock_connection, validate: false)
+    Selecto.configure!(order_domain(), connection,
+      adapter: SelectoDBPostgreSQL.Adapter,
+      validate: false
+    )
     |> Selecto.select(["id", "status"])
     |> Selecto.filter(eq("status", "processing"))
   end,
   fn _cte_ref ->
-    configure(order_domain(), :mock_connection, validate: false)
+    Selecto.configure!(order_domain(), connection,
+      adapter: SelectoDBPostgreSQL.Adapter,
+      validate: false
+    )
     |> Selecto.select(["id", "status"])
   end,
   columns: ["id", "status"],

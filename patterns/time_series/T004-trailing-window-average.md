@@ -30,7 +30,7 @@ ORDER BY o.inserted_at ASC;
 
 ```elixir
 query =
-  Selecto.configure(order_timeseries_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_timeseries_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "inserted_at", "total"])
   |> Selecto.window_function(:avg, ["total"],
     over: [
@@ -47,9 +47,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_timeseries_domain(), :mock_connection, validate: false)
+Selecto.configure!(order_timeseries_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["order_number", "inserted_at", "total"])
 |> Selecto.window_function(:avg, ["total"],
   over: [order_by: [asc("inserted_at")], frame: {:rows, {:preceding, 2}, :current_row}],

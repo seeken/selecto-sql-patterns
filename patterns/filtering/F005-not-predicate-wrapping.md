@@ -26,7 +26,7 @@ ORDER BY o.total DESC;
 
 ```elixir
 query =
-  Selecto.configure(order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "status", "total"])
   |> Selecto.filter({:not, {"status", "cancelled"}})
   |> Selecto.filter({"total", {:>, 50}})
@@ -38,9 +38,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain(), :mock_connection, validate: false)
+Selecto.configure!(order_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["order_number", "status", "total"])
 |> Selecto.filter(not eq("status", "cancelled"))
 |> Selecto.filter(gt("total", 50))

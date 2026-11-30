@@ -53,7 +53,7 @@ domain =
   |> Selecto.Config.Overlay.merge(MyApp.SelectoDomains.Overlays.OrderReportingOverlay.overlay())
 
 query =
-  Selecto.configure(domain, :mock_connection, validate: false)
+  Selecto.configure!(domain, connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "customer.name", "customer.tier"])
 
 {sql, params} = Selecto.to_sql(query)

@@ -28,12 +28,12 @@ LEFT JOIN LATERAL (
 
 ```elixir
 subquery_query =
-  Selecto.configure(order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select([{:count, "*"}])
   |> Selecto.filter({"status", "delivered"})
 
 query =
-  Selecto.configure(product_domain(), :mock_connection, validate: false)
+  Selecto.configure!(product_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select([
     "name",
     {:field, {:raw_sql, "delivered_stats.count"}, "delivered_order_count"}
@@ -46,14 +46,21 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 subquery_query =
-  configure(order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(count: "*")
   |> Selecto.filter(eq("status", "delivered"))
 
-configure(product_domain(), :mock_connection, validate: false)
+Selecto.configure!(product_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["name", as({:raw_sql, "delivered_stats.count"}, "delivered_order_count")])
 |> Selecto.lateral_join(:left, fn _ -> subquery_query end, "delivered_stats")
 ```

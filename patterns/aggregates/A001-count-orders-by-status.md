@@ -25,7 +25,7 @@ ORDER BY o.status ASC;
 
 ```elixir
 query =
-  Selecto.configure(order_domain(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["status", {:count, "*"}])
   |> Selecto.group_by(["status"])
   |> Selecto.order_by({"status", :asc})
@@ -36,9 +36,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain(), :mock_connection, validate: false)
+Selecto.configure!(order_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["status", count("*")])
 |> Selecto.group_by(["status"])
 |> Selecto.order_by([asc("status")])

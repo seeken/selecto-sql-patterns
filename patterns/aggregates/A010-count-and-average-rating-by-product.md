@@ -26,7 +26,7 @@ ORDER BY p.name ASC;
 
 ```elixir
 query =
-  Selecto.configure(product_domain_with_reviews_join(), :mock_connection, validate: false)
+  Selecto.configure!(product_domain_with_reviews_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select([
     "name",
     {:count, "reviews.id"},
@@ -41,9 +41,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(product_domain_with_reviews_join(), :mock_connection, validate: false)
+Selecto.configure!(product_domain_with_reviews_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["name", count("reviews.id"), as(avg("reviews.rating"), "avg_rating")])
 |> Selecto.group_by(["name"])
 |> Selecto.order_by([asc("name")])

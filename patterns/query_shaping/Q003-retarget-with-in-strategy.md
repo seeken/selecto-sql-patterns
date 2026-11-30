@@ -30,7 +30,7 @@ WHERE o.order_id IN (
 
 ```elixir
 query =
-  Selecto.configure(event_retarget_domain(), :mock_connection, validate: false)
+  Selecto.configure!(event_retarget_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.filter({"event_id", 2000})
   |> Selecto.retarget(:orders, strategy: :in)
   |> Selecto.select(["product_name", "quantity"])
@@ -41,9 +41,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(event_retarget_domain(), :mock_connection, validate: false)
+Selecto.configure!(event_retarget_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.filter(eq("event_id", 2000))
 |> Selecto.retarget(:orders, strategy: :in)
 |> Selecto.select(["product_name", "quantity"])

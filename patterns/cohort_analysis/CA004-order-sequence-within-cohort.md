@@ -32,7 +32,7 @@ ORDER BY c.customer_id ASC, o.inserted_at ASC;
 
 ```elixir
 query =
-  Selecto.configure(first_order_cohort_domain(), :mock_connection, validate: false)
+  Selecto.configure!(first_order_cohort_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer_id", "cohort_start", "orders.order_number", "orders.inserted_at"])
   |> Selecto.window_function(:row_number, [],
     over: [partition_by: ["customer_id"], order_by: [{"orders.inserted_at", :asc}]],
@@ -46,9 +46,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(first_order_cohort_domain(), :mock_connection, validate: false)
+Selecto.configure!(first_order_cohort_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["customer_id", "cohort_start", "orders.order_number", "orders.inserted_at"])
 |> Selecto.window_function(:row_number, [],
   over: [partition_by: ["customer_id"], order_by: [asc("orders.inserted_at")]],

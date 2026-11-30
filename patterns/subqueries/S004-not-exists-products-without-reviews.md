@@ -29,12 +29,12 @@ ORDER BY p.name ASC;
 
 ```elixir
 reviewed_products =
-  Selecto.configure(review_domain(), :mock_connection, validate: false)
+  Selecto.configure!(review_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["product_id"])
   |> Selecto.group_by(["product_id"])
 
 query =
-  Selecto.configure(product_domain(), :mock_connection, validate: false)
+  Selecto.configure!(product_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["name"])
   |> Selecto.join_subquery(:reviewed_products, reviewed_products,
     type: :left,
@@ -49,14 +49,21 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 reviewed_products =
-  configure(review_domain(), :mock_connection, validate: false)
+  Selecto.configure!(review_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["product_id"])
   |> Selecto.group_by(["product_id"])
 
-configure(product_domain(), :mock_connection, validate: false)
+Selecto.configure!(product_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["name"])
 |> Selecto.join_subquery(:reviewed_products, reviewed_products,
   type: :left,

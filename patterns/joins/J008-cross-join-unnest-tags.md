@@ -25,7 +25,7 @@ WHERE p.active = TRUE;
 
 ```elixir
 query =
-  Selecto.configure(product_domain(), :mock_connection, validate: false)
+  Selecto.configure!(product_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.unnest("tags", as: "product_tag")
   |> Selecto.select([
     "name",
@@ -39,9 +39,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(product_domain(), :mock_connection, validate: false)
+Selecto.configure!(product_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.unnest("tags", as: "product_tag")
 |> Selecto.select(["name", "product_tag"])
 |> Selecto.filter(eq("active", true))

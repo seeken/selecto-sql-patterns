@@ -27,7 +27,7 @@ ORDER BY p.name ASC;
 
 ```elixir
 query =
-  Selecto.configure(product_domain(), :mock_connection, validate: false)
+  Selecto.configure!(product_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["name", "sku"])
   |> Selecto.json_select([{:json_extract_text, "metadata", "$.price_band", as: "price_band"}])
   |> Selecto.json_filter({:json_contains, "metadata", %{"price_band" => "premium"}})
@@ -39,12 +39,16 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(product_domain(), :mock_connection, validate: false)
+Selecto.configure!(product_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["name", "sku"])
 |> Selecto.json_select([json_extract_text("metadata", "$.price_band", as: "price_band")])
-|> Selecto.json_filter({:json_contains, "metadata", %{eq("price_band", "premium")}})
+|> Selecto.json_filter({:json_contains, "metadata", %{"price_band" => "premium"}})
 |> Selecto.order_by([asc("name")])
 ```
 

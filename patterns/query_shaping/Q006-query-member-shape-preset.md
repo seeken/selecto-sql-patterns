@@ -29,7 +29,7 @@ ORDER BY c.name ASC;
 
 ```elixir
 query =
-  Selecto.configure(customer_domain_with_shape_members(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain_with_shape_members(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.with_subquery(:processing_orders_member)
   |> Selecto.select(["name", "tier", "processing_orders_member.order_number"])
   |> Selecto.order_by({"name", :asc})
@@ -40,9 +40,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(customer_domain_with_shape_members(), :mock_connection, validate: false)
+Selecto.configure!(customer_domain_with_shape_members(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.with_subquery(:processing_orders_member)
 |> Selecto.select(["name", "tier", "processing_orders_member.order_number"])
 |> Selecto.order_by([asc("name")])

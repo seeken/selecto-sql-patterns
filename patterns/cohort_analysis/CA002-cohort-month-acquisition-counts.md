@@ -28,7 +28,7 @@ ORDER BY date_trunc('month', c.cohort_start) ASC;
 cohort_month = "date_trunc('month', selecto_root.cohort_start)"
 
 query =
-  Selecto.configure(first_order_cohort_domain(), :mock_connection, validate: false)
+  Selecto.configure!(first_order_cohort_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select([
     {:field, {:raw_sql, cohort_month}, "cohort_month"},
     {:count, "*"}
@@ -42,11 +42,15 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 cohort_month = "date_trunc('month', selecto_root.cohort_start)"
 
-configure(first_order_cohort_domain(), :mock_connection, validate: false)
+Selecto.configure!(first_order_cohort_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select([as({:raw_sql, cohort_month}, "cohort_month"), count: "*"])
 |> Selecto.group_by(raw_sql: cohort_month)
 |> Selecto.order_by({{:raw_sql, cohort_month}, :asc})

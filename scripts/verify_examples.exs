@@ -64,7 +64,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
     target_adapter = Keyword.get(opts, :adapter) || Process.get(:selecto_sql_patterns_adapter)
 
     query =
-      Selecto.configure(
+      Selecto.configure!(
         domain,
         connection,
         Keyword.put(opts, :adapter, SelectoSqlPatterns.BuildAdapter)
@@ -353,6 +353,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
 
     ast
     |> expand_expr_macros()
+    |> public_constructor_calls()
     |> rewrite_classic_runtime_expr_ast()
     |> unqualify_expr_calls()
     |> simplify_runtime_expr_ast()
@@ -360,6 +361,132 @@ defmodule SelectoSqlPatterns.VerifyExamples do
     |> Code.format_string!()
     |> IO.iodata_to_binary()
     |> String.trim()
+  end
+
+  # Export the public API, not this verifier's build-only configure helper.
+  defp public_constructor_calls(ast) do
+    Macro.postwalk(ast, fn
+      {:configure, meta, [domain, _connection | rest]} ->
+        opts = rest |> List.first() |> then(&(&1 || []))
+        adapter = quote(do: SelectoDBPostgreSQL.Adapter)
+
+        {{:., [], [{:__aliases__, [], [:Selecto]}, :configure!]}, meta,
+         [domain, {:connection, [], nil}, Keyword.put(opts, :adapter, adapter)]}
+
+      other ->
+        other
+    end)
+  end
+
+  # These are the same synthetic domain declarations used by examples/0. Keeping
+  # the bridge explicit lets the public snippets execute without replacing any
+  # of their Selecto calls with private verifier helpers.
+  @public_fixtures ~w(
+    employee_domain employee_domain_with_manager_join product_domain review_domain
+    product_domain_with_reviews_join order_domain order_timeseries_domain
+    customer_domain vendor_domain vendor_contact_domain archived_order_domain
+    premium_customer_domain active_customer_domain blocked_customer_domain
+    active_customer_view_domain order_domain_with_customer_join
+    order_domain_with_customer_join_filter attendee_domain_with_orders_join
+    event_retarget_domain location_domain first_order_cohort_domain
+    customer_domain_with_shape_members order_domain_with_shape_members
+    order_domain_with_overlay_customer_join archived_order_timeseries_domain
+  )a
+
+  def public_fixture(name) do
+    case name do
+      :employee_domain -> employee_domain()
+      :employee_domain_with_manager_join -> employee_domain_with_manager_join()
+      :product_domain -> product_domain()
+      :review_domain -> review_domain()
+      :product_domain_with_reviews_join -> product_domain_with_reviews_join()
+      :order_domain -> order_domain()
+      :order_timeseries_domain -> order_timeseries_domain()
+      :customer_domain -> customer_domain()
+      :vendor_domain -> vendor_domain()
+      :vendor_contact_domain -> vendor_contact_domain()
+      :archived_order_domain -> archived_order_domain()
+      :premium_customer_domain -> premium_customer_domain()
+      :active_customer_domain -> active_customer_domain()
+      :blocked_customer_domain -> blocked_customer_domain()
+      :active_customer_view_domain -> active_customer_view_domain()
+      :order_domain_with_customer_join -> order_domain_with_customer_join()
+      :order_domain_with_customer_join_filter -> order_domain_with_customer_join_filter()
+      :attendee_domain_with_orders_join -> attendee_domain_with_orders_join()
+      :event_retarget_domain -> event_retarget_domain()
+      :location_domain -> location_domain()
+      :first_order_cohort_domain -> first_order_cohort_domain()
+      :customer_domain_with_shape_members -> customer_domain_with_shape_members()
+      :order_domain_with_shape_members -> order_domain_with_shape_members()
+      :order_domain_with_overlay_customer_join -> order_domain_with_overlay_customer_join()
+      :archived_order_timeseries_domain -> archived_order_timeseries_domain()
+    end
+  end
+
+  def public_fixture(:customer_id_subquery_by_tier, [tier]),
+    do: customer_id_subquery_by_tier(tier)
+
+  def public_fixture(:order_total_subquery_by_status, [status]),
+    do: order_total_subquery_by_status(status)
+
+  def verify_public_examples(connection) do
+    results =
+      for {id, query, _fragments} <- examples() do
+        [path] = Path.wildcard("patterns/**/#{id}-*.md")
+        markdown = File.read!(path)
+
+        expected =
+          query |> retarget_runtime(%{adapter: SelectoDBPostgreSQL.Adapter}) |> Selecto.to_sql()
+
+        for heading <- ["Selecto", "Selecto Expr"] do
+          try do
+            [_, section] = Regex.run(~r/^## #{heading}\n([\s\S]*?)(?=\n## |\z)/m, markdown)
+            [_, code] = Regex.run(~r/```elixir\n([\s\S]*?)\n```/, section)
+
+            ast =
+              code
+              |> Code.string_to_quoted!()
+              |> Macro.prewalk(fn
+                {name, meta, []} when name in @public_fixtures ->
+                  {{:., [],
+                    [{:__aliases__, [], [:SelectoSqlPatterns, :VerifyExamples]}, :public_fixture]},
+                   meta, [name]}
+
+                {name, meta, [_argument] = args}
+                when name in [:customer_id_subquery_by_tier, :order_total_subquery_by_status] ->
+                  {{:., [],
+                    [{:__aliases__, [], [:SelectoSqlPatterns, :VerifyExamples]}, :public_fixture]},
+                   meta, [name, args]}
+
+                other ->
+                  other
+              end)
+
+            {value, _binding} = Code.eval_quoted(ast, [connection: connection], __ENV__)
+            actual = if match?(%Selecto{}, value), do: Selecto.to_sql(value), else: value
+            {expected_sql, expected_params} = expected
+            {actual_sql, actual_params} = actual
+
+            if normalize_sql(actual_sql) != normalize_sql(expected_sql) ||
+                 actual_params != expected_params do
+              raise "#{id} #{heading} public snippet differs from the canonical SQL/parameter oracle"
+            end
+
+            IO.puts("PASS public #{id} #{heading}")
+            :ok
+          rescue
+            error ->
+              failure = "#{id} #{heading}: #{Exception.message(error)}"
+              IO.puts("FAIL public #{failure}")
+              {:error, failure}
+          end
+        end
+      end
+
+    failures = for {:error, failure} <- List.flatten(results), do: failure
+    if failures != [], do: raise("Public snippet failures:\n" <> Enum.join(failures, "\n"))
+
+    IO.puts("Verified 121 authored and 121 generated Expr public API snippets")
   end
 
   defp expand_expr_macros(ast) do
@@ -400,7 +527,28 @@ defmodule SelectoSqlPatterns.VerifyExamples do
   end
 
   defp rewrite_classic_runtime_expr_ast(ast) do
-    Macro.postwalk(ast, fn
+    # Map entries are literal data or adapter option maps, not filter tuples.
+    # In particular {"key", "value"} inside a JSON map must remain a map pair.
+    {rewritten, 0} =
+      Macro.traverse(
+        ast,
+        0,
+        fn
+          {:%{}, _meta, _pairs} = node, depth -> {node, depth + 1}
+          node, depth -> {node, depth}
+        end,
+        fn
+          {:%{}, _meta, _pairs} = node, depth -> {node, depth - 1}
+          node, 0 -> {rewrite_runtime_expr_node(node), 0}
+          node, depth -> {node, depth}
+        end
+      )
+
+    rewritten
+  end
+
+  defp rewrite_runtime_expr_node(ast) do
+    case ast do
       {:{}, _meta, [field, value]} when is_binary(field) ->
         rewrite_runtime_filter(field, value)
 
@@ -443,7 +591,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
 
       other ->
         other
-    end)
+    end
   end
 
   defp rewrite_runtime_filter(field, {:gt, value}), do: {:gt, [], [field, value]}

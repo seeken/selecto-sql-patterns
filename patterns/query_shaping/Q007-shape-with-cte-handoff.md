@@ -31,7 +31,7 @@ ORDER BY o.order_number ASC;
 
 ```elixir
 query =
-  Selecto.configure(order_domain_with_shape_members(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_shape_members(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.with_cte(:delivered_totals)
   |> Selecto.select(["order_number", "customer.name", "delivered_totals.total"])
   |> Selecto.order_by({"order_number", :asc})
@@ -42,9 +42,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain_with_shape_members(), :mock_connection, validate: false)
+Selecto.configure!(order_domain_with_shape_members(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.with_cte(:delivered_totals)
 |> Selecto.select(["order_number", "customer.name", "delivered_totals.total"])
 |> Selecto.order_by([asc("order_number")])

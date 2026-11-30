@@ -25,7 +25,7 @@ ORDER BY l.id ASC;
 
 ```elixir
 query =
-  Selecto.configure(location_domain(), :mock_connection, validate: false)
+  Selecto.configure!(location_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["id", "name"])
   |> Selecto.filter({
     :raw_sql_filter,
@@ -39,9 +39,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(location_domain(), :mock_connection, validate: false)
+Selecto.configure!(location_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["id", "name"])
 |> Selecto.filter(
   {:raw_sql_filter, "selecto_root.geom && ST_MakeEnvelope(-74.05, 40.68, -73.90, 40.82, 4326)"}

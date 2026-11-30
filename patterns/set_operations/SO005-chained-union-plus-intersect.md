@@ -31,15 +31,15 @@ FROM customers AS c;
 
 ```elixir
 premium_customers =
-  Selecto.configure(premium_customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(premium_customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["id", "name"])
 
 active_customers =
-  Selecto.configure(active_customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(active_customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["id", "name"])
 
 all_customers =
-  Selecto.configure(customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["id", "name"])
 
 premium_or_active = Selecto.union(premium_customers, active_customers)
@@ -51,18 +51,28 @@ query = Selecto.intersect(premium_or_active, all_customers)
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 premium_customers =
-  configure(premium_customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(premium_customer_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["id", "name"])
 
 active_customers =
-  configure(active_customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(active_customer_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["id", "name"])
 
 all_customers =
-  configure(customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["id", "name"])
 
 premium_or_active = Selecto.union(premium_customers, active_customers)

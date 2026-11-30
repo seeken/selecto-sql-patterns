@@ -29,11 +29,11 @@ LEFT JOIN order_totals AS ot ON ot.id = o.id;
 
 ```elixir
 query =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.with_cte(
     "order_totals",
     fn ->
-      Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+      Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
       |> Selecto.select(["id", "total"])
       |> Selecto.filter({"status", "delivered"})
     end,
@@ -48,13 +48,20 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+Selecto.configure!(order_domain_with_customer_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.with_cte(
   "order_totals",
   fn ->
-    configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+    Selecto.configure!(order_domain_with_customer_join(), connection,
+      adapter: SelectoDBPostgreSQL.Adapter,
+      validate: false
+    )
     |> Selecto.select(["id", "total"])
     |> Selecto.filter(eq("status", "delivered"))
   end,

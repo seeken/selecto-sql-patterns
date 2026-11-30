@@ -47,7 +47,7 @@ def domain do
 end
 
 query =
-  Selecto.configure(domain(), :mock_connection, validate: false)
+  Selecto.configure!(domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer_id", "name", "tier"])
   |> Selecto.order_by({"name", :asc})
 

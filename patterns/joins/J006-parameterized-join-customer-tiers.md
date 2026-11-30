@@ -32,7 +32,7 @@ Shared domain configuration: [Join Domain Configuration](./DOMAIN_CONFIGURATION.
 
 ```elixir
 query =
-  Selecto.configure(order_domain_with_customer_join_filter(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join_filter(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.join_parameterize(:customer, "tier_premium", tier: "premium")
   |> Selecto.join_parameterize(:customer, "tier_standard", tier: "standard")
   |> Selecto.select([
@@ -47,9 +47,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain_with_customer_join_filter(), :mock_connection, validate: false)
+Selecto.configure!(order_domain_with_customer_join_filter(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.join_parameterize(:customer, "tier_premium", tier: "premium")
 |> Selecto.join_parameterize(:customer, "tier_standard", tier: "standard")
 |> Selecto.select(["order_number", "customer:tier_premium.name", "customer:tier_standard.name"])

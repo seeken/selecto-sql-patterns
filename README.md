@@ -139,3 +139,15 @@ for classic vs Expr Selecto examples and live-validation status badges when avai
 This repository also includes a GitHub Pages workflow at
 `.github/workflows/deploy-pages.yml` that publishes the generated site from `_site`
 when GitHub Pages is available for the repository plan.
+
+## Elixir construction examples
+
+The authored `Selecto` and generated `Selecto Expr` blocks use the public raising
+constructor `Selecto.configure!/3`. Bind `connection` to a live Postgrex connection
+owned by your caller; the explicit `SelectoDBPostgreSQL.Adapter` selects its SQL
+dialect. Adapter tabs select their adapter at construction; supply a connection
+for that backend when using those calls. The examples build SQL; their connection is not a query-level root.
+The domain and subquery helper functions describe the synthetic fixtures used by
+the verifier.
+For a recoverable configuration refusal, use `Selecto.configure/3` and handle its
+`{:ok, engine}` or `{:error, error}` result before building a query.

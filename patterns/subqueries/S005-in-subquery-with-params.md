@@ -29,12 +29,12 @@ ORDER BY o.total DESC;
 
 ```elixir
 silver_customers =
-  Selecto.configure(customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["id"])
   |> Selecto.filter({"tier", "silver"})
 
 query =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["order_number", "customer_id", "total"])
   |> Selecto.filter({"customer_id", {:subquery, :in, silver_customers}})
   |> Selecto.order_by({"total", :desc})
@@ -45,9 +45,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+Selecto.configure!(order_domain_with_customer_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["order_number", "customer_id", "total"])
 |> Selecto.filter(eq("customer_id", {:subquery, :in, customer_id_subquery_by_tier("silver")}))
 |> Selecto.order_by([desc("total")])

@@ -30,7 +30,7 @@ distance_expr =
   "ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326))"
 
 query =
-  Selecto.configure(location_domain(), :mock_connection, validate: false)
+  Selecto.configure!(location_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select([
     "id",
     "name",
@@ -45,12 +45,16 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 distance_expr =
   "ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326))"
 
-configure(location_domain(), :mock_connection, validate: false)
+Selecto.configure!(location_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["id", "name", as({:raw_sql, distance_expr}, "distance")])
 |> Selecto.order_by({{:raw_sql, distance_expr}, :asc})
 |> Selecto.limit(10)

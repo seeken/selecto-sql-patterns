@@ -26,11 +26,11 @@ FROM blocked_customers AS bc;
 
 ```elixir
 all_customers =
-  Selecto.configure(customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["id", "name"])
 
 blocked_customers =
-  Selecto.configure(blocked_customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(blocked_customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["id", "name"])
 
 query = Selecto.except(all_customers, blocked_customers, all: true)
@@ -41,14 +41,21 @@ query = Selecto.except(all_customers, blocked_customers, all: true)
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 all_customers =
-  configure(customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["id", "name"])
 
 blocked_customers =
-  configure(blocked_customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(blocked_customer_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["id", "name"])
 
 Selecto.except(all_customers, blocked_customers, all: true)

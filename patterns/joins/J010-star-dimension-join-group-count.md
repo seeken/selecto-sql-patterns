@@ -32,7 +32,7 @@ star_domain =
   |> put_in([:joins, :customer, :type], :star_dimension)
 
 query =
-  Selecto.configure(star_domain, :mock_connection, validate: false)
+  Selecto.configure!(star_domain, connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["customer.name", {:count, "*"}])
   |> Selecto.group_by(["customer.name"])
   |> Selecto.order_by({"customer.name", :asc})
@@ -43,12 +43,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 star_domain =
   order_domain_with_customer_join() |> put_in([:joins, :customer, :type], :star_dimension)
 
-configure(star_domain, :mock_connection, validate: false)
+Selecto.configure!(star_domain, connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
 |> Selecto.select(["customer.name", count("*")])
 |> Selecto.group_by(["customer.name"])
 |> Selecto.order_by([asc("customer.name")])

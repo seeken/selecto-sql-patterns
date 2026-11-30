@@ -31,12 +31,12 @@ Shared domain configuration: [Join Domain Configuration](./DOMAIN_CONFIGURATION.
 
 ```elixir
 gold_customers =
-  Selecto.configure(customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["id", "name", "tier"])
   |> Selecto.filter({"tier", "gold"})
 
 query =
-  Selecto.configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.join_subquery(:gold_customers, gold_customers,
     type: :inner,
     on: [%{left: "customer_id", right: "id"}]
@@ -50,14 +50,21 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 gold_customers =
-  configure(customer_domain(), :mock_connection, validate: false)
+  Selecto.configure!(customer_domain(), connection,
+    adapter: SelectoDBPostgreSQL.Adapter,
+    validate: false
+  )
   |> Selecto.select(["id", "name", "tier"])
   |> Selecto.filter(eq("tier", "gold"))
 
-configure(order_domain_with_customer_join(), :mock_connection, validate: false)
+Selecto.configure!(order_domain_with_customer_join(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.join_subquery(:gold_customers, gold_customers,
   type: :inner,
   on: [%{left: "customer_id", right: "id"}]

@@ -28,7 +28,7 @@ ORDER BY ST_GeometryType(l.geom) ASC;
 geom_type_expr = "ST_GeometryType(selecto_root.geom)"
 
 query =
-  Selecto.configure(location_domain(), :mock_connection, validate: false)
+  Selecto.configure!(location_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select([
     {:field, {:raw_sql, geom_type_expr}, "geom_type"},
     {:count, "*"}
@@ -42,11 +42,15 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
 geom_type_expr = "ST_GeometryType(selecto_root.geom)"
 
-configure(location_domain(), :mock_connection, validate: false)
+Selecto.configure!(location_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select([as({:raw_sql, geom_type_expr}, "geom_type"), count: "*"])
 |> Selecto.group_by(raw_sql: geom_type_expr)
 |> Selecto.order_by({{:raw_sql, geom_type_expr}, :asc})

@@ -26,12 +26,12 @@ ORDER BY p.name ASC;
 
 ```elixir
 query =
-  Selecto.configure(product_domain(), :mock_connection, validate: false)
+  Selecto.configure!(product_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["name"])
   |> Selecto.json_select([
     {:json_extract_text, "metadata", "$.stock.quantity", as: "stock_quantity"}
   ])
-  |> Selecto.json_filter({:json_path_exists, "metadata", "$.stock.quantity", nil})
+  |> Selecto.json_filter({:json_path_exists, "metadata", "$.stock.quantity"})
   |> Selecto.order_by({"name", :asc})
 
 {sql, params} = Selecto.to_sql(query)
@@ -40,9 +40,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(product_domain(), :mock_connection, validate: false)
+Selecto.configure!(product_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["name"])
 |> Selecto.json_select([json_extract_text("metadata", "$.stock.quantity", as: "stock_quantity")])
 |> Selecto.json_filter({:json_path_exists, "metadata", "$.stock.quantity"})

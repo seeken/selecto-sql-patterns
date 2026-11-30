@@ -29,7 +29,7 @@ ORDER BY l.id ASC;
 
 ```elixir
 query =
-  Selecto.configure(location_domain(), :mock_connection, validate: false)
+  Selecto.configure!(location_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
   |> Selecto.select(["id", "name"])
   |> Selecto.filter({:exists, "SELECT 1 FROM regions r WHERE ST_Intersects(selecto_root.geom, r.geom)"})
   |> Selecto.order_by({"id", :asc})
@@ -40,9 +40,13 @@ query =
 ## Selecto Expr
 
 ```elixir
+import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-configure(location_domain(), :mock_connection, validate: false)
+Selecto.configure!(location_domain(), connection,
+  adapter: SelectoDBPostgreSQL.Adapter,
+  validate: false
+)
 |> Selecto.select(["id", "name"])
 |> Selecto.filter(
   {:exists, "SELECT 1 FROM regions r WHERE ST_Intersects(selecto_root.geom, r.geom)"}
