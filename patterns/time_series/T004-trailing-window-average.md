@@ -65,7 +65,7 @@ Selecto.configure!(order_timeseries_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS "trailing_avg_total"
+select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS trailing_avg_total
         from orders selecto_root
         order by selecto_root.inserted_at asc
 ```

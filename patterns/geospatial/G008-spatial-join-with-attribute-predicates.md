@@ -64,7 +64,7 @@ Selecto.configure!(location_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.id, selecto_root.name
+select selecto_root.id, selecto_root."name"
         from locations selecto_root
         where (( exists (SELECT 1 FROM regions r WHERE ST_Intersects(selecto_root.geom, r.geom) AND r.kind = $1) ))
 

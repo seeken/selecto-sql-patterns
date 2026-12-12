@@ -56,11 +56,11 @@ Selecto.configure!(active_customer_view_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.customer_id, selecto_root.name, selecto_root.tier
+select selecto_root.customer_id, selecto_root."name", selecto_root.tier
         from active_customers_view selecto_root
         where (( selecto_root.tier = $1 ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `["premium"]`

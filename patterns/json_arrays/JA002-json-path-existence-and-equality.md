@@ -55,11 +55,11 @@ Selecto.configure!(product_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, "selecto_root"."metadata"#>>ARRAY['warehouse', 'zone']
+select selecto_root."name", selecto_root.metadata#>>ARRAY['warehouse', 'zone']
         from products selecto_root
-        where (( "selecto_root"."metadata"->'warehouse' ? 'zone' ) and ( "selecto_root"."metadata"#>>ARRAY['warehouse', 'zone'] = $1 ))
+        where (( selecto_root.metadata->'warehouse' ? 'zone' ) and ( selecto_root.metadata#>>ARRAY['warehouse', 'zone'] = $1 ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `["A1"]`

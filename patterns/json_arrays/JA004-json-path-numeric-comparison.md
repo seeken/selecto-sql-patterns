@@ -56,11 +56,11 @@ Selecto.configure!(product_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, "metadata"#>>ARRAY['stock', 'quantity'] AS "stock_quantity"
+select selecto_root."name", metadata#>>ARRAY['stock', 'quantity'] AS stock_quantity
         from products selecto_root
-        where (( "metadata"->'stock' ? 'quantity' ))
+        where (( metadata->'stock' ? 'quantity' ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`

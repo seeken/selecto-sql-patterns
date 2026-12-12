@@ -73,7 +73,7 @@ Selecto.union(customers, vendor_contacts,
 
 ```sql
 (
-        select selecto_root.name, selecto_root.tier
+        select selecto_root."name", selecto_root.tier
         from customers selecto_root)
 UNION
 (

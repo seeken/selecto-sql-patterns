@@ -65,9 +65,9 @@ Selecto.configure!(attendee_domain_with_orders_join(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, selecto_root.email, (SELECT count(*) FROM orders sub_orders WHERE sub_orders."attendee_id" = selecto_root."attendee_id") AS "order_count"
+select selecto_root."name", selecto_root.email, (SELECT count(*) FROM orders sub_orders WHERE sub_orders.attendee_id = selecto_root.attendee_id) AS order_count
         from attendees selecto_root
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`

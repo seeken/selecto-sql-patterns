@@ -53,7 +53,7 @@ Selecto.configure!(order_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.order_number, selecto_root.total, DENSE_RANK() OVER (ORDER BY selecto_root.total DESC) AS "total_rank"
+select selecto_root.order_number, selecto_root.total, DENSE_RANK() OVER (ORDER BY selecto_root.total DESC) AS total_rank
         from orders selecto_root
 ```
 

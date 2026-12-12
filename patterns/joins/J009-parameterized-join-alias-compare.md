@@ -56,7 +56,7 @@ Selecto.configure!(order_domain_with_customer_join(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.order_number, "customer:alias_a".name, "customer:alias_b".tier
+select selecto_root.order_number, "customer:alias_a"."name", "customer:alias_b".tier
         from orders selecto_root left join customers "customer:alias_a" on "customer:alias_a".id = selecto_root.customer_id left join customers "customer:alias_b" on "customer:alias_b".id = selecto_root.customer_id
 ```
 

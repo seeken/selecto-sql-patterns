@@ -63,7 +63,7 @@ Selecto.configure!(order_timeseries_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.status ORDER BY selecto_root.inserted_at ASC) AS "status_running_total"
+select selecto_root.order_number, selecto_root.status, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.status ORDER BY selecto_root.inserted_at ASC) AS status_running_total
         from orders selecto_root
         order by selecto_root.inserted_at asc
 ```

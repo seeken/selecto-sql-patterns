@@ -76,7 +76,7 @@ Selecto.configure!(product_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name
+select selecto_root."name"
         from products selecto_root left join (
         select subq_root_reviews_reviewed_products.product_id
         from reviews subq_root_reviews_reviewed_products
@@ -84,7 +84,7 @@ select selecto_root.name
       ) reviewed_products on selecto_root.id = reviewed_products.product_id
         where (( reviewed_products.product_id is null ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`

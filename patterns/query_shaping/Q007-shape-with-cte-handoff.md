@@ -65,7 +65,7 @@ WITH delivered_totals (id, total) AS (
 
 )
 
-        select selecto_root.order_number, customer.name, delivered_totals.total
+        select selecto_root.order_number, customer."name", delivered_totals.total
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id left join delivered_totals delivered_totals on delivered_totals.id = selecto_root.id
         order by selecto_root.order_number asc
 ```

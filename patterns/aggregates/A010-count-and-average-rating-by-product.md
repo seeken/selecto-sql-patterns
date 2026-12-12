@@ -56,11 +56,11 @@ Selecto.configure!(product_domain_with_reviews_join(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, COUNT(reviews.id), AVG(reviews.rating)
+select selecto_root."name", COUNT(reviews.id), AVG(reviews.rating)
         from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id
-        group by selecto_root.name
+        group by selecto_root."name"
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`

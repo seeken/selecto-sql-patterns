@@ -25,7 +25,7 @@
       "key": "duckdb"
     }
   ],
-  "generated_at": "2026-11-30T16:23:18Z",
+  "generated_at": "2026-12-12T20:36:06Z",
   "patterns": {
     "C004": {
       "duckdb": {
@@ -81,7 +81,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name\n        from products selecto_root left join (\n        select subq_root_reviews_reviewed_products.product_id\n        from reviews subq_root_reviews_reviewed_products\n        group by subq_root_reviews_reviewed_products.product_id\n      ) reviewed_products on selecto_root.id = reviewed_products.product_id\n        where (( reviewed_products.product_id is null ))\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\"\n        from products selecto_root left join (\n        select subq_root_reviews_reviewed_products.product_id\n        from reviews subq_root_reviews_reviewed_products\n        group by subq_root_reviews_reviewed_products.product_id\n      ) reviewed_products on selecto_root.id = reviewed_products.product_id\n        where (( reviewed_products.product_id is null ))\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -189,7 +189,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.first_name, selecto_root.department, selecto_root.salary, ROW_NUMBER() OVER (PARTITION BY selecto_root.department ORDER BY selecto_root.salary DESC) AS \"department_salary_rank\"\n        from employees selecto_root"
+        "sql": "select selecto_root.first_name, selecto_root.department, selecto_root.salary, ROW_NUMBER() OVER (PARTITION BY selecto_root.department ORDER BY selecto_root.salary DESC) AS department_salary_rank\n        from employees selecto_root"
       },
       "sqlite": {
         "status": "ok",
@@ -220,7 +220,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "(\n        select selecto_root.id, selecto_root.name\n        from customers selecto_root)\nEXCEPT\n(\n        select selecto_root.id, selecto_root.name\n        from blocked_customers selecto_root)"
+        "sql": "(\n        select selecto_root.id, selecto_root.\"name\"\n        from customers selecto_root)\nEXCEPT\n(\n        select selecto_root.id, selecto_root.\"name\"\n        from blocked_customers selecto_root)"
       },
       "sqlite": {
         "status": "ok",
@@ -251,7 +251,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS \"running_total\"\n        from orders selecto_root"
+        "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS running_total\n        from orders selecto_root"
       },
       "sqlite": {
         "status": "ok",
@@ -356,7 +356,7 @@
         "params": [
           "delivery"
         ],
-        "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( exists (SELECT 1 FROM regions r WHERE ST_Intersects(selecto_root.geom, r.geom) AND r.kind = $1) ))\n      \n        order by selecto_root.id asc"
+        "sql": "select selecto_root.id, selecto_root.\"name\"\n        from locations selecto_root\n        where (( exists (SELECT 1 FROM regions r WHERE ST_Intersects(selecto_root.geom, r.geom) AND r.kind = $1) ))\n      \n        order by selecto_root.id asc"
       },
       "sqlite": {
         "error": "adapter placeholder count does not match the finalized parameter count",
@@ -417,7 +417,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( ST_Contains(ST_GeomFromText('POLYGON((-74.02 40.70, -73.95 40.70, -73.95 40.78, -74.02 40.78, -74.02 40.70))', 4326), selecto_root.geom) ))\n      \n        order by selecto_root.id asc"
+        "sql": "select selecto_root.id, selecto_root.\"name\"\n        from locations selecto_root\n        where (( ST_Contains(ST_GeomFromText('POLYGON((-74.02 40.70, -73.95 40.70, -73.95 40.78, -74.02 40.78, -74.02 40.70))', 4326), selecto_root.geom) ))\n      \n        order by selecto_root.id asc"
       },
       "sqlite": {
         "status": "ok",
@@ -448,7 +448,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "(\n        select selecto_root.id, selecto_root.name\n        from customers selecto_root)\nEXCEPT ALL\n(\n        select selecto_root.id, selecto_root.name\n        from blocked_customers selecto_root)"
+        "sql": "(\n        select selecto_root.id, selecto_root.\"name\"\n        from customers selecto_root)\nEXCEPT ALL\n(\n        select selecto_root.id, selecto_root.\"name\"\n        from blocked_customers selecto_root)"
       },
       "sqlite": {
         "error": "SQLite does not support EXCEPT ALL; use the distinct set operation or UNION ALL",
@@ -478,7 +478,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select customer.name, count(*)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        group by customer.name\n      \n        order by customer.name asc"
+        "sql": "select customer.\"name\", count(*)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        group by customer.\"name\"\n      \n        order by customer.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -550,7 +550,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "(\n        select selecto_root.name, selecto_root.tier\n        from customers selecto_root)\nUNION\n(\n        select selecto_root.name, selecto_root.tier\n        from vendors selecto_root)"
+        "sql": "(\n        select selecto_root.\"name\", selecto_root.tier\n        from customers selecto_root)\nUNION\n(\n        select selecto_root.\"name\", selecto_root.tier\n        from vendors selecto_root)"
       },
       "sqlite": {
         "status": "ok",
@@ -581,7 +581,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.id, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS \"moving_avg_total\"\n        from orders selecto_root"
+        "sql": "select selecto_root.id, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS moving_avg_total\n        from orders selecto_root"
       },
       "sqlite": {
         "status": "ok",
@@ -612,7 +612,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name\n        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id\n        where (( reviews.id is null ))\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\"\n        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id\n        where (( reviews.id is null ))\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -643,7 +643,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name, COUNT(reviews.id), AVG(reviews.rating)\n        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id\n        group by selecto_root.name\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", COUNT(reviews.id), AVG(reviews.rating)\n        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id\n        group by selecto_root.\"name\"\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -674,7 +674,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name, selecto_root.email, (SELECT count(*) FROM orders sub_orders WHERE sub_orders.\"attendee_id\" = selecto_root.\"attendee_id\") AS \"order_count\"\n        from attendees selecto_root\n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.email, (SELECT count(*) FROM orders sub_orders WHERE sub_orders.attendee_id = selecto_root.attendee_id) AS order_count\n        from attendees selecto_root\n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -705,7 +705,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.order_number, \"customer:alias_a\".name, \"customer:alias_b\".tier\n        from orders selecto_root left join customers \"customer:alias_a\" on \"customer:alias_a\".id = selecto_root.customer_id left join customers \"customer:alias_b\" on \"customer:alias_b\".id = selecto_root.customer_id"
+        "sql": "select selecto_root.order_number, \"customer:alias_a\".\"name\", \"customer:alias_b\".tier\n        from orders selecto_root left join customers \"customer:alias_a\" on \"customer:alias_a\".id = selecto_root.customer_id left join customers \"customer:alias_b\" on \"customer:alias_b\".id = selecto_root.customer_id"
       },
       "sqlite": {
         "status": "ok",
@@ -744,7 +744,7 @@
         "params": [
           "processing"
         ],
-        "sql": "select selecto_root.name, selecto_root.tier, processing_orders.order_number\n        from customers selecto_root left join (\n        select subq_root_orders_processing_orders.customer_id, subq_root_orders_processing_orders.order_number\n        from orders subq_root_orders_processing_orders\n        where (( subq_root_orders_processing_orders.status = $1 ))\n      ) processing_orders on selecto_root.id = processing_orders.customer_id\n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.tier, processing_orders.order_number\n        from customers selecto_root left join (\n        select subq_root_orders_processing_orders.customer_id, subq_root_orders_processing_orders.order_number\n        from orders subq_root_orders_processing_orders\n        where (( subq_root_orders_processing_orders.status = $1 ))\n      ) processing_orders on selecto_root.id = processing_orders.customer_id\n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -777,7 +777,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.order_number, customer.name, selecto_root.total\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        order by customer.name asc, selecto_root.order_number asc\n      \n        limit 15\n        offset 30"
+        "sql": "select selecto_root.order_number, customer.\"name\", selecto_root.total\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        order by customer.\"name\" asc, selecto_root.order_number asc\n      \n        limit 15\n        offset 30"
       },
       "sqlite": {
         "status": "ok",
@@ -969,7 +969,7 @@
         "params": [
           "delivered"
         ],
-        "sql": "select selecto_root.name, delivered_stats.count\n        from products selecto_root LEFT JOIN LATERAL (\n        select count(*)\n        from orders subq_root_orders\n        where (( subq_root_orders.status = $1 ))\n      ) AS delivered_stats ON true"
+        "sql": "select selecto_root.\"name\", delivered_stats.count\n        from products selecto_root LEFT JOIN LATERAL (\n        select count(*)\n        from orders subq_root_orders\n        where (( subq_root_orders.status = $1 ))\n      ) AS delivered_stats ON true"
       },
       "sqlite": {
         "error": "SQLite lateral query is outside the bounded correlated row shape",
@@ -1071,7 +1071,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "(\n        select selecto_root.name, selecto_root.tier\n        from customers selecto_root)\nUNION\n(\n        select selecto_root.company_name, selecto_root.segment\n        from vendor_contacts selecto_root)"
+        "sql": "(\n        select selecto_root.\"name\", selecto_root.tier\n        from customers selecto_root)\nUNION\n(\n        select selecto_root.company_name, selecto_root.segment\n        from vendor_contacts selecto_root)"
       },
       "sqlite": {
         "status": "ok",
@@ -1147,7 +1147,7 @@
             "returned"
           ]
         ],
-        "sql": "select selecto_root.order_number, customer.name, selecto_root.status\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        where (( customer.id is not null ) and ( NOT (selecto_root.status = ANY($1)) ))\n      \n        order by selecto_root.order_number asc"
+        "sql": "select selecto_root.order_number, customer.\"name\", selecto_root.status\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        where (( customer.id is not null ) and ( NOT (selecto_root.status = ANY($1)) ))\n      \n        order by selecto_root.order_number asc"
       },
       "sqlite": {
         "status": "ok",
@@ -1224,7 +1224,7 @@
           "delivered",
           1000
         ],
-        "sql": "select selecto_root.name, selecto_root.tier, high_value_delivered.order_number, high_value_delivered.total\n        from customers selecto_root inner join (\n        select subq_root_orders_high_value_delivered.customer_id, subq_root_orders_high_value_delivered.order_number, subq_root_orders_high_value_delivered.total\n        from orders subq_root_orders_high_value_delivered\n        where (((( subq_root_orders_high_value_delivered.status = $1 ) and ( subq_root_orders_high_value_delivered.total > $2 ))))\n      ) high_value_delivered on selecto_root.id = high_value_delivered.customer_id"
+        "sql": "select selecto_root.\"name\", selecto_root.tier, high_value_delivered.order_number, high_value_delivered.total\n        from customers selecto_root inner join (\n        select subq_root_orders_high_value_delivered.customer_id, subq_root_orders_high_value_delivered.order_number, subq_root_orders_high_value_delivered.total\n        from orders subq_root_orders_high_value_delivered\n        where (((( subq_root_orders_high_value_delivered.status = $1 ) and ( subq_root_orders_high_value_delivered.total > $2 ))))\n      ) high_value_delivered on selecto_root.id = high_value_delivered.customer_id"
       },
       "sqlite": {
         "status": "ok",
@@ -1257,7 +1257,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name, selecto_root.sku, \"metadata\"#>>ARRAY['warehouse', 'zone'] AS \"warehouse_zone\"\n        from products selecto_root\n        order by \"metadata\"#>>ARRAY['warehouse', 'zone'] asc"
+        "sql": "select selecto_root.\"name\", selecto_root.sku, metadata#>>ARRAY['warehouse', 'zone'] AS warehouse_zone\n        from products selecto_root\n        order by metadata#>>ARRAY['warehouse', 'zone'] asc"
       },
       "sqlite": {
         "status": "ok",
@@ -1295,7 +1295,7 @@
             "featured"
           ]
         ],
-        "sql": "select selecto_root.name, selecto_root.tags\n        from products selecto_root\n        where (( selecto_root.tags @> $1 ))\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.tags\n        from products selecto_root\n        where (( selecto_root.tags @> $1 ))\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -1441,7 +1441,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( selecto_root.geom && ST_MakeEnvelope(-74.05, 40.68, -73.90, 40.82, 4326) ))\n      \n        order by selecto_root.id asc"
+        "sql": "select selecto_root.id, selecto_root.\"name\"\n        from locations selecto_root\n        where (( selecto_root.geom && ST_MakeEnvelope(-74.05, 40.68, -73.90, 40.82, 4326) ))\n      \n        order by selecto_root.id asc"
       },
       "sqlite": {
         "status": "ok",
@@ -1518,7 +1518,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.id, selecto_root.name, ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326))\n        from locations selecto_root\n        order by ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326)) asc\n      \n        limit 10"
+        "sql": "select selecto_root.id, selecto_root.\"name\", ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326))\n        from locations selecto_root\n        order by ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326)) asc\n      \n        limit 10"
       },
       "sqlite": {
         "status": "ok",
@@ -1549,7 +1549,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name, COUNT(reviews.id)\n        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id\n        group by selecto_root.name\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", COUNT(reviews.id)\n        from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id\n        group by selecto_root.\"name\"\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -1692,7 +1692,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total, MAX(selecto_root.total) OVER (PARTITION BY selecto_root.status) AS \"status_max_total\"\n        from orders selecto_root"
+        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.total, MAX(selecto_root.total) OVER (PARTITION BY selecto_root.status) AS status_max_total\n        from orders selecto_root"
       },
       "sqlite": {
         "status": "ok",
@@ -1785,7 +1785,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "((\n        select selecto_root.id, selecto_root.name\n        from premium_customers selecto_root)\nUNION\n(\n        select selecto_root.id, selecto_root.name\n        from active_customers selecto_root))\nINTERSECT\n(\n        select selecto_root.id, selecto_root.name\n        from customers selecto_root)"
+        "sql": "((\n        select selecto_root.id, selecto_root.\"name\"\n        from premium_customers selecto_root)\nUNION\n(\n        select selecto_root.id, selecto_root.\"name\"\n        from active_customers selecto_root))\nINTERSECT\n(\n        select selecto_root.id, selecto_root.\"name\"\n        from customers selecto_root)"
       },
       "sqlite": {
         "status": "ok",
@@ -1816,7 +1816,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "(\n        select selecto_root.id, selecto_root.name\n        from premium_customers selecto_root)\nINTERSECT\n(\n        select selecto_root.id, selecto_root.name\n        from active_customers selecto_root)"
+        "sql": "(\n        select selecto_root.id, selecto_root.\"name\"\n        from premium_customers selecto_root)\nINTERSECT\n(\n        select selecto_root.id, selecto_root.\"name\"\n        from active_customers selecto_root)"
       },
       "sqlite": {
         "status": "ok",
@@ -2032,7 +2032,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.status, customer.name\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        order by selecto_root.order_number asc"
+        "sql": "select selecto_root.order_number, selecto_root.status, customer.\"name\"\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        order by selecto_root.order_number asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2063,7 +2063,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, LAG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS \"previous_total\"\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
+        "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, LAG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS previous_total\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2102,7 +2102,7 @@
         "params": [
           "delivered"
         ],
-        "sql": "select selecto_root.order_number, customer.name\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        where (( customer.id is not null ) and ( selecto_root.status = $1 ))\n      \n        order by selecto_root.order_number asc"
+        "sql": "select selecto_root.order_number, customer.\"name\"\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        where (( customer.id is not null ) and ( selecto_root.status = $1 ))\n      \n        order by selecto_root.order_number asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2135,7 +2135,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.status ORDER BY selecto_root.inserted_at ASC) AS \"status_running_total\"\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
+        "sql": "select selecto_root.order_number, selecto_root.status, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.status ORDER BY selecto_root.inserted_at ASC) AS status_running_total\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2166,7 +2166,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, LEAD(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS \"next_total\"\n        from orders selecto_root"
+        "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, LEAD(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS next_total\n        from orders selecto_root"
       },
       "sqlite": {
         "status": "ok",
@@ -2260,7 +2260,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select customer.name, count(*)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        group by customer.name\n      \n        order by customer.name asc"
+        "sql": "select customer.\"name\", count(*)\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        group by customer.\"name\"\n      \n        order by customer.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2291,7 +2291,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( exists (SELECT 1 FROM regions r WHERE ST_Intersects(selecto_root.geom, r.geom)) ))\n      \n        order by selecto_root.id asc"
+        "sql": "select selecto_root.id, selecto_root.\"name\"\n        from locations selecto_root\n        where (( exists (SELECT 1 FROM regions r WHERE ST_Intersects(selecto_root.geom, r.geom)) ))\n      \n        order by selecto_root.id asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2322,7 +2322,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LAG(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS \"previous_order_at\"\n        from orders selecto_root\n        where (( selecto_root.customer_id is not null ))\n      \n        order by selecto_root.customer_id asc, selecto_root.inserted_at asc"
+        "sql": "select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LAG(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS previous_order_at\n        from orders selecto_root\n        where (( selecto_root.customer_id is not null ))\n      \n        order by selecto_root.customer_id asc, selecto_root.inserted_at asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2353,7 +2353,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.total, DENSE_RANK() OVER (ORDER BY selecto_root.total DESC) AS \"total_rank\"\n        from orders selecto_root"
+        "sql": "select selecto_root.order_number, selecto_root.total, DENSE_RANK() OVER (ORDER BY selecto_root.total DESC) AS total_rank\n        from orders selecto_root"
       },
       "sqlite": {
         "status": "ok",
@@ -2423,7 +2423,7 @@
         "params": [
           "premium"
         ],
-        "sql": "select selecto_root.customer_id, selecto_root.name, selecto_root.tier\n        from active_customers_view selecto_root\n        where (( selecto_root.tier = $1 ))\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.customer_id, selecto_root.\"name\", selecto_root.tier\n        from active_customers_view selecto_root\n        where (( selecto_root.tier = $1 ))\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2455,7 +2455,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name, selecto_root.email, (SELECT json_agg(sub_orders.\"product_name\") FROM orders sub_orders WHERE sub_orders.\"attendee_id\" = selecto_root.\"attendee_id\") AS \"products\", (SELECT ARRAY_AGG(sub_orders.\"quantity\") FROM orders sub_orders WHERE sub_orders.\"attendee_id\" = selecto_root.\"attendee_id\") AS \"quantities\"\n        from attendees selecto_root\n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.email, (SELECT json_agg(sub_orders.product_name) FROM orders sub_orders WHERE sub_orders.attendee_id = selecto_root.attendee_id) AS products, (SELECT ARRAY_AGG(sub_orders.quantity) FROM orders sub_orders WHERE sub_orders.attendee_id = selecto_root.attendee_id) AS quantities\n        from attendees selecto_root\n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2537,7 +2537,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, LAG(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS \"prev_total\"\n        from orders selecto_root"
+        "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, LAG(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS prev_total\n        from orders selecto_root"
       },
       "sqlite": {
         "status": "ok",
@@ -2568,7 +2568,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.first_name, selecto_root.department, selecto_root.salary, RANK() OVER (PARTITION BY selecto_root.department ORDER BY selecto_root.salary DESC) AS \"department_rank\"\n        from employees selecto_root"
+        "sql": "select selecto_root.first_name, selecto_root.department, selecto_root.salary, RANK() OVER (PARTITION BY selecto_root.department ORDER BY selecto_root.salary DESC) AS department_rank\n        from employees selecto_root"
       },
       "sqlite": {
         "status": "ok",
@@ -2599,7 +2599,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( ST_DWithin(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326), 1000) ))\n      \n        order by selecto_root.id asc"
+        "sql": "select selecto_root.id, selecto_root.\"name\"\n        from locations selecto_root\n        where (( ST_DWithin(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326), 1000) ))\n      \n        order by selecto_root.id asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2635,7 +2635,7 @@
         "params": [
           "wireless charger"
         ],
-        "sql": "select selecto_root.name, selecto_root.sku\n        from products selecto_root\n        where (( selecto_root.name @@ websearch_to_tsquery($1) ))\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.sku\n        from products selecto_root\n        where (( selecto_root.\"name\" @@ websearch_to_tsquery($1) ))\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "error": "SQLite text search requires FTS5-configured fields",
@@ -2664,7 +2664,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name, selecto_root.email, (SELECT json_agg(json_build_object('product_name', sub_orders.\"product_name\", 'items', COALESCE((SELECT json_agg(json_build_object('sku', sub_orders_items.\"sku\", 'quantity', sub_orders_items.\"quantity\")) FROM order_items sub_orders_items WHERE sub_orders_items.\"order_id\" = sub_orders.\"order_id\"), '[]'::json))) FROM orders sub_orders WHERE sub_orders.\"attendee_id\" = selecto_root.\"attendee_id\") AS \"orders\"\n        from attendees selecto_root\n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.email, (SELECT json_agg(json_build_object('product_name', sub_orders.product_name, 'items', COALESCE((SELECT json_agg(json_build_object('sku', sub_orders_items.sku, 'quantity', sub_orders_items.quantity)) FROM order_items sub_orders_items WHERE sub_orders_items.order_id = sub_orders.order_id), '[]'::json))) FROM orders sub_orders WHERE sub_orders.attendee_id = selecto_root.attendee_id) AS orders\n        from attendees selecto_root\n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2737,7 +2737,7 @@
           ],
           true
         ],
-        "sql": "select selecto_root.name, selecto_root.tags\n        from products selecto_root\n        where (( selecto_root.tags && $1 ) and ( selecto_root.active = $2 ))\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.tags\n        from products selecto_root\n        where (( selecto_root.tags && $1 ) and ( selecto_root.active = $2 ))\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2783,7 +2783,7 @@
           "premium",
           "standard"
         ],
-        "sql": "select selecto_root.order_number, \"customer:tier_premium\".name, \"customer:tier_standard\".name\n        from orders selecto_root left join customers \"customer:tier_premium\" on \"customer:tier_premium\".id = selecto_root.customer_id and  \"customer:tier_premium\".tier = $1  left join customers \"customer:tier_standard\" on \"customer:tier_standard\".id = selecto_root.customer_id and  \"customer:tier_standard\".tier = $2"
+        "sql": "select selecto_root.order_number, \"customer:tier_premium\".\"name\", \"customer:tier_standard\".\"name\"\n        from orders selecto_root left join customers \"customer:tier_premium\" on \"customer:tier_premium\".id = selecto_root.customer_id and  \"customer:tier_premium\".tier = $1  left join customers \"customer:tier_standard\" on \"customer:tier_standard\".id = selecto_root.customer_id and  \"customer:tier_standard\".tier = $2"
       },
       "sqlite": {
         "status": "ok",
@@ -2816,7 +2816,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name, \"selecto_root\".\"metadata\"#>>ARRAY['warehouse', 'zone']\n        from products selecto_root\n        where (( \"selecto_root\".\"metadata\"->'warehouse' ? 'zone' ))\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.metadata#>>ARRAY['warehouse', 'zone']\n        from products selecto_root\n        where (( selecto_root.metadata->'warehouse' ? 'zone' ))\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -2973,7 +2973,7 @@
           "A1",
           true
         ],
-        "sql": "select selecto_root.name, selecto_root.sku, \"selecto_root\".\"metadata\"#>>ARRAY['warehouse', 'zone']\n        from products selecto_root\n        where (( \"selecto_root\".\"metadata\"#>>ARRAY['warehouse', 'zone'] = $1 ) and ( selecto_root.active = $2 ))\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.sku, selecto_root.metadata#>>ARRAY['warehouse', 'zone']\n        from products selecto_root\n        where (( selecto_root.metadata#>>ARRAY['warehouse', 'zone'] = $1 ) and ( selecto_root.active = $2 ))\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3089,7 +3089,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "(\n        select selecto_root.id, selecto_root.name\n        from premium_customers selecto_root)\nINTERSECT ALL\n(\n        select selecto_root.id, selecto_root.name\n        from active_customers selecto_root)"
+        "sql": "(\n        select selecto_root.id, selecto_root.\"name\"\n        from premium_customers selecto_root)\nINTERSECT ALL\n(\n        select selecto_root.id, selecto_root.\"name\"\n        from active_customers selecto_root)"
       },
       "sqlite": {
         "error": "SQLite does not support INTERSECT ALL; use the distinct set operation or UNION ALL",
@@ -3168,7 +3168,7 @@
         "params": [
           "delivered"
         ],
-        "sql": "select selecto_root.name, delivered_orders.order_number, delivered_orders.total\n        from customers selecto_root left join (\n        select subq_root_orders_delivered_orders.customer_id, subq_root_orders_delivered_orders.order_number, subq_root_orders_delivered_orders.total\n        from orders subq_root_orders_delivered_orders\n        where (( subq_root_orders_delivered_orders.status = $1 ))\n      ) delivered_orders on selecto_root.id = delivered_orders.customer_id\n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", delivered_orders.order_number, delivered_orders.total\n        from customers selecto_root left join (\n        select subq_root_orders_delivered_orders.customer_id, subq_root_orders_delivered_orders.order_number, subq_root_orders_delivered_orders.total\n        from orders subq_root_orders_delivered_orders\n        where (( subq_root_orders_delivered_orders.status = $1 ))\n      ) delivered_orders on selecto_root.id = delivered_orders.customer_id\n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3247,7 +3247,7 @@
         "params": [
           true
         ],
-        "sql": "select selecto_root.name, product_tag.value\n        from products selecto_root CROSS JOIN LATERAL UNNEST(\"selecto_root\".\"tags\") AS product_tag(value)\n        where (( selecto_root.active = $1 ))"
+        "sql": "select selecto_root.\"name\", product_tag.\"value\"\n        from products selecto_root CROSS JOIN LATERAL UNNEST(selecto_root.tags) AS product_tag(\"value\")\n        where (( selecto_root.active = $1 ))"
       },
       "sqlite": {
         "status": "ok",
@@ -3288,7 +3288,7 @@
         "params": [
           "processing"
         ],
-        "sql": "select selecto_root.name, selecto_root.tier, processing_orders_member.order_number\n        from customers selecto_root left join (\n        select subq_root_orders_processing_orders_member.customer_id, subq_root_orders_processing_orders_member.order_number, subq_root_orders_processing_orders_member.total\n        from orders subq_root_orders_processing_orders_member\n        where (( subq_root_orders_processing_orders_member.status = $1 ))\n      ) processing_orders_member on selecto_root.id = processing_orders_member.customer_id\n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.tier, processing_orders_member.order_number\n        from customers selecto_root left join (\n        select subq_root_orders_processing_orders_member.customer_id, subq_root_orders_processing_orders_member.order_number, subq_root_orders_processing_orders_member.total\n        from orders subq_root_orders_processing_orders_member\n        where (( subq_root_orders_processing_orders_member.status = $1 ))\n      ) processing_orders_member on selecto_root.id = processing_orders_member.customer_id\n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3321,7 +3321,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LEAD(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS \"next_order_at\"\n        from orders selecto_root\n        where (( selecto_root.customer_id is not null ))\n      \n        order by selecto_root.customer_id asc, selecto_root.inserted_at asc"
+        "sql": "select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LEAD(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS next_order_at\n        from orders selecto_root\n        where (( selecto_root.customer_id is not null ))\n      \n        order by selecto_root.customer_id asc, selecto_root.inserted_at asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3352,7 +3352,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS \"running_total\"\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
+        "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS running_total\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3391,7 +3391,7 @@
             "clearance"
           ]
         ],
-        "sql": "select selecto_root.name, selecto_root.tags\n        from products selecto_root\n        where (( selecto_root.tags @> $1 ))\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.tags\n        from products selecto_root\n        where (( selecto_root.tags @> $1 ))\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3465,7 +3465,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.customer_id, selecto_root.cohort_start, orders.order_number, orders.inserted_at, ROW_NUMBER() OVER (PARTITION BY selecto_root.customer_id ORDER BY orders.inserted_at ASC) AS \"cohort_order_number\"\n        from first_order_cohorts selecto_root left join orders orders on orders.customer_id = selecto_root.customer_id\n        order by selecto_root.customer_id asc, orders.inserted_at asc"
+        "sql": "select selecto_root.customer_id, selecto_root.cohort_start, orders.order_number, orders.inserted_at, ROW_NUMBER() OVER (PARTITION BY selecto_root.customer_id ORDER BY orders.inserted_at ASC) AS cohort_order_number\n        from first_order_cohorts selecto_root left join orders orders on orders.customer_id = selecto_root.customer_id\n        order by selecto_root.customer_id asc, orders.inserted_at asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3496,7 +3496,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.id, selecto_root.name\n        from locations selecto_root\n        where (( ST_Intersects(selecto_root.geom, ST_Buffer(ST_SetSRID(ST_MakePoint(-73.98, 40.75), 4326), 0.01)) ))\n      \n        order by selecto_root.id asc"
+        "sql": "select selecto_root.id, selecto_root.\"name\"\n        from locations selecto_root\n        where (( ST_Intersects(selecto_root.geom, ST_Buffer(ST_SetSRID(ST_MakePoint(-73.98, 40.75), 4326), 0.01)) ))\n      \n        order by selecto_root.id asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3535,7 +3535,7 @@
         "params": [
           "delivered"
         ],
-        "sql": "WITH delivered_totals (id, total) AS (\n    \n        select cte_delivered_totals.id, cte_delivered_totals.total\n        from orders cte_delivered_totals\n        where (( cte_delivered_totals.status = $1 ))\n      \n)\n\n        select selecto_root.order_number, customer.name, delivered_totals.total\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id left join delivered_totals delivered_totals on delivered_totals.id = selecto_root.id\n        order by selecto_root.order_number asc"
+        "sql": "WITH delivered_totals (id, total) AS (\n    \n        select cte_delivered_totals.id, cte_delivered_totals.total\n        from orders cte_delivered_totals\n        where (( cte_delivered_totals.status = $1 ))\n      \n)\n\n        select selecto_root.order_number, customer.\"name\", delivered_totals.total\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id left join delivered_totals delivered_totals on delivered_totals.id = selecto_root.id\n        order by selecto_root.order_number asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3598,7 +3598,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name, \"metadata\"#>>ARRAY['stock', 'quantity'] AS \"stock_quantity\"\n        from products selecto_root\n        where (( \"metadata\"->'stock' ? 'quantity' ))\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", metadata#>>ARRAY['stock', 'quantity'] AS stock_quantity\n        from products selecto_root\n        where (( metadata->'stock' ? 'quantity' ))\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3629,7 +3629,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.order_number, coalesce( customer.name, 'Unassigned' ), nullif( selecto_root.status, 'processing' )\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        order by selecto_root.order_number asc"
+        "sql": "select selecto_root.order_number, coalesce( customer.\"name\", 'Unassigned' ), nullif( selecto_root.status, 'processing' )\n        from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id\n        order by selecto_root.order_number asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3665,7 +3665,7 @@
         "params": [
           "A1"
         ],
-        "sql": "select selecto_root.name, \"selecto_root\".\"metadata\"#>>ARRAY['warehouse', 'zone']\n        from products selecto_root\n        where (( \"selecto_root\".\"metadata\"->'warehouse' ? 'zone' ) and ( \"selecto_root\".\"metadata\"#>>ARRAY['warehouse', 'zone'] = $1 ))\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.metadata#>>ARRAY['warehouse', 'zone']\n        from products selecto_root\n        where (( selecto_root.metadata->'warehouse' ? 'zone' ) and ( selecto_root.metadata#>>ARRAY['warehouse', 'zone'] = $1 ))\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3757,7 +3757,7 @@
         "params": [
           "gold"
         ],
-        "sql": "select selecto_root.order_number, gold_customers.name, selecto_root.total\n        from orders selecto_root inner join (\n        select subq_root_customers_gold_customers.id, subq_root_customers_gold_customers.name, subq_root_customers_gold_customers.tier\n        from customers subq_root_customers_gold_customers\n        where (( subq_root_customers_gold_customers.tier = $1 ))\n      ) gold_customers on selecto_root.customer_id = gold_customers.id\n        order by selecto_root.order_number asc"
+        "sql": "select selecto_root.order_number, gold_customers.\"name\", selecto_root.total\n        from orders selecto_root inner join (\n        select subq_root_customers_gold_customers.id, subq_root_customers_gold_customers.name, subq_root_customers_gold_customers.tier\n        from customers subq_root_customers_gold_customers\n        where (( subq_root_customers_gold_customers.tier = $1 ))\n      ) gold_customers on selecto_root.customer_id = gold_customers.id\n        order by selecto_root.order_number asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3831,7 +3831,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS \"trailing_avg_total\"\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
+        "sql": "select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS trailing_avg_total\n        from orders selecto_root\n        order by selecto_root.inserted_at asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3861,7 +3861,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name, selecto_root.sku, \"metadata\"#>>ARRAY['warehouse', 'zone'] AS \"warehouse_zone\", \"metadata\"#>>ARRAY['stock', 'quantity'] AS \"stock_quantity\"\n        from products selecto_root\n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.sku, metadata#>>ARRAY['warehouse', 'zone'] AS warehouse_zone, metadata#>>ARRAY['stock', 'quantity'] AS stock_quantity\n        from products selecto_root\n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3963,7 +3963,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name, selecto_root.email, (SELECT json_agg(json_build_object('product_name', sub_orders.\"product_name\", 'quantity', sub_orders.\"quantity\")) FROM orders sub_orders WHERE sub_orders.\"attendee_id\" = selecto_root.\"attendee_id\") AS \"order_items\"\n        from attendees selecto_root\n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.email, (SELECT json_agg(json_build_object('product_name', sub_orders.product_name, 'quantity', sub_orders.quantity)) FROM orders sub_orders WHERE sub_orders.attendee_id = selecto_root.attendee_id) AS order_items\n        from attendees selecto_root\n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -3993,7 +3993,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.name, selecto_root.sku, \"metadata\"->>'price_band' AS \"price_band\"\n        from products selecto_root\n        where (( \"metadata\" @> '{\"price_band\":\"premium\"}'::jsonb ))\n      \n        order by selecto_root.name asc"
+        "sql": "select selecto_root.\"name\", selecto_root.sku, metadata->>'price_band' AS price_band\n        from products selecto_root\n        where (( metadata @> '{\"price_band\":\"premium\"}'::jsonb ))\n      \n        order by selecto_root.\"name\" asc"
       },
       "sqlite": {
         "status": "ok",
@@ -4057,7 +4057,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.order_number, selecto_root.total, PERCENT_RANK() OVER (ORDER BY selecto_root.total DESC) AS \"total_percent_rank\"\n        from orders selecto_root"
+        "sql": "select selecto_root.order_number, selecto_root.total, PERCENT_RANK() OVER (ORDER BY selecto_root.total DESC) AS total_percent_rank\n        from orders selecto_root"
       },
       "sqlite": {
         "status": "ok",
@@ -4181,7 +4181,7 @@
       "postgresql": {
         "status": "ok",
         "params": [],
-        "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, COUNT(*) OVER (PARTITION BY selecto_root.customer_id) AS \"customer_order_count\"\n        from orders selecto_root"
+        "sql": "select selecto_root.id, selecto_root.customer_id, selecto_root.total, COUNT(*) OVER (PARTITION BY selecto_root.customer_id) AS customer_order_count\n        from orders selecto_root"
       },
       "sqlite": {
         "status": "ok",

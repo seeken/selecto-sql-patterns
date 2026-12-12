@@ -63,7 +63,7 @@ Selecto.configure!(location_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.id, selecto_root.name, ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326))
+select selecto_root.id, selecto_root."name", ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326))
         from locations selecto_root
         order by ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326)) asc
 

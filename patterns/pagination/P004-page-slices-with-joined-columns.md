@@ -56,9 +56,9 @@ Selecto.configure!(order_domain_with_customer_join(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.order_number, customer.name, selecto_root.total
+select selecto_root.order_number, customer."name", selecto_root.total
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        order by customer.name asc, selecto_root.order_number asc
+        order by customer."name" asc, selecto_root.order_number asc
 
         limit 15
         offset 30

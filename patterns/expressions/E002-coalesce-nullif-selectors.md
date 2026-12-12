@@ -60,7 +60,7 @@ Selecto.configure!(order_domain_with_customer_join(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.order_number, coalesce( customer.name, 'Unassigned' ), nullif( selecto_root.status, 'processing' )
+select selecto_root.order_number, coalesce( customer."name", 'Unassigned' ), nullif( selecto_root.status, 'processing' )
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         order by selecto_root.order_number asc
 ```

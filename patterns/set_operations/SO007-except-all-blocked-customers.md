@@ -65,11 +65,11 @@ Selecto.except(all_customers, blocked_customers, all: true)
 
 ```sql
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from customers selecto_root)
 EXCEPT ALL
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from blocked_customers selecto_root)
 ```
 

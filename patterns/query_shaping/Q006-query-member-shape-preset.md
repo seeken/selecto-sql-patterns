@@ -55,13 +55,13 @@ Selecto.configure!(customer_domain_with_shape_members(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, selecto_root.tier, processing_orders_member.order_number
+select selecto_root."name", selecto_root.tier, processing_orders_member.order_number
         from customers selecto_root left join (
         select subq_root_orders_processing_orders_member.customer_id, subq_root_orders_processing_orders_member.order_number, subq_root_orders_processing_orders_member.total
         from orders subq_root_orders_processing_orders_member
         where (( subq_root_orders_processing_orders_member.status = $1 ))
       ) processing_orders_member on selecto_root.id = processing_orders_member.customer_id
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `["processing"]`

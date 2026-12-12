@@ -70,9 +70,9 @@ operation =
 Representative adapter output:
 
 ```sql
-INSERT INTO "work_items" ("external_id", "title", "tenant_id", "project_id")
+INSERT INTO work_items (title, external_id, tenant_id, project_id)
 SELECT $1, $2, $3, $4
-WHERE EXISTS (SELECT 1 FROM "projects" WHERE "id" = $5)
+WHERE EXISTS (SELECT 1 FROM projects WHERE id = $5)
 ```
 
 The values stay in `preview.statements[*].params`; they are not interpolated
@@ -92,8 +92,8 @@ operation =
 The adapter preview must retain both the row target and tenant predicate:
 
 ```sql
-UPDATE "work_items" SET "state" = $1
-WHERE ("id" = $2 AND "tenant_id" = $3)
+UPDATE work_items SET state = $1
+WHERE (id = $2 AND tenant_id = $3)
 ```
 
 An update or delete with no governed predicate fails before execution.
@@ -115,9 +115,9 @@ operation =
 Representative output:
 
 ```sql
-INSERT INTO "work_items" (...) VALUES (...)
-ON CONFLICT ("tenant_id", "external_id")
-DO UPDATE SET "title" = EXCLUDED."title", "state" = EXCLUDED."state"
+INSERT INTO work_items (...) SELECT ... WHERE EXISTS (...)
+ON CONFLICT (tenant_id, external_id)
+DO UPDATE SET state = EXCLUDED.state, title = EXCLUDED.title, project_id = EXCLUDED.project_id
 ```
 
 The immutable conflict fields are absent from the update set. If multiple

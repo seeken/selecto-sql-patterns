@@ -56,7 +56,7 @@ Selecto.configure!(location_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.id, selecto_root.name
+select selecto_root.id, selecto_root."name"
         from locations selecto_root
         where (( selecto_root.geom && ST_MakeEnvelope(-74.05, 40.68, -73.90, 40.82, 4326) ))
 

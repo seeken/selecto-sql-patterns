@@ -89,8 +89,8 @@ insert =
   |> preview!.()
 
 [%{text: insert_sql, params: insert_params}] = insert.statements
-true = insert_sql =~ "INSERT INTO \"work_items\""
-true = insert_sql =~ "EXISTS (SELECT 1 FROM \"projects\" WHERE \"id\" OPERATOR(pg_catalog.=) $"
+true = insert_sql =~ "INSERT INTO work_items "
+true = insert_sql =~ "EXISTS (SELECT 1 FROM projects WHERE id = $"
 true = 7 in insert_params
 true = 42 in insert_params
 
@@ -101,8 +101,8 @@ update =
   |> preview!.()
 
 [%{text: update_sql, params: ["archived", 100, 7]}] = update.statements
-true = update_sql =~ "UPDATE \"work_items\""
-true = update_sql =~ "\"tenant_id\" = $3"
+true = update_sql =~ "UPDATE work_items SET state = $1"
+true = update_sql =~ "tenant_id = $3"
 
 upsert =
   base.()
@@ -114,9 +114,9 @@ upsert =
   |> preview!.()
 
 [%{text: upsert_sql}] = upsert.statements
-true = upsert_sql =~ "ON CONFLICT (\"tenant_id\", \"external_id\")"
-true = upsert_sql =~ "\"title\" = EXCLUDED.\"title\""
-false = upsert_sql =~ "\"external_id\" = EXCLUDED.\"external_id\""
+true = upsert_sql =~ "ON CONFLICT (tenant_id, external_id)"
+true = upsert_sql =~ "title = EXCLUDED.title"
+false = upsert_sql =~ "external_id = EXCLUDED.external_id"
 
 delete =
   base.()
@@ -125,8 +125,8 @@ delete =
   |> preview!.()
 
 [%{text: delete_sql, params: [100, 7]}] = delete.statements
-true = delete_sql =~ "DELETE FROM \"work_items\""
-true = delete_sql =~ "\"tenant_id\" = $2"
+true = delete_sql =~ "DELETE FROM work_items "
+true = delete_sql =~ "tenant_id = $2"
 
 {:ok, report} = AdapterConformance.check(selecto)
 [:insert, :update, :upsert, :delete] = report.operations

@@ -77,7 +77,7 @@ Selecto.configure!(customer_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, selecto_root.tier, high_value_delivered.order_number, high_value_delivered.total
+select selecto_root."name", selecto_root.tier, high_value_delivered.order_number, high_value_delivered.total
         from customers selecto_root inner join (
         select subq_root_orders_high_value_delivered.customer_id, subq_root_orders_high_value_delivered.order_number, subq_root_orders_high_value_delivered.total
         from orders subq_root_orders_high_value_delivered

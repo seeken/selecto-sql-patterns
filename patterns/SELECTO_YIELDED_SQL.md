@@ -7,7 +7,7 @@ Generated from `Selecto.to_sql/1` for every example in this repository.
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, customer.name
+select selecto_root.order_number, customer."name"
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         where (( customer.id is not null ) and ( selecto_root.status = $1 ))
 
@@ -73,11 +73,11 @@ select selecto_root.order_number, customer.name
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, COUNT(reviews.id)
+select selecto_root."name", COUNT(reviews.id)
         from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id
-        group by selecto_root.name
+        group by selecto_root."name"
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`
@@ -139,7 +139,7 @@ select selecto_root.name, COUNT(reviews.id)
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.tier, high_value_delivered.order_number, high_value_delivered.total
+select selecto_root."name", selecto_root.tier, high_value_delivered.order_number, high_value_delivered.total
         from customers selecto_root inner join (
         select subq_root_orders_high_value_delivered.customer_id, subq_root_orders_high_value_delivered.order_number, subq_root_orders_high_value_delivered.total
         from orders subq_root_orders_high_value_delivered
@@ -266,11 +266,11 @@ select selecto_root.first_name, manager.first_name
 ### PostgreSQL
 
 ```sql
-select selecto_root.name
+select selecto_root."name"
         from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id
         where (( reviews.id is null ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`
@@ -332,7 +332,7 @@ select selecto_root.name
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, "customer:tier_premium".name, "customer:tier_standard".name
+select selecto_root.order_number, "customer:tier_premium"."name", "customer:tier_standard"."name"
         from orders selecto_root left join customers "customer:tier_premium" on "customer:tier_premium".id = selecto_root.customer_id and  "customer:tier_premium".tier = $1  left join customers "customer:tier_standard" on "customer:tier_standard".id = selecto_root.customer_id and  "customer:tier_standard".tier = $2
 ```
 
@@ -383,7 +383,7 @@ select selecto_root.order_number, "customer:tier_premium".name, "customer:tier_s
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, delivered_stats.count
+select selecto_root."name", delivered_stats.count
         from products selecto_root LEFT JOIN LATERAL (
         select count(*)
         from orders subq_root_orders
@@ -427,8 +427,8 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, product_tag.value
-        from products selecto_root CROSS JOIN LATERAL UNNEST("selecto_root"."tags") AS product_tag(value)
+select selecto_root."name", product_tag."value"
+        from products selecto_root CROSS JOIN LATERAL UNNEST(selecto_root.tags) AS product_tag("value")
         where (( selecto_root.active = $1 ))
 ```
 
@@ -477,7 +477,7 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, "customer:alias_a".name, "customer:alias_b".tier
+select selecto_root.order_number, "customer:alias_a"."name", "customer:alias_b".tier
         from orders selecto_root left join customers "customer:alias_a" on "customer:alias_a".id = selecto_root.customer_id left join customers "customer:alias_b" on "customer:alias_b".id = selecto_root.customer_id
 ```
 
@@ -528,11 +528,11 @@ select selecto_root.order_number, "customer:alias_a".name, "customer:alias_b".ti
 ### PostgreSQL
 
 ```sql
-select customer.name, count(*)
+select customer."name", count(*)
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        group by customer.name
+        group by customer."name"
 
-        order by customer.name asc
+        order by customer."name" asc
 ```
 
 **Params:** `[]`
@@ -594,7 +594,7 @@ select customer.name, count(*)
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, gold_customers.name, selecto_root.total
+select selecto_root.order_number, gold_customers."name", selecto_root.total
         from orders selecto_root inner join (
         select subq_root_customers_gold_customers.id, subq_root_customers_gold_customers.name, subq_root_customers_gold_customers.tier
         from customers subq_root_customers_gold_customers
@@ -670,13 +670,13 @@ select selecto_root.order_number, gold_customers.name, selecto_root.total
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.tier, processing_orders.order_number
+select selecto_root."name", selecto_root.tier, processing_orders.order_number
         from customers selecto_root left join (
         select subq_root_orders_processing_orders.customer_id, subq_root_orders_processing_orders.order_number
         from orders subq_root_orders_processing_orders
         where (( subq_root_orders_processing_orders.status = $1 ))
       ) processing_orders on selecto_root.id = processing_orders.customer_id
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `["processing"]`
@@ -954,11 +954,11 @@ select selecto_root.status, AVG(selecto_root.total)
 ### PostgreSQL
 
 ```sql
-select customer.name, count(*)
+select customer."name", count(*)
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        group by customer.name
+        group by customer."name"
 
-        order by customer.name asc
+        order by customer."name" asc
 ```
 
 **Params:** `[]`
@@ -1370,11 +1370,11 @@ select selecto_root.status, MIN(selecto_root.total), MAX(selecto_root.total)
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, COUNT(reviews.id), AVG(reviews.rating)
+select selecto_root."name", COUNT(reviews.id), AVG(reviews.rating)
         from products selecto_root left join reviews reviews on reviews.product_id = selecto_root.id
-        group by selecto_root.name
+        group by selecto_root."name"
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`
@@ -1492,7 +1492,7 @@ select selecto_root.order_number, selecto_root.status, case when (( selecto_root
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, coalesce( customer.name, 'Unassigned' ), nullif( selecto_root.status, 'processing' )
+select selecto_root.order_number, coalesce( customer."name", 'Unassigned' ), nullif( selecto_root.status, 'processing' )
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         order by selecto_root.order_number asc
 ```
@@ -1672,7 +1672,7 @@ select customer.tier, selecto_root.status, count(*)
 ### PostgreSQL
 
 ```sql
-select selecto_root.first_name, selecto_root.department, selecto_root.salary, ROW_NUMBER() OVER (PARTITION BY selecto_root.department ORDER BY selecto_root.salary DESC) AS "department_salary_rank"
+select selecto_root.first_name, selecto_root.department, selecto_root.salary, ROW_NUMBER() OVER (PARTITION BY selecto_root.department ORDER BY selecto_root.salary DESC) AS department_salary_rank
         from employees selecto_root
 ```
 
@@ -1723,7 +1723,7 @@ select selecto_root.first_name, selecto_root.department, selecto_root.salary, RO
 ### PostgreSQL
 
 ```sql
-select selecto_root.id, selecto_root.customer_id, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS "running_total"
+select selecto_root.id, selecto_root.customer_id, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS running_total
         from orders selecto_root
 ```
 
@@ -1774,7 +1774,7 @@ select selecto_root.id, selecto_root.customer_id, selecto_root.total, SUM(select
 ### PostgreSQL
 
 ```sql
-select selecto_root.id, selecto_root.customer_id, selecto_root.total, LAG(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS "prev_total"
+select selecto_root.id, selecto_root.customer_id, selecto_root.total, LAG(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS prev_total
         from orders selecto_root
 ```
 
@@ -1825,7 +1825,7 @@ select selecto_root.id, selecto_root.customer_id, selecto_root.total, LAG(select
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, selecto_root.total, DENSE_RANK() OVER (ORDER BY selecto_root.total DESC) AS "total_rank"
+select selecto_root.order_number, selecto_root.total, DENSE_RANK() OVER (ORDER BY selecto_root.total DESC) AS total_rank
         from orders selecto_root
 ```
 
@@ -1876,7 +1876,7 @@ select selecto_root.order_number, selecto_root.total, DENSE_RANK() OVER (ORDER B
 ### PostgreSQL
 
 ```sql
-select selecto_root.id, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS "moving_avg_total"
+select selecto_root.id, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.id ASC ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS moving_avg_total
         from orders selecto_root
 ```
 
@@ -1927,7 +1927,7 @@ select selecto_root.id, selecto_root.total, AVG(selecto_root.total) OVER (ORDER 
 ### PostgreSQL
 
 ```sql
-select selecto_root.first_name, selecto_root.department, selecto_root.salary, RANK() OVER (PARTITION BY selecto_root.department ORDER BY selecto_root.salary DESC) AS "department_rank"
+select selecto_root.first_name, selecto_root.department, selecto_root.salary, RANK() OVER (PARTITION BY selecto_root.department ORDER BY selecto_root.salary DESC) AS department_rank
         from employees selecto_root
 ```
 
@@ -1978,7 +1978,7 @@ select selecto_root.first_name, selecto_root.department, selecto_root.salary, RA
 ### PostgreSQL
 
 ```sql
-select selecto_root.id, selecto_root.customer_id, selecto_root.total, LEAD(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS "next_total"
+select selecto_root.id, selecto_root.customer_id, selecto_root.total, LEAD(selecto_root.total) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.id ASC) AS next_total
         from orders selecto_root
 ```
 
@@ -2029,7 +2029,7 @@ select selecto_root.id, selecto_root.customer_id, selecto_root.total, LEAD(selec
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.total, MAX(selecto_root.total) OVER (PARTITION BY selecto_root.status) AS "status_max_total"
+select selecto_root.order_number, selecto_root.status, selecto_root.total, MAX(selecto_root.total) OVER (PARTITION BY selecto_root.status) AS status_max_total
         from orders selecto_root
 ```
 
@@ -2080,7 +2080,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total, MAX(s
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, selecto_root.total, PERCENT_RANK() OVER (ORDER BY selecto_root.total DESC) AS "total_percent_rank"
+select selecto_root.order_number, selecto_root.total, PERCENT_RANK() OVER (ORDER BY selecto_root.total DESC) AS total_percent_rank
         from orders selecto_root
 ```
 
@@ -2131,7 +2131,7 @@ select selecto_root.order_number, selecto_root.total, PERCENT_RANK() OVER (ORDER
 ### PostgreSQL
 
 ```sql
-select selecto_root.id, selecto_root.customer_id, selecto_root.total, COUNT(*) OVER (PARTITION BY selecto_root.customer_id) AS "customer_order_count"
+select selecto_root.id, selecto_root.customer_id, selecto_root.total, COUNT(*) OVER (PARTITION BY selecto_root.customer_id) AS customer_order_count
         from orders selecto_root
 ```
 
@@ -2268,13 +2268,13 @@ select selecto_root.order_number, selecto_root.customer_id, selecto_root.status,
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, delivered_orders.order_number, delivered_orders.total
+select selecto_root."name", delivered_orders.order_number, delivered_orders.total
         from customers selecto_root left join (
         select subq_root_orders_delivered_orders.customer_id, subq_root_orders_delivered_orders.order_number, subq_root_orders_delivered_orders.total
         from orders subq_root_orders_delivered_orders
         where (( subq_root_orders_delivered_orders.status = $1 ))
       ) delivered_orders on selecto_root.id = delivered_orders.customer_id
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `["delivered"]`
@@ -2410,7 +2410,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 ### PostgreSQL
 
 ```sql
-select selecto_root.name
+select selecto_root."name"
         from products selecto_root left join (
         select subq_root_reviews_reviewed_products.product_id
         from reviews subq_root_reviews_reviewed_products
@@ -2418,7 +2418,7 @@ select selecto_root.name
       ) reviewed_products on selecto_root.id = reviewed_products.product_id
         where (( reviewed_products.product_id is null ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`
@@ -2973,11 +2973,11 @@ select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
 
 ```sql
 (
-        select selecto_root.name, selecto_root.tier
+        select selecto_root."name", selecto_root.tier
         from customers selecto_root)
 UNION
 (
-        select selecto_root.name, selecto_root.tier
+        select selecto_root."name", selecto_root.tier
         from vendors selecto_root)
 ```
 
@@ -3125,11 +3125,11 @@ UNION ALL
 
 ```sql
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from premium_customers selecto_root)
 INTERSECT
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from active_customers selecto_root)
 ```
 
@@ -3201,11 +3201,11 @@ INTERSECT
 
 ```sql
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from customers selecto_root)
 EXCEPT
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from blocked_customers selecto_root)
 ```
 
@@ -3277,15 +3277,15 @@ EXCEPT
 
 ```sql
 ((
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from premium_customers selecto_root)
 UNION
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from active_customers selecto_root))
 INTERSECT
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from customers selecto_root)
 ```
 
@@ -3373,11 +3373,11 @@ INTERSECT
 
 ```sql
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from premium_customers selecto_root)
 INTERSECT ALL
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from active_customers selecto_root)
 ```
 
@@ -3439,11 +3439,11 @@ INTERSECT ALL
 
 ```sql
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from customers selecto_root)
 EXCEPT ALL
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from blocked_customers selecto_root)
 ```
 
@@ -3505,7 +3505,7 @@ EXCEPT ALL
 
 ```sql
 (
-        select selecto_root.name, selecto_root.tier
+        select selecto_root."name", selecto_root.tier
         from customers selecto_root)
 UNION
 (
@@ -3580,7 +3580,7 @@ UNION
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, customer.name, selecto_root.status
+select selecto_root.order_number, customer."name", selecto_root.status
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         where (( customer.id is not null ) and ( NOT (selecto_root.status = ANY($1)) ))
 
@@ -3778,11 +3778,11 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.sku
+select selecto_root."name", selecto_root.sku
         from products selecto_root
-        where (( selecto_root.name @@ websearch_to_tsquery($1) ))
+        where (( selecto_root."name" @@ websearch_to_tsquery($1) ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `["wireless charger"]`
@@ -3894,11 +3894,11 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.tags
+select selecto_root."name", selecto_root.tags
         from products selecto_root
         where (( selecto_root.tags @> $1 ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[["featured"]]`
@@ -3952,11 +3952,11 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, "selecto_root"."metadata"#>>ARRAY['warehouse', 'zone']
+select selecto_root."name", selecto_root.metadata#>>ARRAY['warehouse', 'zone']
         from products selecto_root
-        where (( "selecto_root"."metadata"->'warehouse' ? 'zone' ))
+        where (( selecto_root.metadata->'warehouse' ? 'zone' ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`
@@ -4319,9 +4319,9 @@ select selecto_root.id, selecto_root.order_number, selecto_root.total
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, customer.name, selecto_root.total
+select selecto_root.order_number, customer."name", selecto_root.total
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        order by customer.name asc, selecto_root.order_number asc
+        order by customer."name" asc, selecto_root.order_number asc
 
         limit 15
         offset 30
@@ -4704,11 +4704,11 @@ select selecto_root.id, selecto_root.order_number, selecto_root.total
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.sku, "metadata"->>'price_band' AS "price_band"
+select selecto_root."name", selecto_root.sku, metadata->>'price_band' AS price_band
         from products selecto_root
-        where (( "metadata" @> '{"price_band":"premium"}'::jsonb ))
+        where (( metadata @> '{"price_band":"premium"}'::jsonb ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`
@@ -4762,11 +4762,11 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, "selecto_root"."metadata"#>>ARRAY['warehouse', 'zone']
+select selecto_root."name", selecto_root.metadata#>>ARRAY['warehouse', 'zone']
         from products selecto_root
-        where (( "selecto_root"."metadata"->'warehouse' ? 'zone' ) and ( "selecto_root"."metadata"#>>ARRAY['warehouse', 'zone'] = $1 ))
+        where (( selecto_root.metadata->'warehouse' ? 'zone' ) and ( selecto_root.metadata#>>ARRAY['warehouse', 'zone'] = $1 ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `["A1"]`
@@ -4820,11 +4820,11 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.tags
+select selecto_root."name", selecto_root.tags
         from products selecto_root
         where (( selecto_root.tags && $1 ) and ( selecto_root.active = $2 ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[["featured", "clearance"], true]`
@@ -4878,11 +4878,11 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, "metadata"#>>ARRAY['stock', 'quantity'] AS "stock_quantity"
+select selecto_root."name", metadata#>>ARRAY['stock', 'quantity'] AS stock_quantity
         from products selecto_root
-        where (( "metadata"->'stock' ? 'quantity' ))
+        where (( metadata->'stock' ? 'quantity' ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`
@@ -4936,9 +4936,9 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.sku, "metadata"#>>ARRAY['warehouse', 'zone'] AS "warehouse_zone"
+select selecto_root."name", selecto_root.sku, metadata#>>ARRAY['warehouse', 'zone'] AS warehouse_zone
         from products selecto_root
-        order by "metadata"#>>ARRAY['warehouse', 'zone'] asc
+        order by metadata#>>ARRAY['warehouse', 'zone'] asc
 ```
 
 **Params:** `[]`
@@ -4986,11 +4986,11 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.tags
+select selecto_root."name", selecto_root.tags
         from products selecto_root
         where (( selecto_root.tags @> $1 ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[["featured", "clearance"]]`
@@ -5044,11 +5044,11 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.sku, "selecto_root"."metadata"#>>ARRAY['warehouse', 'zone']
+select selecto_root."name", selecto_root.sku, selecto_root.metadata#>>ARRAY['warehouse', 'zone']
         from products selecto_root
-        where (( "selecto_root"."metadata"#>>ARRAY['warehouse', 'zone'] = $1 ) and ( selecto_root.active = $2 ))
+        where (( selecto_root.metadata#>>ARRAY['warehouse', 'zone'] = $1 ) and ( selecto_root.active = $2 ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `["A1", true]`
@@ -5102,9 +5102,9 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.sku, "metadata"#>>ARRAY['warehouse', 'zone'] AS "warehouse_zone", "metadata"#>>ARRAY['stock', 'quantity'] AS "stock_quantity"
+select selecto_root."name", selecto_root.sku, metadata#>>ARRAY['warehouse', 'zone'] AS warehouse_zone, metadata#>>ARRAY['stock', 'quantity'] AS stock_quantity
         from products selecto_root
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`
@@ -5152,9 +5152,9 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.email, (SELECT json_agg(json_build_object('product_name', sub_orders."product_name", 'quantity', sub_orders."quantity")) FROM orders sub_orders WHERE sub_orders."attendee_id" = selecto_root."attendee_id") AS "order_items"
+select selecto_root."name", selecto_root.email, (SELECT json_agg(json_build_object('product_name', sub_orders.product_name, 'quantity', sub_orders.quantity)) FROM orders sub_orders WHERE sub_orders.attendee_id = selecto_root.attendee_id) AS order_items
         from attendees selecto_root
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`
@@ -5354,9 +5354,9 @@ select selecto_root.product_name, selecto_root.quantity
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.email, (SELECT json_agg(sub_orders."product_name") FROM orders sub_orders WHERE sub_orders."attendee_id" = selecto_root."attendee_id") AS "products", (SELECT ARRAY_AGG(sub_orders."quantity") FROM orders sub_orders WHERE sub_orders."attendee_id" = selecto_root."attendee_id") AS "quantities"
+select selecto_root."name", selecto_root.email, (SELECT json_agg(sub_orders.product_name) FROM orders sub_orders WHERE sub_orders.attendee_id = selecto_root.attendee_id) AS products, (SELECT ARRAY_AGG(sub_orders.quantity) FROM orders sub_orders WHERE sub_orders.attendee_id = selecto_root.attendee_id) AS quantities
         from attendees selecto_root
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`
@@ -5404,9 +5404,9 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.email, (SELECT count(*) FROM orders sub_orders WHERE sub_orders."attendee_id" = selecto_root."attendee_id") AS "order_count"
+select selecto_root."name", selecto_root.email, (SELECT count(*) FROM orders sub_orders WHERE sub_orders.attendee_id = selecto_root.attendee_id) AS order_count
         from attendees selecto_root
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`
@@ -5460,13 +5460,13 @@ select selecto_root.name, selecto_root.email, (SELECT count(*) FROM orders sub_o
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.tier, processing_orders_member.order_number
+select selecto_root."name", selecto_root.tier, processing_orders_member.order_number
         from customers selecto_root left join (
         select subq_root_orders_processing_orders_member.customer_id, subq_root_orders_processing_orders_member.order_number, subq_root_orders_processing_orders_member.total
         from orders subq_root_orders_processing_orders_member
         where (( subq_root_orders_processing_orders_member.status = $1 ))
       ) processing_orders_member on selecto_root.id = processing_orders_member.customer_id
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `["processing"]`
@@ -5544,7 +5544,7 @@ WITH delivered_totals (id, total) AS (
 
 )
 
-        select selecto_root.order_number, customer.name, delivered_totals.total
+        select selecto_root.order_number, customer."name", delivered_totals.total
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id left join delivered_totals delivered_totals on delivered_totals.id = selecto_root.id
         order by selecto_root.order_number asc
 ```
@@ -5728,11 +5728,11 @@ EXCEPT
 ### PostgreSQL
 
 ```sql
-select selecto_root.customer_id, selecto_root.name, selecto_root.tier
+select selecto_root.customer_id, selecto_root."name", selecto_root.tier
         from active_customers_view selecto_root
         where (( selecto_root.tier = $1 ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `["premium"]`
@@ -5794,7 +5794,7 @@ select selecto_root.customer_id, selecto_root.name, selecto_root.tier
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, selecto_root.status, customer.name
+select selecto_root.order_number, selecto_root.status, customer."name"
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         order by selecto_root.order_number asc
 ```
@@ -5850,9 +5850,9 @@ select selecto_root.order_number, selecto_root.status, customer.name
 ### PostgreSQL
 
 ```sql
-select selecto_root.name, selecto_root.email, (SELECT json_agg(json_build_object('product_name', sub_orders."product_name", 'items', COALESCE((SELECT json_agg(json_build_object('sku', sub_orders_items."sku", 'quantity', sub_orders_items."quantity")) FROM order_items sub_orders_items WHERE sub_orders_items."order_id" = sub_orders."order_id"), '[]'::json))) FROM orders sub_orders WHERE sub_orders."attendee_id" = selecto_root."attendee_id") AS "orders"
+select selecto_root."name", selecto_root.email, (SELECT json_agg(json_build_object('product_name', sub_orders.product_name, 'items', COALESCE((SELECT json_agg(json_build_object('sku', sub_orders_items.sku, 'quantity', sub_orders_items.quantity)) FROM order_items sub_orders_items WHERE sub_orders_items.order_id = sub_orders.order_id), '[]'::json))) FROM orders sub_orders WHERE sub_orders.attendee_id = selecto_root.attendee_id) AS orders
         from attendees selecto_root
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`
@@ -5966,7 +5966,7 @@ select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS "running_total"
+select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS running_total
         from orders selecto_root
         order by selecto_root.inserted_at asc
 ```
@@ -6078,7 +6078,7 @@ select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), s
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS "trailing_avg_total"
+select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, AVG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS trailing_avg_total
         from orders selecto_root
         order by selecto_root.inserted_at asc
 ```
@@ -6134,7 +6134,7 @@ select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, 
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, LAG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS "previous_total"
+select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, LAG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS previous_total
         from orders selecto_root
         order by selecto_root.inserted_at asc
 ```
@@ -6190,7 +6190,7 @@ select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, 
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.status ORDER BY selecto_root.inserted_at ASC) AS "status_running_total"
+select selecto_root.order_number, selecto_root.status, selecto_root.inserted_at, selecto_root.total, SUM(selecto_root.total) OVER (PARTITION BY selecto_root.status ORDER BY selecto_root.inserted_at ASC) AS status_running_total
         from orders selecto_root
         order by selecto_root.inserted_at asc
 ```
@@ -6540,7 +6540,7 @@ select date_trunc('day', selecto_root.inserted_at), selecto_root.status, count(*
 ### PostgreSQL
 
 ```sql
-select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LAG(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS "previous_order_at"
+select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LAG(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS previous_order_at
         from orders selecto_root
         where (( selecto_root.customer_id is not null ))
 
@@ -6606,7 +6606,7 @@ select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserte
 ### PostgreSQL
 
 ```sql
-select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LEAD(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS "next_order_at"
+select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LEAD(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS next_order_at
         from orders selecto_root
         where (( selecto_root.customer_id is not null ))
 
@@ -6880,7 +6880,7 @@ select selecto_root.cohort_start, orders.status, COUNT(orders.id)
 ### PostgreSQL
 
 ```sql
-select selecto_root.customer_id, selecto_root.cohort_start, orders.order_number, orders.inserted_at, ROW_NUMBER() OVER (PARTITION BY selecto_root.customer_id ORDER BY orders.inserted_at ASC) AS "cohort_order_number"
+select selecto_root.customer_id, selecto_root.cohort_start, orders.order_number, orders.inserted_at, ROW_NUMBER() OVER (PARTITION BY selecto_root.customer_id ORDER BY orders.inserted_at ASC) AS cohort_order_number
         from first_order_cohorts selecto_root left join orders orders on orders.customer_id = selecto_root.customer_id
         order by selecto_root.customer_id asc, orders.inserted_at asc
 ```
@@ -6936,7 +6936,7 @@ select selecto_root.customer_id, selecto_root.cohort_start, orders.order_number,
 ### PostgreSQL
 
 ```sql
-select selecto_root.id, selecto_root.name
+select selecto_root.id, selecto_root."name"
         from locations selecto_root
         where (( ST_DWithin(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326), 1000) ))
 
@@ -7002,7 +7002,7 @@ select selecto_root.id, selecto_root.name
 ### PostgreSQL
 
 ```sql
-select selecto_root.id, selecto_root.name
+select selecto_root.id, selecto_root."name"
         from locations selecto_root
         where (( exists (SELECT 1 FROM regions r WHERE ST_Intersects(selecto_root.geom, r.geom)) ))
 
@@ -7068,7 +7068,7 @@ select selecto_root.id, selecto_root.name
 ### PostgreSQL
 
 ```sql
-select selecto_root.id, selecto_root.name
+select selecto_root.id, selecto_root."name"
         from locations selecto_root
         where (( ST_Contains(ST_GeomFromText('POLYGON((-74.02 40.70, -73.95 40.70, -73.95 40.78, -74.02 40.78, -74.02 40.70))', 4326), selecto_root.geom) ))
 
@@ -7134,7 +7134,7 @@ select selecto_root.id, selecto_root.name
 ### PostgreSQL
 
 ```sql
-select selecto_root.id, selecto_root.name
+select selecto_root.id, selecto_root."name"
         from locations selecto_root
         where (( selecto_root.geom && ST_MakeEnvelope(-74.05, 40.68, -73.90, 40.82, 4326) ))
 
@@ -7200,7 +7200,7 @@ select selecto_root.id, selecto_root.name
 ### PostgreSQL
 
 ```sql
-select selecto_root.id, selecto_root.name
+select selecto_root.id, selecto_root."name"
         from locations selecto_root
         where (( ST_Intersects(selecto_root.geom, ST_Buffer(ST_SetSRID(ST_MakePoint(-73.98, 40.75), 4326), 0.01)) ))
 
@@ -7266,7 +7266,7 @@ select selecto_root.id, selecto_root.name
 ### PostgreSQL
 
 ```sql
-select selecto_root.id, selecto_root.name, ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326))
+select selecto_root.id, selecto_root."name", ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326))
         from locations selecto_root
         order by ST_Distance(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326)) asc
 
@@ -7398,7 +7398,7 @@ select ST_GeometryType(selecto_root.geom), count(*)
 ### PostgreSQL
 
 ```sql
-select selecto_root.id, selecto_root.name
+select selecto_root.id, selecto_root."name"
         from locations selecto_root
         where (( exists (SELECT 1 FROM regions r WHERE ST_Intersects(selecto_root.geom, r.geom) AND r.kind = $1) ))
 

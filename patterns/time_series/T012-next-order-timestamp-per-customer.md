@@ -65,7 +65,7 @@ Selecto.configure!(order_timeseries_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LEAD(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS "next_order_at"
+select selecto_root.customer_id, selecto_root.order_number, selecto_root.inserted_at, LEAD(selecto_root.inserted_at) OVER (PARTITION BY selecto_root.customer_id ORDER BY selecto_root.inserted_at ASC) AS next_order_at
         from orders selecto_root
         where (( selecto_root.customer_id is not null ))
 

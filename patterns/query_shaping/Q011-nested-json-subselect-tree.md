@@ -103,9 +103,9 @@ Selecto.configure!(attendee_domain_with_orders_join(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, selecto_root.email, (SELECT json_agg(json_build_object('product_name', sub_orders."product_name", 'items', COALESCE((SELECT json_agg(json_build_object('sku', sub_orders_items."sku", 'quantity', sub_orders_items."quantity")) FROM order_items sub_orders_items WHERE sub_orders_items."order_id" = sub_orders."order_id"), '[]'::json))) FROM orders sub_orders WHERE sub_orders."attendee_id" = selecto_root."attendee_id") AS "orders"
+select selecto_root."name", selecto_root.email, (SELECT json_agg(json_build_object('product_name', sub_orders.product_name, 'items', COALESCE((SELECT json_agg(json_build_object('sku', sub_orders_items.sku, 'quantity', sub_orders_items.quantity)) FROM order_items sub_orders_items WHERE sub_orders_items.order_id = sub_orders.order_id), '[]'::json))) FROM orders sub_orders WHERE sub_orders.attendee_id = selecto_root.attendee_id) AS orders
         from attendees selecto_root
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`

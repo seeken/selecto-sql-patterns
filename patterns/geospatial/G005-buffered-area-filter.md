@@ -60,7 +60,7 @@ Selecto.configure!(location_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.id, selecto_root.name
+select selecto_root.id, selecto_root."name"
         from locations selecto_root
         where (( ST_Intersects(selecto_root.geom, ST_Buffer(ST_SetSRID(ST_MakePoint(-73.98, 40.75), 4326), 0.01)) ))
 

@@ -55,11 +55,11 @@ Selecto.configure!(product_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, selecto_root.sku, "metadata"->>'price_band' AS "price_band"
+select selecto_root."name", selecto_root.sku, metadata->>'price_band' AS price_band
         from products selecto_root
-        where (( "metadata" @> '{"price_band":"premium"}'::jsonb ))
+        where (( metadata @> '{"price_band":"premium"}'::jsonb ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[]`

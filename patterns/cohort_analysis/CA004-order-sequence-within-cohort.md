@@ -64,7 +64,7 @@ Selecto.configure!(first_order_cohort_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.customer_id, selecto_root.cohort_start, orders.order_number, orders.inserted_at, ROW_NUMBER() OVER (PARTITION BY selecto_root.customer_id ORDER BY orders.inserted_at ASC) AS "cohort_order_number"
+select selecto_root.customer_id, selecto_root.cohort_start, orders.order_number, orders.inserted_at, ROW_NUMBER() OVER (PARTITION BY selecto_root.customer_id ORDER BY orders.inserted_at ASC) AS cohort_order_number
         from first_order_cohorts selecto_root left join orders orders on orders.customer_id = selecto_root.customer_id
         order by selecto_root.customer_id asc, orders.inserted_at asc
 ```

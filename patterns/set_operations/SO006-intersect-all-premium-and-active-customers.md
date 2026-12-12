@@ -65,11 +65,11 @@ Selecto.intersect(premium_customers, active_customers, all: true)
 
 ```sql
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from premium_customers selecto_root)
 INTERSECT ALL
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from active_customers selecto_root)
 ```
 

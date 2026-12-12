@@ -54,8 +54,8 @@ Selecto.configure!(product_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, product_tag.value
-        from products selecto_root CROSS JOIN LATERAL UNNEST("selecto_root"."tags") AS product_tag(value)
+select selecto_root."name", product_tag."value"
+        from products selecto_root CROSS JOIN LATERAL UNNEST(selecto_root.tags) AS product_tag("value")
         where (( selecto_root.active = $1 ))
 ```
 

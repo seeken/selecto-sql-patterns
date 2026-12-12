@@ -56,7 +56,7 @@ Selecto.configure!(order_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.order_number, selecto_root.total, PERCENT_RANK() OVER (ORDER BY selecto_root.total DESC) AS "total_percent_rank"
+select selecto_root.order_number, selecto_root.total, PERCENT_RANK() OVER (ORDER BY selecto_root.total DESC) AS total_percent_rank
         from orders selecto_root
 ```
 

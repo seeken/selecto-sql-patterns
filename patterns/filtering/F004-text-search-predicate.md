@@ -51,11 +51,11 @@ Selecto.configure!(product_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, selecto_root.sku
+select selecto_root."name", selecto_root.sku
         from products selecto_root
-        where (( selecto_root.name @@ websearch_to_tsquery($1) ))
+        where (( selecto_root."name" @@ websearch_to_tsquery($1) ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `["wireless charger"]`

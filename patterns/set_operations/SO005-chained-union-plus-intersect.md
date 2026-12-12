@@ -83,15 +83,15 @@ Selecto.intersect(premium_or_active, all_customers)
 
 ```sql
 ((
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from premium_customers selecto_root)
 UNION
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from active_customers selecto_root))
 INTERSECT
 (
-        select selecto_root.id, selecto_root.name
+        select selecto_root.id, selecto_root."name"
         from customers selecto_root)
 ```
 

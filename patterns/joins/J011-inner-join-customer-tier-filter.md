@@ -76,7 +76,7 @@ Selecto.configure!(order_domain_with_customer_join(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.order_number, gold_customers.name, selecto_root.total
+select selecto_root.order_number, gold_customers."name", selecto_root.total
         from orders selecto_root inner join (
         select subq_root_customers_gold_customers.id, subq_root_customers_gold_customers.name, subq_root_customers_gold_customers.tier
         from customers subq_root_customers_gold_customers

@@ -60,7 +60,7 @@ Selecto.configure!(location_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.id, selecto_root.name
+select selecto_root.id, selecto_root."name"
         from locations selecto_root
         where (( ST_Contains(ST_GeomFromText('POLYGON((-74.02 40.70, -73.95 40.70, -73.95 40.78, -74.02 40.78, -74.02 40.70))', 4326), selecto_root.geom) ))
 

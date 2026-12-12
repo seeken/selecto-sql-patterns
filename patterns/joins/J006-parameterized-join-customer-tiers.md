@@ -62,7 +62,7 @@ Selecto.configure!(order_domain_with_customer_join_filter(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.order_number, "customer:tier_premium".name, "customer:tier_standard".name
+select selecto_root.order_number, "customer:tier_premium"."name", "customer:tier_standard"."name"
         from orders selecto_root left join customers "customer:tier_premium" on "customer:tier_premium".id = selecto_root.customer_id and  "customer:tier_premium".tier = $1  left join customers "customer:tier_standard" on "customer:tier_standard".id = selecto_root.customer_id and  "customer:tier_standard".tier = $2
 ```
 

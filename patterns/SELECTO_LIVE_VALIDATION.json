@@ -26,7 +26,6 @@
       "key": "duckdb"
     }
   ],
-  "generated_at": "2026-11-30T16:26:58Z",
   "patterns": {
     "C004": {
       "duckdb": {
@@ -5985,12 +5984,13 @@
       }
     }
   },
+  "generated_at": "2026-12-12T20:36:59Z",
   "engines": {
     "duckdb": "DuckDB :memory: fixture",
-    "mariadb": "shared RAM MariaDB 11.4 on port 55765",
+    "mariadb": "tmpfs MariaDB 11.4 on port 55963",
     "mssql": "adapter not loaded",
-    "mysql": "shared RAM MySQL 8.4 on port 55764",
-    "postgresql": "RAM PostgreSQL 18 on port 55880",
+    "mysql": "tmpfs MySQL 8.4 on port 55962",
+    "postgresql": "RAM PostgreSQL 18 on port 55961",
     "sqlite": "SQLite :memory: fixture"
   },
   "adapter_availability": {
@@ -6002,11 +6002,11 @@
     "sqlite": "available"
   },
   "adapter_recorded_at": {
-    "duckdb": "2026-11-30T16:26:58Z",
-    "mariadb": "2026-11-30T16:26:58Z",
-    "mysql": "2026-11-30T16:26:58Z",
-    "postgresql": "2026-11-30T16:26:58Z",
-    "sqlite": "2026-11-30T16:26:58Z"
+    "duckdb": "2026-12-12T20:36:59Z",
+    "mariadb": "2026-12-12T20:36:59Z",
+    "mysql": "2026-12-12T20:36:59Z",
+    "postgresql": "2026-12-12T20:36:59Z",
+    "sqlite": "2026-12-12T20:36:59Z"
   },
   "unavailable_adapters": {
     "mssql": "SQL Server adapter not loaded: SQL Server support is a separate private adapter"

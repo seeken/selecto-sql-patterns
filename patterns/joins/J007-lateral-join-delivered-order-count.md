@@ -68,7 +68,7 @@ Selecto.configure!(product_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, delivered_stats.count
+select selecto_root."name", delivered_stats.count
         from products selecto_root LEFT JOIN LATERAL (
         select count(*)
         from orders subq_root_orders

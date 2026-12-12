@@ -54,11 +54,11 @@ Selecto.configure!(product_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, selecto_root.tags
+select selecto_root."name", selecto_root.tags
         from products selecto_root
         where (( selecto_root.tags && $1 ) and ( selecto_root.active = $2 ))
 
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `[["featured", "clearance"], true]`

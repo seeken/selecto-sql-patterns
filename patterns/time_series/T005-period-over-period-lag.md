@@ -59,7 +59,7 @@ Selecto.configure!(order_timeseries_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, LAG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS "previous_total"
+select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, LAG(selecto_root.total) OVER (ORDER BY selecto_root.inserted_at ASC) AS previous_total
         from orders selecto_root
         order by selecto_root.inserted_at asc
 ```

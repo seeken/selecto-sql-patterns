@@ -55,7 +55,7 @@ Selecto.configure!(order_domain_with_customer_join(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.order_number, customer.name, selecto_root.status
+select selecto_root.order_number, customer."name", selecto_root.status
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
         where (( customer.id is not null ) and ( NOT (selecto_root.status = ANY($1)) ))
 

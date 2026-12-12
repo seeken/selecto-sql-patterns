@@ -58,11 +58,11 @@ Selecto.configure!(star_domain, connection, adapter: SelectoDBPostgreSQL.Adapter
 ## Selecto Yielded SQL
 
 ```sql
-select customer.name, count(*)
+select customer."name", count(*)
         from orders selecto_root left join customers customer on customer.id = selecto_root.customer_id
-        group by customer.name
+        group by customer."name"
 
-        order by customer.name asc
+        order by customer."name" asc
 ```
 
 **Params:** `[]`

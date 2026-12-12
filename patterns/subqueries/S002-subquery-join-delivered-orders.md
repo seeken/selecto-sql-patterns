@@ -74,13 +74,13 @@ Selecto.configure!(customer_domain(), connection,
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.name, delivered_orders.order_number, delivered_orders.total
+select selecto_root."name", delivered_orders.order_number, delivered_orders.total
         from customers selecto_root left join (
         select subq_root_orders_delivered_orders.customer_id, subq_root_orders_delivered_orders.order_number, subq_root_orders_delivered_orders.total
         from orders subq_root_orders_delivered_orders
         where (( subq_root_orders_delivered_orders.status = $1 ))
       ) delivered_orders on selecto_root.id = delivered_orders.customer_id
-        order by selecto_root.name asc
+        order by selecto_root."name" asc
 ```
 
 **Params:** `["delivered"]`

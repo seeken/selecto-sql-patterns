@@ -65,11 +65,11 @@ Selecto.union(customers, vendors)
 
 ```sql
 (
-        select selecto_root.name, selecto_root.tier
+        select selecto_root."name", selecto_root.tier
         from customers selecto_root)
 UNION
 (
-        select selecto_root.name, selecto_root.tier
+        select selecto_root."name", selecto_root.tier
         from vendors selecto_root)
 ```
 
