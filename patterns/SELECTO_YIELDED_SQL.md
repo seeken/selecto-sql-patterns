@@ -145,6 +145,7 @@ select selecto_root."name", selecto_root.tier, high_value_delivered.order_number
         from orders subq_root_orders_high_value_delivered
         where (((( subq_root_orders_high_value_delivered.status = $1 ) and ( subq_root_orders_high_value_delivered.total > $2 ))))
       ) high_value_delivered on selecto_root.id = high_value_delivered.customer_id
+        order by high_value_delivered.total desc
 ```
 
 **Params:** `["delivered", 1000]`
@@ -158,6 +159,7 @@ select selecto_root.name, selecto_root.tier, high_value_delivered.order_number, 
         from orders subq_root_orders_high_value_delivered
         where (((( subq_root_orders_high_value_delivered.status = ? ) and ( subq_root_orders_high_value_delivered.total > ? ))))
       ) high_value_delivered on selecto_root.id = high_value_delivered.customer_id
+        order by CASE WHEN high_value_delivered.total IS NULL THEN 0 ELSE 1 END asc, high_value_delivered.total desc
 ```
 
 **Params:** `["delivered", 1000]`
@@ -171,6 +173,7 @@ select selecto_root.name, selecto_root.tier, high_value_delivered.order_number, 
         from orders subq_root_orders_high_value_delivered
         where (((( subq_root_orders_high_value_delivered.status = ? ) and ( subq_root_orders_high_value_delivered.total > ? ))))
       ) high_value_delivered on selecto_root.id = high_value_delivered.customer_id
+        order by CASE WHEN high_value_delivered.total IS NULL THEN 0 ELSE 1 END asc, high_value_delivered.total desc
 ```
 
 **Params:** `["delivered", 1000]`
@@ -184,6 +187,7 @@ select selecto_root.name, selecto_root.tier, high_value_delivered.order_number, 
         from orders subq_root_orders_high_value_delivered
         where (((( subq_root_orders_high_value_delivered.status = ? ) and ( subq_root_orders_high_value_delivered.total > ? ))))
       ) high_value_delivered on selecto_root.id = high_value_delivered.customer_id
+        order by CASE WHEN high_value_delivered.total IS NULL THEN 0 ELSE 1 END asc, high_value_delivered.total desc
 ```
 
 **Params:** `["delivered", 1000]`
@@ -201,6 +205,7 @@ select selecto_root.name, selecto_root.tier, high_value_delivered.order_number, 
         from orders subq_root_orders_high_value_delivered
         where (((( subq_root_orders_high_value_delivered.status = $1 ) and ( subq_root_orders_high_value_delivered.total > $2 ))))
       ) high_value_delivered on selecto_root.id = high_value_delivered.customer_id
+        order by high_value_delivered.total desc
 ```
 
 **Params:** `["delivered", 1000]`
@@ -383,9 +388,9 @@ select selecto_root.order_number, "customer:tier_premium".name, "customer:tier_s
 ### PostgreSQL
 
 ```sql
-select selecto_root."name", delivered_stats.count
+select selecto_root."name", delivered_stats.delivered_order_count
         from products selecto_root LEFT JOIN LATERAL (
-        select count(*)
+        select count(*) AS delivered_order_count
         from orders subq_root_orders
         where (( subq_root_orders.status = $1 ))
       ) AS delivered_stats ON true
@@ -400,9 +405,9 @@ _Unavailable:_ `SQLite lateral query is outside the bounded correlated row shape
 ### MySQL
 
 ```sql
-select selecto_root.name, delivered_stats.count
+select selecto_root.name, `delivered_stats`.`delivered_order_count`
         from products selecto_root LEFT JOIN LATERAL (
-        select count(*) AS count
+        select count(*) AS delivered_order_count
         from orders subq_root_orders
         where (( subq_root_orders.status = ? ))
       ) AS `delivered_stats` ON TRUE
@@ -596,7 +601,7 @@ select customer.name, count(*)
 ```sql
 select selecto_root.order_number, gold_customers."name", selecto_root.total
         from orders selecto_root inner join (
-        select subq_root_customers_gold_customers.id, subq_root_customers_gold_customers.name, subq_root_customers_gold_customers.tier
+        select subq_root_customers_gold_customers.id, subq_root_customers_gold_customers."name", subq_root_customers_gold_customers.tier
         from customers subq_root_customers_gold_customers
         where (( subq_root_customers_gold_customers.tier = $1 ))
       ) gold_customers on selecto_root.customer_id = gold_customers.id
@@ -1559,20 +1564,12 @@ select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev(sel
 
 ### SQLite
 
-```sql
-select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev(selecto_root.total), variance(selecto_root.total)
-        from orders selecto_root
-        group by selecto_root.status
-
-        order by CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, MIN(selecto_root.status) asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `stddev is not supported by the sqlite adapter`
 
 ### MySQL
 
 ```sql
-select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev(selecto_root.total), variance(selecto_root.total)
+select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev_samp(selecto_root.total), var_samp(selecto_root.total)
         from orders selecto_root
         group by selecto_root.status
 
@@ -1584,7 +1581,7 @@ select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev(sel
 ### MariaDB
 
 ```sql
-select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev(selecto_root.total), variance(selecto_root.total)
+select selecto_root.status, COUNT(DISTINCT selecto_root.customer_id), stddev_samp(selecto_root.total), var_samp(selecto_root.total)
         from orders selecto_root
         group by selecto_root.status
 
@@ -2346,48 +2343,64 @@ select selecto_root.name, delivered_orders.order_number, delivered_orders.total
 ```sql
 select selecto_root.order_number, selecto_root.status, selecto_root.total
         from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = 'gold') ))
+        where (( EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = $1 ) and ( selecto_rr_1.id = selecto_root.customer_id ))
+      ) ))
 
         order by selecto_root.total desc
 ```
 
-**Params:** `[]`
+**Params:** `["gold"]`
 
 ### SQLite
 
 ```sql
 select selecto_root.order_number, selecto_root.status, selecto_root.total
         from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = 'gold') ))
+        where (( EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = ? ) and ( selecto_rr_1."id" = selecto_root."customer_id" ))
+      ) ))
 
         order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc
 ```
 
-**Params:** `[]`
+**Params:** `["gold"]`
 
 ### MySQL
 
 ```sql
 select selecto_root.order_number, selecto_root.status, selecto_root.total
         from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = 'gold') ))
+        where (( EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = ? ) and ( selecto_rr_1.`id` = selecto_root.`customer_id` ))
+      ) ))
 
         order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc
 ```
 
-**Params:** `[]`
+**Params:** `["gold"]`
 
 ### MariaDB
 
 ```sql
 select selecto_root.order_number, selecto_root.status, selecto_root.total
         from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = 'gold') ))
+        where (( EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = ? ) and ( selecto_rr_1.`id` = selecto_root.`customer_id` ))
+      ) ))
 
         order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc
 ```
 
-**Params:** `[]`
+**Params:** `["gold"]`
 
 ### MSSQL
 
@@ -2398,12 +2411,16 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 ```sql
 select selecto_root.order_number, selecto_root.status, selecto_root.total
         from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = 'gold') ))
+        where (( EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = $1 ) and ( selecto_rr_1."id" = selecto_root."customer_id" ))
+      ) ))
 
         order by selecto_root.total desc
 ```
 
-**Params:** `[]`
+**Params:** `["gold"]`
 
 ## S004
 
@@ -2584,7 +2601,11 @@ select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
 ```sql
 select selecto_root.order_number, selecto_root.status, selecto_root.total
         from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = $1) ))
+        where (( EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = $1 ) and ( selecto_rr_1.id = selecto_root.customer_id ))
+      ) ))
 
         order by selecto_root.total desc
 ```
@@ -2596,7 +2617,11 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 ```sql
 select selecto_root.order_number, selecto_root.status, selecto_root.total
         from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = ?) ))
+        where (( EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = ? ) and ( selecto_rr_1."id" = selecto_root."customer_id" ))
+      ) ))
 
         order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc
 ```
@@ -2608,7 +2633,11 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 ```sql
 select selecto_root.order_number, selecto_root.status, selecto_root.total
         from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = ?) ))
+        where (( EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = ? ) and ( selecto_rr_1.`id` = selecto_root.`customer_id` ))
+      ) ))
 
         order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc
 ```
@@ -2620,7 +2649,11 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 ```sql
 select selecto_root.order_number, selecto_root.status, selecto_root.total
         from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = ?) ))
+        where (( EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = ? ) and ( selecto_rr_1.`id` = selecto_root.`customer_id` ))
+      ) ))
 
         order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc
 ```
@@ -2636,7 +2669,11 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 ```sql
 select selecto_root.order_number, selecto_root.status, selecto_root.total
         from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = $1) ))
+        where (( EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = $1 ) and ( selecto_rr_1."id" = selecto_root."customer_id" ))
+      ) ))
 
         order by selecto_root.total desc
 ```
@@ -2749,19 +2786,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 
 ### SQLite
 
-```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.total > all (
-        select subq_root_orders.total
-        from orders subq_root_orders
-        where (( subq_root_orders.status = ? ))
-      ) ))
-
-        order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc
-```
-
-**Params:** `["returned"]`
+_Unavailable:_ `ALL subquery comparisons are not supported by the sqlite adapter`
 
 ### MySQL
 
@@ -2835,19 +2860,7 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 
 ### SQLite
 
-```sql
-select selecto_root.order_number, selecto_root.status, selecto_root.total
-        from orders selecto_root
-        where (( selecto_root.total < any (
-        select subq_root_orders.total
-        from orders subq_root_orders
-        where (( subq_root_orders.status = ? ))
-      ) ))
-
-        order by CASE WHEN selecto_root.total IS NULL THEN 1 ELSE 0 END asc, selecto_root.total asc
-```
-
-**Params:** `["delivered"]`
+_Unavailable:_ `ANY subquery comparisons are not supported by the sqlite adapter`
 
 ### MySQL
 
@@ -2908,7 +2921,11 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 ```sql
 select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
         from orders selecto_root
-        where (( selecto_root.status = $1 ) and (not (  exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = $2)  ) ))
+        where (( selecto_root.status = $1 ) and (not (  EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = $2 ) and ( selecto_rr_1.id = selecto_root.customer_id ))
+      )  ) ))
 
         order by selecto_root.total desc
 ```
@@ -2920,7 +2937,11 @@ select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
 ```sql
 select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
         from orders selecto_root
-        where (( selecto_root.status = ? ) and (not (  exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = ?)  ) ))
+        where (( selecto_root.status = ? ) and (not (  EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = ? ) and ( selecto_rr_1."id" = selecto_root."customer_id" ))
+      )  ) ))
 
         order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc
 ```
@@ -2932,7 +2953,11 @@ select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
 ```sql
 select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
         from orders selecto_root
-        where (( selecto_root.status = ? ) and (not (  exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = ?)  ) ))
+        where (( selecto_root.status = ? ) and (not (  EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = ? ) and ( selecto_rr_1.`id` = selecto_root.`customer_id` ))
+      )  ) ))
 
         order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc
 ```
@@ -2944,7 +2969,11 @@ select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
 ```sql
 select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
         from orders selecto_root
-        where (( selecto_root.status = ? ) and (not (  exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = ?)  ) ))
+        where (( selecto_root.status = ? ) and (not (  EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = ? ) and ( selecto_rr_1.`id` = selecto_root.`customer_id` ))
+      )  ) ))
 
         order by CASE WHEN selecto_root.total IS NULL THEN 0 ELSE 1 END asc, selecto_root.total desc
 ```
@@ -2960,7 +2989,11 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 ```sql
 select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
         from orders selecto_root
-        where (( selecto_root.status = $1 ) and (not (  exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = $2)  ) ))
+        where (( selecto_root.status = $1 ) and (not (  EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = $2 ) and ( selecto_rr_1."id" = selecto_root."customer_id" ))
+      )  ) ))
 
         order by selecto_root.total desc
 ```
@@ -3954,7 +3987,7 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ```sql
 select selecto_root."name", selecto_root.metadata#>>ARRAY['warehouse', 'zone']
         from products selecto_root
-        where (( selecto_root.metadata->'warehouse' ? 'zone' ))
+        where (( selecto_root.metadata #> ARRAY['warehouse', 'zone'] IS NOT NULL ))
 
         order by selecto_root."name" asc
 ```
@@ -4706,7 +4739,7 @@ select selecto_root.id, selecto_root.order_number, selecto_root.total
 ```sql
 select selecto_root."name", selecto_root.sku, metadata->>'price_band' AS price_band
         from products selecto_root
-        where (( metadata @> '{"price_band":"premium"}'::jsonb ))
+        where (( selecto_root.metadata @> '{"price_band":"premium"}'::jsonb ))
 
         order by selecto_root."name" asc
 ```
@@ -4755,7 +4788,7 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 
 ### DuckDB
 
-_Unavailable:_ `Adapter does not support the requested SQL fragment`
+_Unavailable:_ `DuckDB does not support this JSON operation`
 
 ## JA002
 
@@ -4764,7 +4797,7 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ```sql
 select selecto_root."name", selecto_root.metadata#>>ARRAY['warehouse', 'zone']
         from products selecto_root
-        where (( selecto_root.metadata->'warehouse' ? 'zone' ) and ( selecto_root.metadata#>>ARRAY['warehouse', 'zone'] = $1 ))
+        where (( selecto_root.metadata #> ARRAY['warehouse', 'zone'] IS NOT NULL ) and ( selecto_root.metadata#>>ARRAY['warehouse', 'zone'] = $1 ))
 
         order by selecto_root."name" asc
 ```
@@ -4880,7 +4913,7 @@ _Unavailable:_ `Adapter does not support the requested SQL fragment`
 ```sql
 select selecto_root."name", metadata#>>ARRAY['stock', 'quantity'] AS stock_quantity
         from products selecto_root
-        where (( metadata->'stock' ? 'quantity' ))
+        where (( selecto_root.metadata #> ARRAY['stock', 'quantity'] IS NOT NULL ))
 
         order by selecto_root."name" asc
 ```
@@ -4929,7 +4962,7 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 
 ### DuckDB
 
-_Unavailable:_ `Adapter does not support the requested SQL fragment`
+_Unavailable:_ `DuckDB does not support this JSON operation`
 
 ## JA005
 
@@ -4979,7 +5012,7 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 
 ### DuckDB
 
-_Unavailable:_ `Adapter does not support the requested SQL fragment`
+_Unavailable:_ `DuckDB does not support this JSON operation`
 
 ## JA006
 
@@ -5145,7 +5178,7 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 
 ### DuckDB
 
-_Unavailable:_ `Adapter does not support the requested SQL fragment`
+_Unavailable:_ `DuckDB does not support this JSON operation`
 
 ## Q001
 
@@ -5195,7 +5228,7 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 
 ### DuckDB
 
-_Unavailable:_ `Adapter does not support the requested SQL fragment`
+_Unavailable:_ `DuckDB does not support this JSON operation`
 
 ## Q002
 
@@ -5397,7 +5430,7 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 
 ### DuckDB
 
-_Unavailable:_ `Adapter does not support the requested SQL fragment`
+_Unavailable:_ `DuckDB does not support this JSON operation`
 
 ## Q005
 
@@ -5893,7 +5926,7 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 
 ### DuckDB
 
-_Unavailable:_ `Adapter does not support the requested SQL fragment`
+_Unavailable:_ `DuckDB does not support this JSON operation`
 
 ## T001
 
@@ -6022,7 +6055,7 @@ select selecto_root.order_number, selecto_root.inserted_at, selecto_root.total, 
 ### PostgreSQL
 
 ```sql
-select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), selecto_root.total
+select selecto_root.order_number, DATE_TRUNC('day', selecto_root.inserted_at), selecto_root.total
         from orders selecto_root
         order by selecto_root.inserted_at asc
 ```
@@ -6031,18 +6064,12 @@ select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), s
 
 ### SQLite
 
-```sql
-select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), selecto_root.total
-        from orders selecto_root
-        order by CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END asc, selecto_root.inserted_at asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `date_trunc is not supported by the sqlite adapter`
 
 ### MySQL
 
 ```sql
-select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), selecto_root.total
+select selecto_root.order_number, CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME), selecto_root.total
         from orders selecto_root
         order by CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END asc, selecto_root.inserted_at asc
 ```
@@ -6052,7 +6079,7 @@ select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), s
 ### MariaDB
 
 ```sql
-select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), selecto_root.total
+select selecto_root.order_number, CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME), selecto_root.total
         from orders selecto_root
         order by CASE WHEN selecto_root.inserted_at IS NULL THEN 1 ELSE 0 END asc, selecto_root.inserted_at asc
 ```
@@ -6066,7 +6093,7 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 ### DuckDB
 
 ```sql
-select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), selecto_root.total
+select selecto_root.order_number, CAST(DATE_TRUNC('day', selecto_root.inserted_at) AS TIMESTAMP), selecto_root.total
         from orders selecto_root
         order by selecto_root.inserted_at asc
 ```
@@ -6408,35 +6435,27 @@ limit 50
 ### PostgreSQL
 
 ```sql
-select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), count(*)
+select DATE_TRUNC('day', selecto_root.inserted_at), SUM(selecto_root.total), count(*)
         from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at)
+        group by DATE_TRUNC('day', selecto_root.inserted_at)
 
-        order by date_trunc('day', selecto_root.inserted_at) asc
+        order by DATE_TRUNC('day', selecto_root.inserted_at) asc
 ```
 
 **Params:** `[]`
 
 ### SQLite
 
-```sql
-select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), count(*)
-        from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at)
-
-        order by CASE WHEN MIN(date_trunc('day', selecto_root.inserted_at)) IS NULL THEN 1 ELSE 0 END asc, MIN(date_trunc('day', selecto_root.inserted_at)) asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `date_trunc is not supported by the sqlite adapter`
 
 ### MySQL
 
 ```sql
-select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), count(*)
+select CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME), SUM(selecto_root.total), count(*)
         from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at)
+        group by CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)
 
-        order by CASE WHEN MIN(date_trunc('day', selecto_root.inserted_at)) IS NULL THEN 1 ELSE 0 END asc, MIN(date_trunc('day', selecto_root.inserted_at)) asc
+        order by CASE WHEN MIN(CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)) IS NULL THEN 1 ELSE 0 END asc, MIN(CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)) asc
 ```
 
 **Params:** `[]`
@@ -6444,11 +6463,11 @@ select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), cou
 ### MariaDB
 
 ```sql
-select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), count(*)
+select CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME), SUM(selecto_root.total), count(*)
         from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at)
+        group by CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)
 
-        order by CASE WHEN MIN(date_trunc('day', selecto_root.inserted_at)) IS NULL THEN 1 ELSE 0 END asc, MIN(date_trunc('day', selecto_root.inserted_at)) asc
+        order by CASE WHEN MIN(CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)) IS NULL THEN 1 ELSE 0 END asc, MIN(CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)) asc
 ```
 
 **Params:** `[]`
@@ -6460,11 +6479,11 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 ### DuckDB
 
 ```sql
-select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), count(*)
+select CAST(DATE_TRUNC('day', selecto_root.inserted_at) AS TIMESTAMP), SUM(selecto_root.total), count(*)
         from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at)
+        group by CAST(DATE_TRUNC('day', selecto_root.inserted_at) AS TIMESTAMP)
 
-        order by date_trunc('day', selecto_root.inserted_at) asc
+        order by CAST(DATE_TRUNC('day', selecto_root.inserted_at) AS TIMESTAMP) asc
 ```
 
 **Params:** `[]`
@@ -6474,35 +6493,27 @@ select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), cou
 ### PostgreSQL
 
 ```sql
-select date_trunc('day', selecto_root.inserted_at), selecto_root.status, count(*)
+select DATE_TRUNC('day', selecto_root.inserted_at), selecto_root.status, count(*)
         from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at), selecto_root.status
+        group by DATE_TRUNC('day', selecto_root.inserted_at), selecto_root.status
 
-        order by date_trunc('day', selecto_root.inserted_at) asc, selecto_root.status asc
+        order by DATE_TRUNC('day', selecto_root.inserted_at) asc, selecto_root.status asc
 ```
 
 **Params:** `[]`
 
 ### SQLite
 
-```sql
-select date_trunc('day', selecto_root.inserted_at), selecto_root.status, count(*)
-        from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at), selecto_root.status
-
-        order by CASE WHEN MIN(date_trunc('day', selecto_root.inserted_at)) IS NULL THEN 1 ELSE 0 END asc, MIN(date_trunc('day', selecto_root.inserted_at)) asc, CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, 2 asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `date_trunc is not supported by the sqlite adapter`
 
 ### MySQL
 
 ```sql
-select date_trunc('day', selecto_root.inserted_at), selecto_root.status, count(*)
+select CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME), selecto_root.status, count(*)
         from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at), selecto_root.status
+        group by CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME), selecto_root.status
 
-        order by CASE WHEN MIN(date_trunc('day', selecto_root.inserted_at)) IS NULL THEN 1 ELSE 0 END asc, MIN(date_trunc('day', selecto_root.inserted_at)) asc, CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, 2 asc
+        order by CASE WHEN MIN(CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)) IS NULL THEN 1 ELSE 0 END asc, MIN(CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)) asc, CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, 2 asc
 ```
 
 **Params:** `[]`
@@ -6510,11 +6521,11 @@ select date_trunc('day', selecto_root.inserted_at), selecto_root.status, count(*
 ### MariaDB
 
 ```sql
-select date_trunc('day', selecto_root.inserted_at), selecto_root.status, count(*)
+select CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME), selecto_root.status, count(*)
         from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at), selecto_root.status
+        group by CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME), selecto_root.status
 
-        order by CASE WHEN MIN(date_trunc('day', selecto_root.inserted_at)) IS NULL THEN 1 ELSE 0 END asc, MIN(date_trunc('day', selecto_root.inserted_at)) asc, CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, 2 asc
+        order by CASE WHEN MIN(CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)) IS NULL THEN 1 ELSE 0 END asc, MIN(CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)) asc, CASE WHEN MIN(selecto_root.status) IS NULL THEN 1 ELSE 0 END asc, 2 asc
 ```
 
 **Params:** `[]`
@@ -6526,11 +6537,11 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 ### DuckDB
 
 ```sql
-select date_trunc('day', selecto_root.inserted_at), selecto_root.status, count(*)
+select CAST(DATE_TRUNC('day', selecto_root.inserted_at) AS TIMESTAMP), selecto_root.status, count(*)
         from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at), selecto_root.status
+        group by CAST(DATE_TRUNC('day', selecto_root.inserted_at) AS TIMESTAMP), selecto_root.status
 
-        order by date_trunc('day', selecto_root.inserted_at) asc, selecto_root.status asc
+        order by CAST(DATE_TRUNC('day', selecto_root.inserted_at) AS TIMESTAMP) asc, selecto_root.status asc
 ```
 
 **Params:** `[]`
@@ -6748,35 +6759,27 @@ select selecto_root.customer_id, MIN(selecto_root.inserted_at)
 ### PostgreSQL
 
 ```sql
-select date_trunc('month', selecto_root.cohort_start), count(*)
+select DATE_TRUNC('month', selecto_root.cohort_start), count(*)
         from first_order_cohorts selecto_root
-        group by date_trunc('month', selecto_root.cohort_start)
+        group by DATE_TRUNC('month', selecto_root.cohort_start)
 
-        order by date_trunc('month', selecto_root.cohort_start) asc
+        order by DATE_TRUNC('month', selecto_root.cohort_start) asc
 ```
 
 **Params:** `[]`
 
 ### SQLite
 
-```sql
-select date_trunc('month', selecto_root.cohort_start), count(*)
-        from first_order_cohorts selecto_root
-        group by date_trunc('month', selecto_root.cohort_start)
-
-        order by CASE WHEN MIN(date_trunc('month', selecto_root.cohort_start)) IS NULL THEN 1 ELSE 0 END asc, MIN(date_trunc('month', selecto_root.cohort_start)) asc
-```
-
-**Params:** `[]`
+_Unavailable:_ `date_trunc is not supported by the sqlite adapter`
 
 ### MySQL
 
 ```sql
-select date_trunc('month', selecto_root.cohort_start), count(*)
+select CAST(DATE_FORMAT(selecto_root.cohort_start, '%Y-%m-01') AS DATETIME), count(*)
         from first_order_cohorts selecto_root
-        group by date_trunc('month', selecto_root.cohort_start)
+        group by CAST(DATE_FORMAT(selecto_root.cohort_start, '%Y-%m-01') AS DATETIME)
 
-        order by CASE WHEN MIN(date_trunc('month', selecto_root.cohort_start)) IS NULL THEN 1 ELSE 0 END asc, MIN(date_trunc('month', selecto_root.cohort_start)) asc
+        order by CASE WHEN MIN(CAST(DATE_FORMAT(selecto_root.cohort_start, '%Y-%m-01') AS DATETIME)) IS NULL THEN 1 ELSE 0 END asc, MIN(CAST(DATE_FORMAT(selecto_root.cohort_start, '%Y-%m-01') AS DATETIME)) asc
 ```
 
 **Params:** `[]`
@@ -6784,11 +6787,11 @@ select date_trunc('month', selecto_root.cohort_start), count(*)
 ### MariaDB
 
 ```sql
-select date_trunc('month', selecto_root.cohort_start), count(*)
+select CAST(DATE_FORMAT(selecto_root.cohort_start, '%Y-%m-01') AS DATETIME), count(*)
         from first_order_cohorts selecto_root
-        group by date_trunc('month', selecto_root.cohort_start)
+        group by CAST(DATE_FORMAT(selecto_root.cohort_start, '%Y-%m-01') AS DATETIME)
 
-        order by CASE WHEN MIN(date_trunc('month', selecto_root.cohort_start)) IS NULL THEN 1 ELSE 0 END asc, MIN(date_trunc('month', selecto_root.cohort_start)) asc
+        order by CASE WHEN MIN(CAST(DATE_FORMAT(selecto_root.cohort_start, '%Y-%m-01') AS DATETIME)) IS NULL THEN 1 ELSE 0 END asc, MIN(CAST(DATE_FORMAT(selecto_root.cohort_start, '%Y-%m-01') AS DATETIME)) asc
 ```
 
 **Params:** `[]`
@@ -6800,11 +6803,11 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 ### DuckDB
 
 ```sql
-select date_trunc('month', selecto_root.cohort_start), count(*)
+select CAST(DATE_TRUNC('month', selecto_root.cohort_start) AS TIMESTAMP), count(*)
         from first_order_cohorts selecto_root
-        group by date_trunc('month', selecto_root.cohort_start)
+        group by CAST(DATE_TRUNC('month', selecto_root.cohort_start) AS TIMESTAMP)
 
-        order by date_trunc('month', selecto_root.cohort_start) asc
+        order by CAST(DATE_TRUNC('month', selecto_root.cohort_start) AS TIMESTAMP) asc
 ```
 
 **Params:** `[]`
@@ -7531,86 +7534,98 @@ WITH order_totals (id, total) AS (
 ### PostgreSQL
 
 ```sql
-WITH RECURSIVE order_chain (id, status) AS (
+WITH RECURSIVE reporting_chain (id, first_name, manager_id, selecto_depth) AS (
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-        where (( cte_order_chain.status = $1 ))
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, 1 AS selecto_depth
+        from employees cte_reporting_chain
+        where (( cte_reporting_chain.id = $1 ))
 
     UNION ALL
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, reporting_chain.selecto_depth + 1
+        from employees cte_reporting_chain inner join reporting_chain reporting_chain on reporting_chain.id = cte_reporting_chain.manager_id
+        where (( reporting_chain.selecto_depth < 10 ))
+
 )
 
-        select selecto_root.order_number, order_chain.status
-        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id
+        select selecto_root.id, reporting_chain.first_name, reporting_chain.manager_id
+        from employees selecto_root inner join reporting_chain reporting_chain on reporting_chain.id = selecto_root.id
+        order by selecto_root.id asc
 ```
 
-**Params:** `["processing"]`
+**Params:** `[1]`
 
 ### SQLite
 
 ```sql
-WITH RECURSIVE order_chain (id, status) AS (
+WITH RECURSIVE reporting_chain (id, first_name, manager_id, selecto_depth) AS (
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-        where (( cte_order_chain.status = ? ))
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, 1 AS selecto_depth
+        from employees cte_reporting_chain
+        where (( cte_reporting_chain.id = ? ))
 
     UNION ALL
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, reporting_chain.selecto_depth + 1
+        from employees cte_reporting_chain inner join reporting_chain reporting_chain on reporting_chain.id = cte_reporting_chain.manager_id
+        where (( reporting_chain.selecto_depth < 10 ))
+
 )
 
-        select selecto_root.order_number, order_chain.status
-        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id
+        select selecto_root.id, reporting_chain.first_name, reporting_chain.manager_id
+        from employees selecto_root inner join reporting_chain reporting_chain on reporting_chain.id = selecto_root.id
+        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc
 ```
 
-**Params:** `["processing"]`
+**Params:** `[1]`
 
 ### MySQL
 
 ```sql
-WITH RECURSIVE order_chain (id, status) AS (
+WITH RECURSIVE reporting_chain (id, first_name, manager_id, selecto_depth) AS (
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-        where (( cte_order_chain.status = ? ))
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, 1 AS selecto_depth
+        from employees cte_reporting_chain
+        where (( cte_reporting_chain.id = ? ))
 
     UNION ALL
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, reporting_chain.selecto_depth + 1
+        from employees cte_reporting_chain inner join reporting_chain reporting_chain on reporting_chain.id = cte_reporting_chain.manager_id
+        where (( reporting_chain.selecto_depth < 10 ))
+
 )
 
-        select selecto_root.order_number, order_chain.status
-        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id
+        select selecto_root.id, reporting_chain.first_name, reporting_chain.manager_id
+        from employees selecto_root inner join reporting_chain reporting_chain on reporting_chain.id = selecto_root.id
+        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc
 ```
 
-**Params:** `["processing"]`
+**Params:** `[1]`
 
 ### MariaDB
 
 ```sql
-WITH RECURSIVE order_chain (id, status) AS (
+WITH RECURSIVE reporting_chain (id, first_name, manager_id, selecto_depth) AS (
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-        where (( cte_order_chain.status = ? ))
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, 1 AS selecto_depth
+        from employees cte_reporting_chain
+        where (( cte_reporting_chain.id = ? ))
 
     UNION ALL
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, reporting_chain.selecto_depth + 1
+        from employees cte_reporting_chain inner join reporting_chain reporting_chain on reporting_chain.id = cte_reporting_chain.manager_id
+        where (( reporting_chain.selecto_depth < 10 ))
+
 )
 
-        select selecto_root.order_number, order_chain.status
-        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id
+        select selecto_root.id, reporting_chain.first_name, reporting_chain.manager_id
+        from employees selecto_root inner join reporting_chain reporting_chain on reporting_chain.id = selecto_root.id
+        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc
 ```
 
-**Params:** `["processing"]`
+**Params:** `[1]`
 
 ### MSSQL
 
@@ -7619,23 +7634,26 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 ### DuckDB
 
 ```sql
-WITH RECURSIVE order_chain (id, status) AS (
+WITH RECURSIVE reporting_chain (id, first_name, manager_id, selecto_depth) AS (
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-        where (( cte_order_chain.status = $1 ))
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, 1 AS selecto_depth
+        from employees cte_reporting_chain
+        where (( cte_reporting_chain.id = $1 ))
 
     UNION ALL
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, reporting_chain.selecto_depth + 1
+        from employees cte_reporting_chain inner join reporting_chain reporting_chain on reporting_chain.id = cte_reporting_chain.manager_id
+        where (( reporting_chain.selecto_depth < 10 ))
+
 )
 
-        select selecto_root.order_number, order_chain.status
-        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id
+        select selecto_root.id, reporting_chain.first_name, reporting_chain.manager_id
+        from employees selecto_root inner join reporting_chain reporting_chain on reporting_chain.id = selecto_root.id
+        order by selecto_root.id asc
 ```
 
-**Params:** `["processing"]`
+**Params:** `[1]`
 
 ## C003
 
@@ -7951,86 +7969,98 @@ WITH status_labels ("status", "status_label") AS (VALUES ('processing', 'In Prog
 ### PostgreSQL
 
 ```sql
-WITH RECURSIVE order_chain (id, status) AS (
+WITH RECURSIVE reporting_chain (id, first_name, manager_id, selecto_depth) AS (
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-        where (( cte_order_chain.status = $1 ))
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, 1 AS selecto_depth
+        from employees cte_reporting_chain
+        where (( cte_reporting_chain.id = $1 ))
 
     UNION ALL
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, reporting_chain.selecto_depth + 1
+        from employees cte_reporting_chain inner join reporting_chain reporting_chain on reporting_chain.id = cte_reporting_chain.manager_id
+        where (( reporting_chain.selecto_depth < 10 ))
+
 )
 
-        select selecto_root.order_number, order_chain.status
-        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id
+        select selecto_root.id, reporting_chain.first_name, reporting_chain.manager_id
+        from employees selecto_root inner join reporting_chain reporting_chain on reporting_chain.id = selecto_root.id
+        order by selecto_root.id asc
 ```
 
-**Params:** `["processing"]`
+**Params:** `[1]`
 
 ### SQLite
 
 ```sql
-WITH RECURSIVE order_chain (id, status) AS (
+WITH RECURSIVE reporting_chain (id, first_name, manager_id, selecto_depth) AS (
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-        where (( cte_order_chain.status = ? ))
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, 1 AS selecto_depth
+        from employees cte_reporting_chain
+        where (( cte_reporting_chain.id = ? ))
 
     UNION ALL
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, reporting_chain.selecto_depth + 1
+        from employees cte_reporting_chain inner join reporting_chain reporting_chain on reporting_chain.id = cte_reporting_chain.manager_id
+        where (( reporting_chain.selecto_depth < 10 ))
+
 )
 
-        select selecto_root.order_number, order_chain.status
-        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id
+        select selecto_root.id, reporting_chain.first_name, reporting_chain.manager_id
+        from employees selecto_root inner join reporting_chain reporting_chain on reporting_chain.id = selecto_root.id
+        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc
 ```
 
-**Params:** `["processing"]`
+**Params:** `[1]`
 
 ### MySQL
 
 ```sql
-WITH RECURSIVE order_chain (id, status) AS (
+WITH RECURSIVE reporting_chain (id, first_name, manager_id, selecto_depth) AS (
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-        where (( cte_order_chain.status = ? ))
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, 1 AS selecto_depth
+        from employees cte_reporting_chain
+        where (( cte_reporting_chain.id = ? ))
 
     UNION ALL
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, reporting_chain.selecto_depth + 1
+        from employees cte_reporting_chain inner join reporting_chain reporting_chain on reporting_chain.id = cte_reporting_chain.manager_id
+        where (( reporting_chain.selecto_depth < 10 ))
+
 )
 
-        select selecto_root.order_number, order_chain.status
-        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id
+        select selecto_root.id, reporting_chain.first_name, reporting_chain.manager_id
+        from employees selecto_root inner join reporting_chain reporting_chain on reporting_chain.id = selecto_root.id
+        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc
 ```
 
-**Params:** `["processing"]`
+**Params:** `[1]`
 
 ### MariaDB
 
 ```sql
-WITH RECURSIVE order_chain (id, status) AS (
+WITH RECURSIVE reporting_chain (id, first_name, manager_id, selecto_depth) AS (
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-        where (( cte_order_chain.status = ? ))
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, 1 AS selecto_depth
+        from employees cte_reporting_chain
+        where (( cte_reporting_chain.id = ? ))
 
     UNION ALL
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, reporting_chain.selecto_depth + 1
+        from employees cte_reporting_chain inner join reporting_chain reporting_chain on reporting_chain.id = cte_reporting_chain.manager_id
+        where (( reporting_chain.selecto_depth < 10 ))
+
 )
 
-        select selecto_root.order_number, order_chain.status
-        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id
+        select selecto_root.id, reporting_chain.first_name, reporting_chain.manager_id
+        from employees selecto_root inner join reporting_chain reporting_chain on reporting_chain.id = selecto_root.id
+        order by CASE WHEN selecto_root.id IS NULL THEN 1 ELSE 0 END asc, selecto_root.id asc
 ```
 
-**Params:** `["processing"]`
+**Params:** `[1]`
 
 ### MSSQL
 
@@ -8039,23 +8069,26 @@ _Unavailable:_ `SQL Server adapter not loaded: SQL Server support is a separate 
 ### DuckDB
 
 ```sql
-WITH RECURSIVE order_chain (id, status) AS (
+WITH RECURSIVE reporting_chain (id, first_name, manager_id, selecto_depth) AS (
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
-        where (( cte_order_chain.status = $1 ))
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, 1 AS selecto_depth
+        from employees cte_reporting_chain
+        where (( cte_reporting_chain.id = $1 ))
 
     UNION ALL
 
-        select cte_order_chain.id, cte_order_chain.status
-        from orders cte_order_chain
+        select cte_reporting_chain.id, cte_reporting_chain.first_name, cte_reporting_chain.manager_id, reporting_chain.selecto_depth + 1
+        from employees cte_reporting_chain inner join reporting_chain reporting_chain on reporting_chain.id = cte_reporting_chain.manager_id
+        where (( reporting_chain.selecto_depth < 10 ))
+
 )
 
-        select selecto_root.order_number, order_chain.status
-        from orders selecto_root left join order_chain order_chain on order_chain.id = selecto_root.id
+        select selecto_root.id, reporting_chain.first_name, reporting_chain.manager_id
+        from employees selecto_root inner join reporting_chain reporting_chain on reporting_chain.id = selecto_root.id
+        order by selecto_root.id asc
 ```
 
-**Params:** `["processing"]`
+**Params:** `[1]`
 
 ## C008
 

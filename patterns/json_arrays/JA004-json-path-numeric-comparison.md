@@ -25,16 +25,46 @@ ORDER BY p.name ASC;
 ## Selecto
 
 ```elixir
-query =
-  Selecto.configure!(product_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select(["name"])
-  |> Selecto.json_select([
-    {:json_extract_text, "metadata", "$.stock.quantity", as: "stock_quantity"}
-  ])
-  |> Selecto.json_filter({:json_path_exists, "metadata", "$.stock.quantity"})
-  |> Selecto.order_by({"name", :asc})
+defmodule Patterns.JsonArrays.Ja004JsonPathNumericComparison do
+  @moduledoc """
+  Products whose metadata has a stock quantity.
+  """
 
-{sql, params} = Selecto.to_sql(query)
+  use Selecto.Repo.Registry
+
+  alias Selecto.Expr
+  alias Selecto.Repo
+  alias Selecto.Repo.Session
+
+  domain :products, %{
+    name: "Products",
+    source: %{
+      source_table: "products",
+      primary_key: :id,
+      fields: [:id, :name, :metadata],
+      redact_fields: [],
+      columns: %{id: %{type: :integer}, name: %{type: :string}, metadata: %{type: :json}},
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  def query(session) do
+    session
+    |> Repo.from(:products)
+    |> Repo.select(["name", Expr.as("metadata.stock.quantity", "stock_quantity")])
+    |> Repo.where({"metadata.stock.quantity", :exists})
+    |> Repo.order_by("name")
+  end
+
+  def run(adapter, connection) do
+    [registry: __MODULE__, adapter: adapter, connection: connection, unscoped: true]
+    |> Session.new!()
+    |> query()
+    |> Repo.rows()
+  end
+end
 ```
 
 ## Selecto Expr
@@ -58,7 +88,7 @@ Selecto.configure!(product_domain(), connection,
 ```sql
 select selecto_root."name", metadata#>>ARRAY['stock', 'quantity'] AS stock_quantity
         from products selecto_root
-        where (( metadata->'stock' ? 'quantity' ))
+        where (( selecto_root.metadata #> ARRAY['stock', 'quantity'] IS NOT NULL ))
 
         order by selecto_root."name" asc
 ```

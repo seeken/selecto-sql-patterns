@@ -24,13 +24,47 @@ ORDER BY o.status ASC;
 ## Selecto
 
 ```elixir
-query =
-  Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select(["status", {:count, "*"}])
-  |> Selecto.group_by(["status"])
-  |> Selecto.order_by({"status", :asc})
+defmodule Patterns.Aggregates.A001CountOrdersByStatus do
+  @moduledoc """
+  The number of orders in each status.
+  """
 
-{sql, params} = Selecto.to_sql(query)
+  use Selecto.Repo.Registry
+
+  alias Selecto.Expr
+  alias Selecto.Repo.Session
+
+  domain :orders, %{
+    name: "Orders",
+    source: %{
+      source_table: "orders",
+      primary_key: :id,
+      fields: [:id, :status],
+      redact_fields: [],
+      columns: %{id: %{type: :integer}, status: %{type: :string}},
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  # Selecto.Repo has no builder for grouped rows, so this uses the session's engine.
+  def query(session) do
+    {:ok, orders} = Session.engine(session, :orders)
+
+    orders
+    |> Selecto.select(["status", Expr.as(Expr.count("*"), "order_count")])
+    |> Selecto.group_by(["status"])
+    |> Selecto.order_by({"status", :asc})
+  end
+
+  def run(adapter, connection) do
+    [registry: __MODULE__, adapter: adapter, connection: connection, unscoped: true]
+    |> Session.new!()
+    |> query()
+    |> Selecto.execute()
+  end
+end
 ```
 
 ## Selecto Expr

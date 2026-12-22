@@ -25,13 +25,50 @@ ORDER BY p.metadata -> 'warehouse' ->> 'zone' ASC;
 ## Selecto
 
 ```elixir
-query =
-  Selecto.configure!(product_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select(["name", "sku"])
-  |> Selecto.json_select([{:json_extract_text, "metadata", "$.warehouse.zone", as: "warehouse_zone"}])
-  |> Selecto.json_order_by({:json_extract_text, "metadata", "$.warehouse.zone", :asc})
+defmodule Patterns.JsonArrays.Ja005JsonPathOrdering do
+  @moduledoc """
+  Products sorted by the warehouse zone in their metadata.
+  """
 
-{sql, params} = Selecto.to_sql(query)
+  use Selecto.Repo.Registry
+
+  alias Selecto.Expr
+  alias Selecto.Repo
+  alias Selecto.Repo.Session
+
+  domain :products, %{
+    name: "Products",
+    source: %{
+      source_table: "products",
+      primary_key: :id,
+      fields: [:id, :name, :sku, :metadata],
+      redact_fields: [],
+      columns: %{
+        id: %{type: :integer},
+        name: %{type: :string},
+        sku: %{type: :string},
+        metadata: %{type: :json}
+      },
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  def query(session) do
+    session
+    |> Repo.from(:products)
+    |> Repo.select(["name", "sku", Expr.as("metadata.warehouse.zone", "warehouse_zone")])
+    |> Repo.order_by("metadata.warehouse.zone")
+  end
+
+  def run(adapter, connection) do
+    [registry: __MODULE__, adapter: adapter, connection: connection, unscoped: true]
+    |> Session.new!()
+    |> query()
+    |> Repo.rows()
+  end
+end
 ```
 
 ## Selecto Expr

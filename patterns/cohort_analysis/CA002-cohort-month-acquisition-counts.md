@@ -25,18 +25,51 @@ ORDER BY date_trunc('month', c.cohort_start) ASC;
 ## Selecto
 
 ```elixir
-cohort_month = "date_trunc('month', selecto_root.cohort_start)"
+defmodule Patterns.CohortAnalysis.Ca002CohortMonthAcquisitionCounts do
+  @moduledoc """
+  The number of customers in each monthly cohort.
+  """
 
-query =
-  Selecto.configure!(first_order_cohort_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select([
-    {:field, {:raw_sql, cohort_month}, "cohort_month"},
-    {:count, "*"}
-  ])
-  |> Selecto.group_by([{:raw_sql, cohort_month}])
-  |> Selecto.order_by({{:raw_sql, cohort_month}, :asc})
+  use Selecto.Repo.Registry
 
-{sql, params} = Selecto.to_sql(query)
+  alias Selecto.Expr
+  alias Selecto.Repo.Session
+
+  domain :cohorts, %{
+    name: "First order cohorts",
+    source: %{
+      source_table: "first_order_cohorts",
+      primary_key: :customer_id,
+      fields: [:customer_id, :cohort_start],
+      redact_fields: [],
+      columns: %{customer_id: %{type: :integer}, cohort_start: %{type: :naive_datetime}},
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  # Selecto.Repo has no builder for grouped rows, so this uses the session's engine.
+  def query(session) do
+    {:ok, cohorts} = Session.engine(session, :cohorts)
+    month = Expr.date_trunc(:month, "cohort_start")
+
+    cohorts
+    |> Selecto.select([
+      Expr.as(month, "cohort_month"),
+      Expr.as(Expr.count("*"), "customer_count")
+    ])
+    |> Selecto.group_by([month])
+    |> Selecto.order_by({month, :asc})
+  end
+
+  def run(adapter, connection) do
+    [registry: __MODULE__, adapter: adapter, connection: connection, unscoped: true]
+    |> Session.new!()
+    |> query()
+    |> Selecto.execute()
+  end
+end
 ```
 
 ## Selecto Expr
@@ -45,25 +78,25 @@ query =
 import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-cohort_month = "date_trunc('month', selecto_root.cohort_start)"
+cohort_month = date_trunc(:month, "cohort_start")
 
 Selecto.configure!(first_order_cohort_domain(), connection,
   adapter: SelectoDBPostgreSQL.Adapter,
   validate: false
 )
-|> Selecto.select([as({:raw_sql, cohort_month}, "cohort_month"), count: "*"])
-|> Selecto.group_by(raw_sql: cohort_month)
-|> Selecto.order_by({{:raw_sql, cohort_month}, :asc})
+|> Selecto.select([as(cohort_month, "cohort_month"), as(count("*"), "customer_count")])
+|> Selecto.group_by([cohort_month])
+|> Selecto.order_by({cohort_month, :asc})
 ```
 
 ## Selecto Yielded SQL
 
 ```sql
-select date_trunc('month', selecto_root.cohort_start), count(*)
+select DATE_TRUNC('month', selecto_root.cohort_start), count(*)
         from first_order_cohorts selecto_root
-        group by date_trunc('month', selecto_root.cohort_start)
+        group by DATE_TRUNC('month', selecto_root.cohort_start)
 
-        order by date_trunc('month', selecto_root.cohort_start) asc
+        order by DATE_TRUNC('month', selecto_root.cohort_start) asc
 ```
 
 **Params:** `[]`

@@ -6,7 +6,7 @@
 - Source URL: http://goalkicker.com/SQLBook/
 - Source License: CC BY-SA (Stack Overflow Documentation derivative)
 - Dialect: postgres
-- Tags: subquery, not-exists, correlated, params, escape-hatch
+- Tags: subquery, not-exists, correlated, params
 
 ## Problem
 
@@ -30,17 +30,72 @@ ORDER BY o.total DESC;
 ## Selecto
 
 ```elixir
-query =
-  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select(["order_number", "customer_id", "total"])
-  |> Selecto.filter({"status", "processing"})
-  |> Selecto.filter({
-    :not,
-    {:exists, "SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = $1", ["suspended"]}
-  })
-  |> Selecto.order_by({"total", :desc})
+defmodule Patterns.Subqueries.S010NotExistsCorrelatedWithParams do
+  @moduledoc """
+  Processing orders whose customer is not suspended.
+  """
 
-{sql, params} = Selecto.to_sql(query)
+  use Selecto.Repo.Registry
+
+  alias Selecto.Expr
+  alias Selecto.Repo.Session
+
+  domain :orders, %{
+    name: "Orders",
+    source: %{
+      source_table: "orders",
+      primary_key: :id,
+      fields: [:id, :order_number, :customer_id, :status, :total],
+      redact_fields: [],
+      columns: %{
+        id: %{type: :integer},
+        order_number: %{type: :string},
+        customer_id: %{type: :integer},
+        status: %{type: :string},
+        total: %{type: :decimal}
+      },
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  domain :customers, %{
+    name: "Customers",
+    source: %{
+      source_table: "customers",
+      primary_key: :id,
+      fields: [:id, :tier],
+      redact_fields: [],
+      columns: %{id: %{type: :integer}, tier: %{type: :string}},
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  rim :orders, :customer, domain: :customers, keys: [customer_id: :id]
+
+  # Selecto.Repo has no builder for NOT EXISTS, so this uses the session's engine.
+  def query(session) do
+    {:ok, orders} = Session.engine(session, :orders)
+
+    orders
+    |> Selecto.select(["order_number", "customer_id", "total"])
+    |> Selecto.filter([
+      {"status", "processing"},
+      Expr.not(Expr.related_exists("customer", {"tier", "suspended"}))
+    ])
+    |> Selecto.order_by({"total", :desc})
+  end
+
+  def run(adapter, connection) do
+    [registry: __MODULE__, adapter: adapter, connection: connection, unscoped: true]
+    |> Session.new!()
+    |> query()
+    |> Selecto.execute()
+  end
+end
 ```
 
 ## Selecto Expr
@@ -55,14 +110,7 @@ Selecto.configure!(order_domain_with_customer_join(), connection,
 )
 |> Selecto.select(["order_number", "customer_id", "total"])
 |> Selecto.filter(eq("status", "processing"))
-|> Selecto.filter(
-  {:not,
-   {:exists,
-    [
-      "SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = ",
-      param: "suspended"
-    ]}}
-)
+|> Selecto.filter(not related_exists("customer", eq("tier", "suspended")))
 |> Selecto.order_by([desc("total")])
 ```
 
@@ -71,7 +119,11 @@ Selecto.configure!(order_domain_with_customer_join(), connection,
 ```sql
 select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
         from orders selecto_root
-        where (( selecto_root.status = $1 ) and (not (  exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = $2)  ) ))
+        where (( selecto_root.status = $1 ) and (not (  EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = $2 ) and ( selecto_rr_1.id = selecto_root.customer_id ))
+      )  ) ))
 
         order by selecto_root.total desc
 ```
@@ -87,6 +139,5 @@ select selecto_root.order_number, selecto_root.customer_id, selecto_root.total
 
 ## Notes
 
-- Wrapping `EXISTS` in `:not` provides a clear anti-correlation pattern.
-- Raw SQL is used intentionally because the inner predicate must correlate on `selecto_root.customer_id`.
-- Parameterized inner predicates keep this shape reusable.
+- Wrapping `related_exists` in `:not` keeps the orders without a matching customer, including orders with no customer at all.
+- The correlation comes from the declared `customer` association, and the tier is bound.

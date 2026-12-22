@@ -30,21 +30,74 @@ ORDER BY o.order_number ASC;
 Shared domain configuration: [Join Domain Configuration](./DOMAIN_CONFIGURATION.md).
 
 ```elixir
-gold_customers =
-  Selecto.configure!(customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select(["id", "name", "tier"])
-  |> Selecto.filter({"tier", "gold"})
+defmodule Patterns.Joins.J011InnerJoinCustomerTierFilter do
+  @moduledoc """
+  Orders joined to a subquery of the gold customers.
+  """
 
-query =
-  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.join_subquery(:gold_customers, gold_customers,
-    type: :inner,
-    on: [%{left: "customer_id", right: "id"}]
-  )
-  |> Selecto.select(["order_number", "gold_customers.name", "total"])
-  |> Selecto.order_by({"order_number", :asc})
+  use Selecto.Repo.Registry
 
-{sql, params} = Selecto.to_sql(query)
+  alias Selecto.Repo.Session
+
+  domain :orders, %{
+    name: "Orders",
+    source: %{
+      source_table: "orders",
+      primary_key: :id,
+      fields: [:id, :order_number, :customer_id, :total],
+      redact_fields: [],
+      columns: %{
+        id: %{type: :integer},
+        order_number: %{type: :string},
+        customer_id: %{type: :integer},
+        total: %{type: :decimal}
+      },
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  domain :customers, %{
+    name: "Customers",
+    source: %{
+      source_table: "customers",
+      primary_key: :id,
+      fields: [:id, :name, :tier],
+      redact_fields: [],
+      columns: %{id: %{type: :integer}, name: %{type: :string}, tier: %{type: :string}},
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  # Selecto.Repo has no builder for derived tables, so this uses the session's engine.
+  def query(session) do
+    {:ok, orders} = Session.engine(session, :orders)
+    {:ok, customers} = Session.engine(session, :customers)
+
+    gold =
+      customers
+      |> Selecto.select(["id", "name", "tier"])
+      |> Selecto.filter({"tier", "gold"})
+
+    orders
+    |> Selecto.join_subquery(:gold, gold,
+      type: :inner,
+      on: [%{left: "customer_id", right: "id"}]
+    )
+    |> Selecto.select(["order_number", "gold.name", "total"])
+    |> Selecto.order_by({"order_number", :asc})
+  end
+
+  def run(adapter, connection) do
+    [registry: __MODULE__, adapter: adapter, connection: connection, unscoped: true]
+    |> Session.new!()
+    |> query()
+    |> Selecto.execute()
+  end
+end
 ```
 
 ## Selecto Expr
@@ -78,7 +131,7 @@ Selecto.configure!(order_domain_with_customer_join(), connection,
 ```sql
 select selecto_root.order_number, gold_customers."name", selecto_root.total
         from orders selecto_root inner join (
-        select subq_root_customers_gold_customers.id, subq_root_customers_gold_customers.name, subq_root_customers_gold_customers.tier
+        select subq_root_customers_gold_customers.id, subq_root_customers_gold_customers."name", subq_root_customers_gold_customers.tier
         from customers subq_root_customers_gold_customers
         where (( subq_root_customers_gold_customers.tier = $1 ))
       ) gold_customers on selecto_root.customer_id = gold_customers.id

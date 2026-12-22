@@ -1,0 +1,149 @@
+{
+  "server_version": "17.12",
+  "merge": false,
+  "statements": [
+    {
+      "sql": "\n        select selecto_root.id, selecto_root.status, selecto_root.id, selecto_root.status\n        from atlas_merge_orders selecto_root\n        where (( selecto_root.tenant_id = $1 ) and ( selecto_root.id = $2 ))\n      \n        limit 2",
+      "params": [
+        7,
+        1
+      ]
+    },
+    {
+      "sql": "\n        select selecto_root.order_id, selecto_root.id, selecto_root.sku, selecto_root.quantity\n        from atlas_merge_order_items selecto_root\n        where (( selecto_root.tenant_id = $1 ) and ( selecto_root.order_id = ANY($2) ))\n      \n        order by selecto_root.id asc\n      ",
+      "params": [
+        7,
+        [
+          1
+        ]
+      ]
+    },
+    {
+      "sql": "WITH RECURSIVE walk (attnum, attname, typid, typmod, colloid, depth) AS (\n  SELECT a.attnum, a.attname::pg_catalog.text, a.atttypid, a.atttypmod, a.attcollation, 0\n  FROM pg_catalog.pg_attribute a\n  WHERE a.attrelid OPERATOR(pg_catalog.=) pg_catalog.to_regclass($1::pg_catalog.text)\n    AND a.attnum OPERATOR(pg_catalog.>) 0 AND NOT a.attisdropped\n  UNION ALL\n  SELECT w.attnum, w.attname, t.typbasetype, t.typtypmod, w.colloid, w.depth OPERATOR(pg_catalog.+) 1\n  FROM walk w JOIN pg_catalog.pg_type t ON t.oid OPERATOR(pg_catalog.=) w.typid\n  WHERE t.typtype OPERATOR(pg_catalog.=) 'd' AND w.depth OPERATOR(pg_catalog.<) 16\n)\nSELECT DISTINCT ON (w.attnum)\n       w.attname AS selecto_catalog_column,\n       pg_catalog.format_type(w.typid, w.typmod) AS selecto_catalog_type,\n       t.typtype::pg_catalog.text AS selecto_catalog_typtype,\n       COALESCE(c.collisdeterministic, true) AS selecto_catalog_deterministic\nFROM walk w\nJOIN pg_catalog.pg_type t ON t.oid OPERATOR(pg_catalog.=) w.typid\nLEFT JOIN pg_catalog.pg_collation c ON c.oid OPERATOR(pg_catalog.=) w.colloid\nORDER BY w.attnum, w.depth DESC\n",
+      "params": [
+        "\"atlas_merge_order_items\""
+      ]
+    },
+    {
+      "sql": "SAVEPOINT selecto_write_fcc3fce7522087e0",
+      "params": []
+    },
+    {
+      "sql": "SELECT \"id\", \"status\" FROM \"atlas_merge_orders\" WHERE (id = $1 AND tenant_id = $2) FOR UPDATE",
+      "params": [
+        1,
+        7
+      ]
+    },
+    {
+      "sql": "SELECT \"id\" FROM \"atlas_merge_orders\" WHERE ((id = $1 AND tenant_id = $2) AND status = $3) FOR UPDATE",
+      "params": [
+        1,
+        7,
+        "open"
+      ]
+    },
+    {
+      "sql": "UPDATE atlas_merge_orders SET status = $1 WHERE ((id = $2 AND tenant_id = $3) AND status = $4) RETURNING id, CASE WHEN (tenant_id = $5) THEN tableoid ELSE NULL END AS selecto_post_image_key_0",
+      "params": [
+        "shipped",
+        1,
+        7,
+        "open",
+        7
+      ]
+    },
+    {
+      "sql": "INSERT INTO atlas_merge_order_items (quantity, sku, tenant_id, order_id) VALUES ($1, $2, $3, $4) RETURNING id, CASE WHEN (tenant_id = $5) THEN tableoid ELSE NULL END AS selecto_post_image_key_0",
+      "params": [
+        4,
+        "D",
+        7,
+        1,
+        7
+      ]
+    },
+    {
+      "sql": "UPDATE atlas_merge_order_items SET quantity = $1 WHERE ((id = $2 AND tenant_id = $3) AND order_id = $4) RETURNING id, CASE WHEN (tenant_id = $5) THEN tableoid ELSE NULL END AS selecto_post_image_key_0",
+      "params": [
+        5,
+        1,
+        7,
+        1,
+        7
+      ]
+    },
+    {
+      "sql": "DELETE FROM atlas_merge_order_items WHERE ((id = $1 AND tenant_id = $2) AND order_id = $3) RETURNING id",
+      "params": [
+        2,
+        7,
+        1
+      ]
+    },
+    {
+      "sql": "RELEASE SAVEPOINT selecto_write_fcc3fce7522087e0",
+      "params": []
+    },
+    {
+      "sql": "\n        select selecto_root.id, selecto_root.status, selecto_root.id, selecto_root.status\n        from atlas_merge_orders selecto_root\n        where (( selecto_root.tenant_id = $1 ) and ( selecto_root.id = $2 ))\n      ",
+      "params": [
+        7,
+        1
+      ]
+    },
+    {
+      "sql": "\n        select selecto_root.order_id, selecto_root.id, selecto_root.quantity, selecto_root.sku\n        from atlas_merge_order_items selecto_root\n        where (( selecto_root.tenant_id = $1 ) and ( selecto_root.order_id = ANY($2) ))\n      \n        order by selecto_root.id asc\n      ",
+      "params": [
+        7,
+        [
+          1
+        ]
+      ]
+    }
+  ],
+  "tables": {
+    "atlas_merge_orders": [
+      {
+        "id": 1,
+        "tenant_id": 7,
+        "status": "shipped"
+      },
+      {
+        "id": 2,
+        "tenant_id": 8,
+        "status": "open"
+      }
+    ],
+    "atlas_merge_order_items": [
+      {
+        "id": 1,
+        "tenant_id": 7,
+        "order_id": 1,
+        "sku": "A",
+        "quantity": 5
+      },
+      {
+        "id": 3,
+        "tenant_id": 7,
+        "order_id": 1,
+        "sku": "C",
+        "quantity": 3
+      },
+      {
+        "id": 4,
+        "tenant_id": 8,
+        "order_id": 2,
+        "sku": "A",
+        "quantity": 9
+      },
+      {
+        "id": 5,
+        "tenant_id": 7,
+        "order_id": 1,
+        "sku": "D",
+        "quantity": 4
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@ Planned IDs: `S001` to `S010`
 
 Favor non-escape subquery patterns; use `patterns/ESCAPE_HATCH_GUIDE.md` only when unavoidable.
 
-Current intentional escape-hatch cases are correlated `EXISTS`/`NOT EXISTS` (`S003`, `S006`, `S010`).
+Correlated `EXISTS`/`NOT EXISTS` filters (`S003`, `S006`, `S010`) follow a declared association with `related_exists`.
 
 - `S001` `IN` subquery filter ✅
 - `S002` subquery join delivered orders ✅

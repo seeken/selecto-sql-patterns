@@ -26,9 +26,11 @@ Use this guide for patterns that rely on raw SQL snippets or lateral joins.
 ## Explicit Escape-Hatch Usage
 
 ```elixir
-# Raw projection for lateral alias fields (currently required)
-{:field, {:raw_sql, "delivered_stats.count"}, "delivered_order_count"}
-
-# Parameterized raw EXISTS (only when no non-escape equivalent exists)
-{:exists, "SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = $1", ["gold"]}
+# A predicate from an extension Selecto does not model (G001)
+{:raw_sql_filter, "ST_DWithin(selecto_root.geom, ST_SetSRID(ST_MakePoint(-73.9857, 40.7484), 4326), 1000)"}
 ```
+
+A column of a lateral join, a correlated `EXISTS` and a date bucket need no raw
+SQL: use `Expr.lateral_field/2` with `preserve_projection_aliases: true` (J007),
+`Expr.related_exists/2` (S003, S006, S010) and `Expr.date_trunc/2` (T003, T009,
+T010, CA002).

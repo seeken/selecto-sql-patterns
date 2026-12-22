@@ -26,19 +26,56 @@ ORDER BY date_trunc('day', o.inserted_at) ASC;
 ## Selecto
 
 ```elixir
-day_bucket = "date_trunc('day', selecto_root.inserted_at)"
+defmodule Patterns.TimeSeries.T009DailyRevenueAggregate do
+  @moduledoc """
+  Revenue and the number of orders on each day.
+  """
 
-query =
-  Selecto.configure!(order_timeseries_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select([
-    {:field, {:raw_sql, day_bucket}, "day_bucket"},
-    {:field, {:func, "SUM", ["total"]}, "daily_total"},
-    {:count, "*"}
-  ])
-  |> Selecto.group_by([{:raw_sql, day_bucket}])
-  |> Selecto.order_by({{:raw_sql, day_bucket}, :asc})
+  use Selecto.Repo.Registry
 
-{sql, params} = Selecto.to_sql(query)
+  alias Selecto.Expr
+  alias Selecto.Repo.Session
+
+  domain :orders, %{
+    name: "Orders",
+    source: %{
+      source_table: "orders",
+      primary_key: :id,
+      fields: [:id, :inserted_at, :total],
+      redact_fields: [],
+      columns: %{
+        id: %{type: :integer},
+        inserted_at: %{type: :naive_datetime},
+        total: %{type: :decimal}
+      },
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  # Selecto.Repo has no builder for grouped rows, so this uses the session's engine.
+  def query(session) do
+    {:ok, orders} = Session.engine(session, :orders)
+    day = Expr.date_trunc(:day, "inserted_at")
+
+    orders
+    |> Selecto.select([
+      Expr.as(day, "day_bucket"),
+      Expr.as(Expr.sum("total"), "daily_total"),
+      Expr.as(Expr.count("*"), "order_count")
+    ])
+    |> Selecto.group_by([day])
+    |> Selecto.order_by({day, :asc})
+  end
+
+  def run(adapter, connection) do
+    [registry: __MODULE__, adapter: adapter, connection: connection, unscoped: true]
+    |> Session.new!()
+    |> query()
+    |> Selecto.execute()
+  end
+end
 ```
 
 ## Selecto Expr
@@ -47,32 +84,29 @@ query =
 import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-day_bucket = "date_trunc('day', selecto_root.inserted_at)"
+day_bucket = date_trunc(:day, "inserted_at")
 
 Selecto.configure!(order_timeseries_domain(), connection,
   adapter: SelectoDBPostgreSQL.Adapter,
   validate: false
 )
 |> Selecto.select([
-  as({:raw_sql, day_bucket}, "day_bucket"),
-  as(
-    {:func, "SUM", ["total"]},
-    "daily_total"
-  ),
-  count: "*"
+  as(day_bucket, "day_bucket"),
+  as(sum("total"), "daily_total"),
+  as(count("*"), "order_count")
 ])
-|> Selecto.group_by(raw_sql: day_bucket)
-|> Selecto.order_by({{:raw_sql, day_bucket}, :asc})
+|> Selecto.group_by([day_bucket])
+|> Selecto.order_by({day_bucket, :asc})
 ```
 
 ## Selecto Yielded SQL
 
 ```sql
-select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), count(*)
+select DATE_TRUNC('day', selecto_root.inserted_at), SUM(selecto_root.total), count(*)
         from orders selecto_root
-        group by date_trunc('day', selecto_root.inserted_at)
+        group by DATE_TRUNC('day', selecto_root.inserted_at)
 
-        order by date_trunc('day', selecto_root.inserted_at) asc
+        order by DATE_TRUNC('day', selecto_root.inserted_at) asc
 ```
 
 **Params:** `[]`
@@ -86,5 +120,5 @@ select date_trunc('day', selecto_root.inserted_at), SUM(selecto_root.total), cou
 
 ## Notes
 
-- Use a raw SQL bucket expression when the adapter-specific date bucketing
-  function is the clearest representation.
+- The same `date_trunc/2` expression selects, groups and orders, and the bucket
+  stays a timestamp.

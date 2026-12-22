@@ -25,16 +25,54 @@ ORDER BY o.inserted_at ASC;
 ## Selecto
 
 ```elixir
-query =
-  Selecto.configure!(order_timeseries_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select([
-    "order_number",
-    {:field, {:raw_sql, "date_trunc('day', selecto_root.inserted_at)"}, "day_bucket"},
-    "total"
-  ])
-  |> Selecto.order_by({"inserted_at", :asc})
+defmodule Patterns.TimeSeries.T003BucketByDayProjection do
+  @moduledoc """
+  Each order with the day it was placed.
+  """
 
-{sql, params} = Selecto.to_sql(query)
+  use Selecto.Repo.Registry
+
+  alias Selecto.Expr
+  alias Selecto.Repo
+  alias Selecto.Repo.Session
+
+  domain :orders, %{
+    name: "Orders",
+    source: %{
+      source_table: "orders",
+      primary_key: :id,
+      fields: [:id, :order_number, :inserted_at, :total],
+      redact_fields: [],
+      columns: %{
+        id: %{type: :integer},
+        order_number: %{type: :string},
+        inserted_at: %{type: :naive_datetime},
+        total: %{type: :decimal}
+      },
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  def query(session) do
+    session
+    |> Repo.from(:orders)
+    |> Repo.select([
+      "order_number",
+      Expr.as(Expr.date_trunc(:day, "inserted_at"), "day_bucket"),
+      "total"
+    ])
+    |> Repo.order_by("inserted_at")
+  end
+
+  def run(adapter, connection) do
+    [registry: __MODULE__, adapter: adapter, connection: connection, unscoped: true]
+    |> Session.new!()
+    |> query()
+    |> Repo.rows()
+  end
+end
 ```
 
 ## Selecto Expr
@@ -47,18 +85,14 @@ Selecto.configure!(order_timeseries_domain(), connection,
   adapter: SelectoDBPostgreSQL.Adapter,
   validate: false
 )
-|> Selecto.select([
-  "order_number",
-  as({:raw_sql, "date_trunc('day', selecto_root.inserted_at)"}, "day_bucket"),
-  "total"
-])
+|> Selecto.select(["order_number", as(date_trunc(:day, "inserted_at"), "day_bucket"), "total"])
 |> Selecto.order_by([asc("inserted_at")])
 ```
 
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root.order_number, date_trunc('day', selecto_root.inserted_at), selecto_root.total
+select selecto_root.order_number, DATE_TRUNC('day', selecto_root.inserted_at), selecto_root.total
         from orders selecto_root
         order by selecto_root.inserted_at asc
 ```

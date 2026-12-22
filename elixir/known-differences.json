@@ -1,0 +1,38 @@
+{
+  "sqlite": {
+    "F006": "The adapter returns the JSON text that SQLite stores for a list or builds for a JSON value. The values are the same.",
+    "JA003": "The adapter returns the JSON text that SQLite stores for a list or builds for a JSON value. The values are the same.",
+    "JA006": "The adapter returns the JSON text that SQLite stores for a list or builds for a JSON value. The values are the same.",
+    "Q001": "The adapter returns the JSON text that SQLite stores for a list or builds for a JSON value. The values are the same.",
+    "Q004": "The adapter returns the JSON text that SQLite stores for a list or builds for a JSON value. The values are the same.",
+    "Q011": "The adapter returns the JSON text that SQLite stores for a list or builds for a JSON value. The values are the same."
+  },
+  "mysql": {
+    "A010": "Selecto returns the server's own average, which keeps 4 decimal places. PostgreSQL keeps 16.",
+    "F004": "The adapter searches in natural language mode, which finds names with any of the words. PostgreSQL finds those with all of them.",
+    "F007": "The adapter reads a JSON null as the text null. PostgreSQL reads it as NULL.",
+    "JA004": "The adapter reads a JSON null as the text null. PostgreSQL reads it as NULL.",
+    "JA005": "The adapter reads a JSON null as the text null. PostgreSQL reads it as NULL.",
+    "JA008": "The adapter reads a JSON null as the text null. PostgreSQL reads it as NULL.",
+    "T004": "Selecto returns the server's own average, which keeps 6 decimal places. PostgreSQL keeps 16."
+  },
+  "mariadb": {
+    "A010": "Selecto returns the server's own average, which keeps 4 decimal places. PostgreSQL keeps 16.",
+    "F004": "The adapter searches in natural language mode, which finds names with any of the words. PostgreSQL finds those with all of them.",
+    "F007": "The adapter reads a JSON null as the text null. PostgreSQL reads it as NULL.",
+    "JA004": "The adapter reads a JSON null as the text null. PostgreSQL reads it as NULL.",
+    "JA005": "The adapter reads a JSON null as the text null. PostgreSQL reads it as NULL.",
+    "JA008": "The adapter reads a JSON null as the text null. PostgreSQL reads it as NULL.",
+    "T004": "Selecto returns the server's own average, which keeps 6 decimal places. PostgreSQL keeps 16.",
+    "F006": "The adapter returns the JSON text that MariaDB stores for a list or builds for a JSON value. The values are the same.",
+    "JA003": "The adapter returns the JSON text that MariaDB stores for a list or builds for a JSON value. The values are the same.",
+    "JA006": "The adapter returns the JSON text that MariaDB stores for a list or builds for a JSON value. The values are the same.",
+    "Q001": "The adapter returns the JSON text that MariaDB stores for a list or builds for a JSON value. The values are the same.",
+    "Q004": "The adapter returns the JSON text that MariaDB stores for a list or builds for a JSON value. The values are the same.",
+    "Q011": "The adapter returns the JSON text that MariaDB stores for a list or builds for a JSON value. The values are the same."
+  },
+  "duckdb": {
+    "W004": "Selecto cannot state the order of NULLs in a window, and DuckDB puts them last in a descending order. PostgreSQL puts them first.",
+    "W009": "Selecto cannot state the order of NULLs in a window, and DuckDB puts them last in a descending order. PostgreSQL puts them first."
+  }
+}

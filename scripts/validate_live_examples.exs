@@ -22,9 +22,7 @@ defmodule SelectoSqlPatterns.LiveValidation do
       id: "E003",
       assert: {:columns_include, ["status"]},
       adapters: %{
-        "sqlite" =>
-          {:generated_only,
-           "SQLite smoke validation does not register stddev/variance aggregate functions."}
+        "sqlite" => {:unsupported_expected, "SQLite has no stddev or variance aggregates."}
       }
     },
     %{
@@ -44,28 +42,12 @@ defmodule SelectoSqlPatterns.LiveValidation do
     %{
       id: "T009",
       assert: {:columns_include, []},
-      adapters: %{
-        "sqlite" => {:generated_only, "SQLite smoke validation does not provide date_trunc."},
-        "mysql" =>
-          {:generated_only,
-           "This example intentionally uses raw PostgreSQL date_trunc SQL; MySQL requires a portable datetime-bucket expression."},
-        "mariadb" =>
-          {:generated_only,
-           "This example intentionally uses raw PostgreSQL date_trunc SQL; MariaDB requires a portable datetime-bucket expression."}
-      }
+      adapters: %{"sqlite" => {:unsupported_expected, "SQLite has no date_trunc."}}
     },
     %{
       id: "T010",
       assert: {:columns_include, ["status"]},
-      adapters: %{
-        "sqlite" => {:generated_only, "SQLite smoke validation does not provide date_trunc."},
-        "mysql" =>
-          {:generated_only,
-           "This example intentionally uses raw PostgreSQL date_trunc SQL; MySQL requires a portable datetime-bucket expression."},
-        "mariadb" =>
-          {:generated_only,
-           "This example intentionally uses raw PostgreSQL date_trunc SQL; MariaDB requires a portable datetime-bucket expression."}
-      }
+      adapters: %{"sqlite" => {:unsupported_expected, "SQLite has no date_trunc."}}
     },
     %{id: "T011", assert: {:columns_include, ["customer_id", "order_number", "inserted_at"]}},
     %{id: "T012", assert: {:columns_include, ["customer_id", "order_number", "inserted_at"]}},
@@ -73,25 +55,14 @@ defmodule SelectoSqlPatterns.LiveValidation do
     %{
       id: "CA002",
       assert: {:columns_include, []},
-      adapters: %{
-        "sqlite" => {:generated_only, "SQLite smoke validation does not provide date_trunc."},
-        "mysql" =>
-          {:generated_only,
-           "This example intentionally uses raw PostgreSQL date_trunc SQL; MySQL requires a portable datetime-bucket expression."},
-        "mariadb" =>
-          {:generated_only,
-           "This example intentionally uses raw PostgreSQL date_trunc SQL; MariaDB requires a portable datetime-bucket expression."}
-      }
+      adapters: %{"sqlite" => {:unsupported_expected, "SQLite has no date_trunc."}}
     },
     %{id: "CA003", assert: {:columns_include, ["cohort_start", "status"]}},
     %{id: "CA004", assert: {:columns_include, ["customer_id", "cohort_start"]}},
     %{
       id: "J007",
-      assert: {:columns_include, ["name"]},
+      assert: {:columns_include, ["name", "delivered_order_count"]},
       adapters: %{
-        "postgresql" =>
-          {:generated_only,
-           "Lateral join smoke case needs a richer seeded product/order dataset before live execution is meaningful."},
         "sqlite" => {:unsupported_expected, "Adapter does not support lateral/apply joins"},
         "mysql" => {:unsupported_expected, "Adapter does not support lateral/apply joins"},
         "mariadb" => {:unsupported_expected, "Adapter does not support lateral/apply joins"},
@@ -302,18 +273,14 @@ defmodule SelectoSqlPatterns.LiveValidation do
       id: "S008",
       assert: {:columns_include, ["order_number", "status", "total"]},
       adapters: %{
-        "sqlite" =>
-          {:generated_only,
-           "SQLite quantifier subqueries with ALL still need dedicated live-execution handling in this smoke harness."}
+        "sqlite" => {:unsupported_expected, "SQLite has no ALL comparison."}
       }
     },
     %{
       id: "S009",
       assert: {:columns_include, ["order_number", "status", "total"]},
       adapters: %{
-        "sqlite" =>
-          {:generated_only,
-           "SQLite quantifier subqueries with ANY still need dedicated live-execution handling in this smoke harness."}
+        "sqlite" => {:unsupported_expected, "SQLite has no ANY comparison."}
       }
     },
     %{id: "S010", assert: {:columns_include, ["order_number", "customer_id", "total"]}},
@@ -647,11 +614,17 @@ defmodule SelectoSqlPatterns.LiveValidation do
     },
     %{id: "C001", assert: {:columns_include, ["order_number"]}},
     %{id: "C004", assert: {:columns_include, ["order_number"]}},
-    %{id: "C002", assert: {:columns_include, ["order_number"]}},
+    %{
+      id: "C002",
+      assert: {:rows, [[1, "Ellen", nil], [2, "Marco", 1], [5, "Nora", 2]]}
+    },
     %{id: "C003", assert: {:columns_include, ["order_number"]}},
     %{id: "C005", assert: {:columns_include, ["order_number"]}},
     %{id: "C006", assert: {:columns_include, ["order_number"]}},
-    %{id: "C007", assert: {:columns_include, ["order_number"]}},
+    %{
+      id: "C007",
+      assert: {:rows, [[1, "Ellen", nil], [2, "Marco", 1], [5, "Nora", 2]]}
+    },
     %{id: "A001", assert: {:columns_include, ["status"]}},
     %{id: "A002", assert: {:columns_include, ["customer_id"]}},
     %{id: "A004", assert: {:columns_include, ["name"]}},
@@ -695,23 +668,7 @@ defmodule SelectoSqlPatterns.LiveValidation do
     %{
       id: "T003",
       assert: {:columns_include, ["order_number", "total"]},
-      adapters: %{
-        "postgresql" =>
-          {:generated_only,
-           "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto."},
-        "sqlite" =>
-          {:generated_only,
-           "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto."},
-        "mysql" =>
-          {:generated_only,
-           "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto."},
-        "mariadb" =>
-          {:generated_only,
-           "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto."},
-        "duckdb" =>
-          {:generated_only,
-           "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto."}
-      }
+      adapters: %{"sqlite" => {:unsupported_expected, "SQLite has no date_trunc."}}
     }
   ]
 
@@ -787,10 +744,16 @@ defmodule SelectoSqlPatterns.LiveValidation do
         end),
       adapter_availability:
         Enum.into(@adapters, %{}, fn adapter ->
-          {adapter.key, if(Map.has_key?(adapter, :unavailable), do: "unavailable", else: "available")}
+          {adapter.key,
+           if(Map.has_key?(adapter, :unavailable), do: "unavailable", else: "available")}
         end),
       adapter_recorded_at:
-        for(adapter <- @adapters, not Map.has_key?(adapter, :unavailable), into: %{}, do: {adapter.key, generated_at}),
+        for(
+          adapter <- @adapters,
+          not Map.has_key?(adapter, :unavailable),
+          into: %{},
+          do: {adapter.key, generated_at}
+        ),
       unavailable_adapters:
         for(%{unavailable: reason} = adapter <- @adapters, into: %{}, do: {adapter.key, reason}),
       patterns: patterns
@@ -1026,11 +989,19 @@ defmodule SelectoSqlPatterns.LiveValidation do
     end
   end
 
+  defp assert_result({:rows, expected_rows}, rows, _columns, _aliases) do
+    if rows == expected_rows do
+      :ok
+    else
+      {:error, "expected rows #{inspect(expected_rows)}, got #{inspect(rows)}"}
+    end
+  end
+
   defp alias_names(aliases) when is_map(aliases), do: Map.keys(aliases)
   defp alias_names(_aliases), do: []
 
   defp attach_debug(result, selecto) do
-    {sql, params} = Selecto.to_sql(selecto)
+    {sql, params} = SelectoSqlPatterns.VerifyExamples.to_sql(selecto)
     Map.merge(result, %{sql: sql, params: params})
   rescue
     _error -> result
@@ -1281,7 +1252,7 @@ defmodule SelectoSqlPatterns.LiveValidation do
       "INSERT INTO blocked_customers (id, name) VALUES (2, 'Bob')",
       "INSERT INTO products (id, name, sku, price, active, tags, metadata) VALUES (1, 'Charger', 'SKU-1', 49.99, true, '[\"featured\",\"electronics\"]', '{\"warehouse\":{\"zone\":\"A1\"},\"stock\":{\"quantity\":12},\"price_band\":\"premium\"}'), (2, 'Cable', 'SKU-2', 19.99, true, '[\"clearance\",\"electronics\"]', '{\"warehouse\":{\"zone\":\"B2\"},\"stock\":{\"quantity\":3},\"price_band\":\"budget\"}'), (3, 'Stand', 'SKU-3', 29.99, false, '[\"office\"]', '{\"stock\":{\"quantity\":0},\"price_band\":\"standard\"}')",
       "INSERT INTO reviews (id, product_id, rating) VALUES (1, 1, 5), (2, 1, 4), (3, 2, 3)",
-      "INSERT INTO employees (id, first_name, manager_id, department, salary) VALUES (1, 'Ellen', NULL, 'Sales', 90000.00), (2, 'Marco', 1, 'Sales', 85000.00), (3, 'Priya', NULL, 'Engineering', 120000.00), (4, 'Luis', 3, 'Engineering', 110000.00)",
+      "INSERT INTO employees (id, first_name, manager_id, department, salary) VALUES (1, 'Ellen', NULL, 'Sales', 90000.00), (2, 'Marco', 1, 'Sales', 85000.00), (3, 'Priya', NULL, 'Engineering', 120000.00), (4, 'Luis', 3, 'Engineering', 110000.00), (5, 'Nora', 2, 'Sales', 70000.00)",
       "INSERT INTO vendors (id, name, tier) VALUES (1, 'SupplyCo', 'gold'), (2, 'Northwind', 'silver')",
       vendor_contacts_insert_statement()
     ]

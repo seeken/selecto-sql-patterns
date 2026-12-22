@@ -25,14 +25,53 @@ ORDER BY o.order_number ASC;
 ## Selecto
 
 ```elixir
-query =
-  Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select(["order_number", "status", "total"])
-  |> Selecto.filter({"total", {:between, 100, 500}})
-  |> Selecto.filter({"status", {:in, ["processing", "shipped", "delivered"]}})
-  |> Selecto.order_by({"order_number", :asc})
+defmodule Patterns.Filtering.F003BetweenAndInListFilters do
+  @moduledoc """
+  Orders in a range of totals and a list of statuses.
+  """
 
-{sql, params} = Selecto.to_sql(query)
+  use Selecto.Repo.Registry
+
+  alias Selecto.Repo
+  alias Selecto.Repo.Session
+
+  domain :orders, %{
+    name: "Orders",
+    source: %{
+      source_table: "orders",
+      primary_key: :id,
+      fields: [:id, :order_number, :status, :total],
+      redact_fields: [],
+      columns: %{
+        id: %{type: :integer},
+        order_number: %{type: :string},
+        status: %{type: :string},
+        total: %{type: :decimal}
+      },
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  def query(session) do
+    session
+    |> Repo.from(:orders)
+    |> Repo.select(["order_number", "status", "total"])
+    |> Repo.where([
+      {"total", {:between, 100, 500}},
+      {"status", ["processing", "shipped", "delivered"]}
+    ])
+    |> Repo.order_by("order_number")
+  end
+
+  def run(adapter, connection) do
+    [registry: __MODULE__, adapter: adapter, connection: connection, unscoped: true]
+    |> Session.new!()
+    |> query()
+    |> Repo.rows()
+  end
+end
 ```
 
 ## Selecto Expr

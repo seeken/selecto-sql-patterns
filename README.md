@@ -46,6 +46,8 @@ and regression checks across the Selecto ecosystem.
 - `patterns/PUBLISHED_VIEWS_GUIDE.md` published view specs and DDL generation
 - `patterns/OVERLAY_DSL_GUIDE.md` additive overlay authoring for joins and schemas
 - `patterns/PORTABLE_WRITES_GUIDE.md` domain-governed write preview patterns
+- `elixir/` the patterns as runnable modules on `Selecto.Repo`, with the runner and the
+  comparison that check their rows on five databases
 - `CATALOG.md` high-level tracking for planned pattern coverage
 - `scripts/verify_examples.exs` runs `Selecto.to_sql/1` for every published pattern example
 
@@ -142,12 +144,17 @@ when GitHub Pages is available for the repository plan.
 
 ## Elixir construction examples
 
-The authored `Selecto` and generated `Selecto Expr` blocks use the public raising
-constructor `Selecto.configure!/3`. Bind `connection` to a live Postgrex connection
+The `Selecto` block of a page is a whole module from `elixir/lib/patterns/`. It
+declares its own domains, takes an adapter and a connection, and returns the rows.
+See [`elixir/README.md`](elixir/README.md) for how to run and check them. After
+changing an example, run `mix patterns.publish` in `elixir/`; it updates the pages.
+
+The generated `Selecto Expr` block builds the same pattern with the expression
+macros on `Selecto.configure!/3`. Bind `connection` to a live Postgrex connection
 owned by your caller; the explicit `SelectoDBPostgreSQL.Adapter` selects its SQL
 dialect. Adapter tabs select their adapter at construction; supply a connection
-for that backend when using those calls. The examples build SQL; their connection is not a query-level root.
-The domain and subquery helper functions describe the synthetic fixtures used by
-the verifier.
-For a recoverable configuration refusal, use `Selecto.configure/3` and handle its
-`{:ok, engine}` or `{:error, error}` result before building a query.
+for that backend when using those calls. These blocks build SQL; the domain and
+subquery helper functions in them describe the synthetic fixtures of
+`scripts/verify_examples.exs`. For a recoverable configuration refusal, use
+`Selecto.configure/3` and handle its `{:ok, engine}` or `{:error, error}` result
+before building a query.

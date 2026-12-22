@@ -6,7 +6,7 @@
 - Source URL: http://goalkicker.com/SQLBook/
 - Source License: CC BY-SA (Stack Overflow Documentation derivative)
 - Dialect: postgres
-- Tags: subquery, exists, correlated, filtering, escape-hatch
+- Tags: subquery, exists, correlated, filtering
 
 ## Problem
 
@@ -29,16 +29,68 @@ ORDER BY o.total DESC;
 ## Selecto
 
 ```elixir
-query =
-  Selecto.configure!(order_domain_with_customer_join(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select(["order_number", "status", "total"])
-  |> Selecto.filter({
-    :exists,
-    "SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = 'gold'"
-  })
-  |> Selecto.order_by({"total", :desc})
+defmodule Patterns.Subqueries.S003ExistsCorrelatedFilter do
+  @moduledoc """
+  Orders whose customer is in the gold tier.
+  """
 
-{sql, params} = Selecto.to_sql(query)
+  use Selecto.Repo.Registry
+
+  alias Selecto.Expr
+  alias Selecto.Repo
+  alias Selecto.Repo.Session
+
+  domain :orders, %{
+    name: "Orders",
+    source: %{
+      source_table: "orders",
+      primary_key: :id,
+      fields: [:id, :order_number, :customer_id, :status, :total],
+      redact_fields: [],
+      columns: %{
+        id: %{type: :integer},
+        order_number: %{type: :string},
+        customer_id: %{type: :integer},
+        status: %{type: :string},
+        total: %{type: :decimal}
+      },
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  domain :customers, %{
+    name: "Customers",
+    source: %{
+      source_table: "customers",
+      primary_key: :id,
+      fields: [:id, :tier],
+      redact_fields: [],
+      columns: %{id: %{type: :integer}, tier: %{type: :string}},
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  rim :orders, :customer, domain: :customers, keys: [customer_id: :id]
+
+  def query(session) do
+    session
+    |> Repo.from(:orders)
+    |> Repo.select(["order_number", "status", "total"])
+    |> Repo.where([Expr.related_exists("customer", {"tier", "gold"})])
+    |> Repo.order_by("total", :desc)
+  end
+
+  def run(adapter, connection) do
+    [registry: __MODULE__, adapter: adapter, connection: connection, unscoped: true]
+    |> Session.new!()
+    |> query()
+    |> Repo.rows()
+  end
+end
 ```
 
 ## Selecto Expr
@@ -52,9 +104,7 @@ Selecto.configure!(order_domain_with_customer_join(), connection,
   validate: false
 )
 |> Selecto.select(["order_number", "status", "total"])
-|> Selecto.filter(
-  {:exists, "SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = 'gold'"}
-)
+|> Selecto.filter(related_exists("customer", eq("tier", "gold")))
 |> Selecto.order_by([desc("total")])
 ```
 
@@ -63,12 +113,16 @@ Selecto.configure!(order_domain_with_customer_join(), connection,
 ```sql
 select selecto_root.order_number, selecto_root.status, selecto_root.total
         from orders selecto_root
-        where (( exists (SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = 'gold') ))
+        where (( EXISTS (
+        select 1
+        from customers selecto_rr_1
+        where (( selecto_rr_1.tier = $1 ) and ( selecto_rr_1.id = selecto_root.customer_id ))
+      ) ))
 
         order by selecto_root.total desc
 ```
 
-**Params:** `[]`
+**Params:** `["gold"]`
 
 ## Expected SQL Shape
 
@@ -79,6 +133,6 @@ select selecto_root.order_number, selecto_root.status, selecto_root.total
 
 ## Notes
 
-- Uses raw `{:exists, ...}` intentionally because this is a correlated predicate (`c.id = selecto_root.customer_id`).
-- Current non-escape APIs can build derived-table joins, but not this correlated `EXISTS` shape directly.
-- Works well when translating legacy SQL step by step.
+- `related_exists` follows the domain's declared `customer` association, which supplies the correlation.
+- The condition is resolved on the associated table and its value is bound.
+- The association's tenant and field rules apply; an `{:exists, "SELECT ..."}` filter written by hand has none.

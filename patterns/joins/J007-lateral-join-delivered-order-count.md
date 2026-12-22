@@ -6,7 +6,7 @@
 - Source URL: https://www.postgresql.org/docs/current/tutorial-sql.html
 - Source License: PostgreSQL License
 - Dialect: postgres
-- Tags: joins, lateral-join, subquery, correlated, escape-hatch
+- Tags: joins, lateral-join, subquery, correlated
 
 ## Problem
 
@@ -27,20 +27,74 @@ LEFT JOIN LATERAL (
 ## Selecto
 
 ```elixir
-subquery_query =
-  Selecto.configure!(order_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select([{:count, "*"}])
-  |> Selecto.filter({"status", "delivered"})
+defmodule Patterns.Joins.J007LateralJoinDeliveredOrderCount do
+  @moduledoc """
+  Every product beside the number of delivered orders.
+  """
 
-query =
-  Selecto.configure!(product_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select([
-    "name",
-    {:field, {:raw_sql, "delivered_stats.count"}, "delivered_order_count"}
-  ])
-  |> Selecto.lateral_join(:left, fn _ -> subquery_query end, "delivered_stats")
+  use Selecto.Repo.Registry
 
-{sql, params} = Selecto.to_sql(query)
+  alias Selecto.Expr
+  alias Selecto.Repo.Session
+
+  domain :products, %{
+    name: "Products",
+    source: %{
+      source_table: "products",
+      primary_key: :id,
+      fields: [:id, :name],
+      redact_fields: [],
+      columns: %{id: %{type: :integer}, name: %{type: :string}},
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  domain :orders, %{
+    name: "Orders",
+    source: %{
+      source_table: "orders",
+      primary_key: :id,
+      fields: [:id, :status],
+      redact_fields: [],
+      columns: %{id: %{type: :integer}, status: %{type: :string}},
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  # Selecto.Repo has no builder for lateral joins, so this uses the session's engine.
+  def query(session) do
+    {:ok, products} = Session.engine(session, :products)
+    {:ok, orders} = Session.engine(session, :orders)
+
+    delivered =
+      orders
+      |> Selecto.select([Expr.as(Expr.count("*"), "delivered_order_count")])
+      |> Selecto.filter({"status", "delivered"})
+
+    products
+    |> Selecto.lateral_join(:left, fn _products -> delivered end, "delivered",
+      preserve_projection_aliases: true
+    )
+    |> Selecto.select([
+      "name",
+      Expr.as(
+        Expr.lateral_field("delivered", "delivered_order_count"),
+        "delivered_order_count"
+      )
+    ])
+  end
+
+  def run(adapter, connection) do
+    [registry: __MODULE__, adapter: adapter, connection: connection, unscoped: true]
+    |> Session.new!()
+    |> query()
+    |> Selecto.execute()
+  end
+end
 ```
 
 ## Selecto Expr
@@ -49,28 +103,36 @@ query =
 import Kernel, except: [in: 2, not: 1]
 import Selecto.Expr
 
-subquery_query =
+delivered_orders =
   Selecto.configure!(order_domain(), connection,
     adapter: SelectoDBPostgreSQL.Adapter,
     validate: false
   )
-  |> Selecto.select(count: "*")
+  |> Selecto.select([as(count("*"), "delivered_order_count")])
   |> Selecto.filter(eq("status", "delivered"))
 
 Selecto.configure!(product_domain(), connection,
   adapter: SelectoDBPostgreSQL.Adapter,
   validate: false
 )
-|> Selecto.select(["name", as({:raw_sql, "delivered_stats.count"}, "delivered_order_count")])
-|> Selecto.lateral_join(:left, fn _ -> subquery_query end, "delivered_stats")
+|> Selecto.lateral_join(:left, fn _ -> delivered_orders end, "delivered_stats",
+  preserve_projection_aliases: true
+)
+|> Selecto.select([
+  "name",
+  as(
+    lateral_field("delivered_stats", "delivered_order_count"),
+    "delivered_order_count"
+  )
+])
 ```
 
 ## Selecto Yielded SQL
 
 ```sql
-select selecto_root."name", delivered_stats.count
+select selecto_root."name", delivered_stats.delivered_order_count
         from products selecto_root LEFT JOIN LATERAL (
-        select count(*)
+        select count(*) AS delivered_order_count
         from orders subq_root_orders
         where (( subq_root_orders.status = $1 ))
       ) AS delivered_stats ON true
@@ -88,5 +150,5 @@ select selecto_root."name", delivered_stats.count
 ## Notes
 
 - Uses `LATERAL` for subqueries that can be attached as join-time projections.
-- Current Selecto lateral projection still needs a raw selector tuple for aliased columns.
+- `preserve_projection_aliases: true` names the lateral columns, and `lateral_field/2` selects one; add the join before the select.
 - Keeps subquery parameters in global placeholder order.

@@ -115,7 +115,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
     [
       {"J001", query_j001(), ["select", "left join", "is not null", "order by"]},
       {"J002", query_j002(), ["select", "left join", "count", "group by"]},
-      {"J003", query_j003(), ["select", "inner join", "where", "from customers"]},
+      {"J003", query_j003(), ["select", "inner join", "where", "from customers", "order by"]},
       {"J004", query_j004(), ["select", "left join", "manager", "order by"]},
       {"J005", query_j005(), ["select", "left join", "is null", "order by"]},
       {"J006", query_j006(), ["select", "left join", "customer:tier_premium", " and "]},
@@ -177,7 +177,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
       {"F004", query_f004(), ["@@ websearch_to_tsquery", "where", "order by", "from products"]},
       {"F005", query_f005(), ["not (", "where", ">", "order by"]},
       {"F006", query_f006(), ["@>", "where", "order by", "from products"]},
-      {"F007", query_f007(), ["#>>", "?", "where", "order by"]},
+      {"F007", query_f007(), ["#>>", "is not null", "where", "order by"]},
       {"F008", query_f008(), [" in (", "$1", "where", "order by"]},
       {"P001", query_p001(), ["from orders", "order by", "limit", "offset"]},
       {"P002", query_p002(), ["where", ">", "order by", "limit"]},
@@ -188,7 +188,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
       {"P007", query_p007(), ["union all", "order by", "limit", "offset"]},
       {"P008", query_p008(), ["where", " or ", "order by", "limit"]},
       {"JA001", query_ja001(), ["->>", "@>", "where", "order by"]},
-      {"JA002", query_ja002(), ["->", "#>>", "?", "order by"]},
+      {"JA002", query_ja002(), ["#>>", "is not null", "order by"]},
       {"JA003", query_ja003(), ["&&", "where", "order by", "from products"]},
       {"JA004", query_ja004(), ["metadata", "stock", "where", "order by"]},
       {"JA005", query_ja005(), ["#>>array", "warehouse", "order by", "warehouse_zone"]},
@@ -235,12 +235,14 @@ defmodule SelectoSqlPatterns.VerifyExamples do
       {"G007", query_g007(), ["st_geometrytype", "count", "group by", "order by"]},
       {"G008", query_g008(), ["exists (", "st_intersects", "$1", "from locations"]},
       {"C001", query_c001(), ["with", "select", "left join", "where"]},
-      {"C002", query_c002(), ["with recursive", "union all", "left join", "select"]},
+      {"C002", query_c002(),
+       ["with recursive", "union all", "reporting_chain.selecto_depth < 10", "inner join"]},
       {"C003", query_c003(), ["with", "order_totals", "customer_spend", "left join"]},
       {"C004", query_c004(), ["with status_labels", "values", "left join", "select"]},
       {"C005", query_c005(), ["with", "order_totals", "left join", "select"]},
       {"C006", query_c006(), ["with status_labels", "values", "left join", "select"]},
-      {"C007", query_c007(), ["with recursive", "union all", "left join", "select"]},
+      {"C007", query_c007(),
+       ["with recursive", "union all", "reporting_chain.selecto_depth < 10", "inner join"]},
       {"C008", query_c008(), ["with status_labels", "values", "left join", "select"]}
     ]
   end
@@ -436,9 +438,9 @@ defmodule SelectoSqlPatterns.VerifyExamples do
         markdown = File.read!(path)
 
         expected =
-          query |> retarget_runtime(%{adapter: SelectoDBPostgreSQL.Adapter}) |> Selecto.to_sql()
+          query |> retarget_runtime(%{adapter: SelectoDBPostgreSQL.Adapter}) |> to_sql()
 
-        for heading <- ["Selecto", "Selecto Expr"] do
+        for heading <- ["Selecto", "Selecto Expr"], builder?(markdown, heading) do
           try do
             [_, section] = Regex.run(~r/^## #{heading}\n([\s\S]*?)(?=\n## |\z)/m, markdown)
             [_, code] = Regex.run(~r/```elixir\n([\s\S]*?)\n```/, section)
@@ -463,7 +465,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
               end)
 
             {value, _binding} = Code.eval_quoted(ast, [connection: connection], __ENV__)
-            actual = if match?(%Selecto{}, value), do: Selecto.to_sql(value), else: value
+            actual = if match?(%Selecto{}, value), do: to_sql(value), else: number_aliases(value)
             {expected_sql, expected_params} = expected
             {actual_sql, actual_params} = actual
 
@@ -486,8 +488,13 @@ defmodule SelectoSqlPatterns.VerifyExamples do
     failures = for {:error, failure} <- List.flatten(results), do: failure
     if failures != [], do: raise("Public snippet failures:\n" <> Enum.join(failures, "\n"))
 
-    IO.puts("Verified 121 authored and 121 generated Expr public API snippets")
+    IO.puts("Verified #{length(List.flatten(results))} query builder snippets")
   end
+
+  # The `Selecto` block of most pages is a whole module from `elixir/lib/patterns`,
+  # which that project runs and checks.
+  defp builder?(markdown, heading),
+    do: not Regex.match?(~r/^## #{heading}\n[^`]*```elixir\ndefmodule /m, markdown)
 
   defp expand_expr_macros(ast) do
     Macro.postwalk(ast, fn
@@ -658,7 +665,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
     previous_adapter = Process.put(:selecto_sql_patterns_adapter, adapter.module)
 
     try do
-      {sql, params} = Selecto.to_sql(query)
+      {sql, params} = to_sql(query)
       normalized = normalize_sql(sql)
       assert_sql_sanity!(id, normalized)
       assert_domain_root!(id, normalized, query)
@@ -707,6 +714,21 @@ defmodule SelectoSqlPatterns.VerifyExamples do
     |> Map.put(:runtime, Selecto.Runtime.Context.new(adapter, connection))
     |> put_in([Access.key!(:set), :set_operations], set_operations)
     |> retarget_origin_runtime(runtime)
+    |> retarget_subquery_joins(runtime)
+  end
+
+  # A subquery join renders when it is added, so it is added again for the
+  # target adapter.
+  defp retarget_subquery_joins(query, runtime) do
+    for {id, %{subquery_query: %Selecto{} = subquery} = join} <-
+          Map.get(query.set, :dynamic_joins, %{}),
+        reduce: query do
+      query ->
+        Selecto.join_subquery(query, id, retarget_runtime(subquery, runtime),
+          type: join.type,
+          on: join.on
+        )
+    end
   end
 
   # A retargeted query compiles its context from the origin query it keeps in
@@ -750,6 +772,21 @@ defmodule SelectoSqlPatterns.VerifyExamples do
       error,
       "`\n\n"
     ]
+  end
+
+  @doc "Compiles a query, numbering generated related-row aliases from 1."
+  def to_sql(%Selecto{} = query), do: query |> Selecto.to_sql() |> number_aliases()
+
+  defp number_aliases({sql, params}) do
+    aliases =
+      ~r/\bselecto_rr_\d+\b/
+      |> Regex.scan(sql)
+      |> List.flatten()
+      |> Enum.uniq()
+      |> Enum.with_index(1)
+      |> Map.new(fn {name, index} -> {name, "selecto_rr_#{index}"} end)
+
+    {Regex.replace(~r/\bselecto_rr_\d+\b/, sql, &Map.fetch!(aliases, &1)), params}
   end
 
   defp normalize_sql(sql) do
@@ -1731,6 +1768,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
     |> Selecto.select(
       select([name, tier, high_value_delivered.order_number, high_value_delivered.total])
     )
+    |> Selecto.order_by({"high_value_delivered.total", :desc})
   end
 
   defp query_j004 do
@@ -1758,17 +1796,22 @@ defmodule SelectoSqlPatterns.VerifyExamples do
   end
 
   defp query_j007 do
-    subquery_query =
+    delivered_orders =
       configure(order_domain(), :mock_connection, validate: false)
-      |> Selecto.select([{:count, "*"}])
+      |> Selecto.select([X.as(X.count("*"), "delivered_order_count")])
       |> Selecto.filter({"status", "delivered"})
 
     configure(product_domain(), :mock_connection, validate: false)
+    |> Selecto.lateral_join(:left, fn _ -> delivered_orders end, "delivered_stats",
+      preserve_projection_aliases: true
+    )
     |> Selecto.select([
       "name",
-      {:field, {:raw_sql, "delivered_stats.count"}, "delivered_order_count"}
+      X.as(
+        X.lateral_field("delivered_stats", "delivered_order_count"),
+        "delivered_order_count"
+      )
     ])
-    |> Selecto.lateral_join(:left, fn _ -> subquery_query end, "delivered_stats")
   end
 
   defp query_j008 do
@@ -2109,10 +2152,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
   defp query_s003 do
     configure(order_domain_with_customer_join(), :mock_connection, validate: false)
     |> Selecto.select(select([order_number, status, total]))
-    |> Selecto.filter({
-      :exists,
-      "SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = 'gold'"
-    })
+    |> Selecto.filter(X.related_exists("customer", {"tier", "gold"}))
     |> Selecto.order_by(order_by([desc(total)]))
   end
 
@@ -2142,13 +2182,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
   defp query_s006 do
     configure(order_domain_with_customer_join(), :mock_connection, validate: false)
     |> Selecto.select(select([order_number, status, total]))
-    |> Selecto.filter({
-      :exists,
-      [
-        "SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = ",
-        {:param, "gold"}
-      ]
-    })
+    |> Selecto.filter(X.related_exists("customer", {"tier", "gold"}))
     |> Selecto.order_by(order_by([desc(total)]))
   end
 
@@ -2182,14 +2216,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
     configure(order_domain_with_customer_join(), :mock_connection, validate: false)
     |> Selecto.select(select([order_number, customer_id, total]))
     |> Selecto.filter(where(status == "processing"))
-    |> Selecto.filter({
-      :not,
-      {:exists,
-       [
-         "SELECT 1 FROM customers c WHERE c.id = selecto_root.customer_id AND c.tier = ",
-         {:param, "suspended"}
-       ]}
-    })
+    |> Selecto.filter(X.not(X.related_exists("customer", {"tier", "suspended"})))
     |> Selecto.order_by(order_by([desc(total)]))
   end
 
@@ -2655,7 +2682,7 @@ defmodule SelectoSqlPatterns.VerifyExamples do
     configure(order_timeseries_domain(), :mock_connection, validate: false)
     |> Selecto.select([
       X.field("order_number"),
-      {:field, {:raw_sql, "date_trunc('day', selecto_root.inserted_at)"}, "day_bucket"},
+      X.as(X.date_trunc(:day, "inserted_at"), "day_bucket"),
       X.field("total")
     ])
     |> Selecto.order_by(order_by([asc(inserted_at)]))
@@ -2722,29 +2749,29 @@ defmodule SelectoSqlPatterns.VerifyExamples do
   end
 
   defp query_t009 do
-    day_bucket = "date_trunc('day', selecto_root.inserted_at)"
+    day_bucket = X.date_trunc(:day, "inserted_at")
 
     configure(order_timeseries_domain(), :mock_connection, validate: false)
     |> Selecto.select([
-      {:field, {:raw_sql, day_bucket}, "day_bucket"},
-      {:field, {:func, "SUM", ["total"]}, "daily_total"},
-      {:count, "*"}
+      X.as(day_bucket, "day_bucket"),
+      X.as(X.sum("total"), "daily_total"),
+      X.as(X.count("*"), "order_count")
     ])
-    |> Selecto.group_by([{:raw_sql, day_bucket}])
-    |> Selecto.order_by({{:raw_sql, day_bucket}, :asc})
+    |> Selecto.group_by([day_bucket])
+    |> Selecto.order_by({day_bucket, :asc})
   end
 
   defp query_t010 do
-    day_bucket = "date_trunc('day', selecto_root.inserted_at)"
+    day_bucket = X.date_trunc(:day, "inserted_at")
 
     configure(order_timeseries_domain(), :mock_connection, validate: false)
     |> Selecto.select([
-      {:field, {:raw_sql, day_bucket}, "day_bucket"},
+      X.as(day_bucket, "day_bucket"),
       "status",
-      {:count, "*"}
+      X.as(X.count("*"), "order_count")
     ])
-    |> Selecto.group_by([{:raw_sql, day_bucket}, "status"])
-    |> Selecto.order_by([{{:raw_sql, day_bucket}, :asc}, {"status", :asc}])
+    |> Selecto.group_by([day_bucket, "status"])
+    |> Selecto.order_by([{day_bucket, :asc}, {"status", :asc}])
   end
 
   defp query_t011 do
@@ -2778,15 +2805,15 @@ defmodule SelectoSqlPatterns.VerifyExamples do
   end
 
   defp query_ca002 do
-    cohort_month = "date_trunc('month', selecto_root.cohort_start)"
+    cohort_month = X.date_trunc(:month, "cohort_start")
 
     configure(first_order_cohort_domain(), :mock_connection, validate: false)
     |> Selecto.select([
-      {:field, {:raw_sql, cohort_month}, "cohort_month"},
-      {:count, "*"}
+      X.as(cohort_month, "cohort_month"),
+      X.as(X.count("*"), "customer_count")
     ])
-    |> Selecto.group_by([{:raw_sql, cohort_month}])
-    |> Selecto.order_by({{:raw_sql, cohort_month}, :asc})
+    |> Selecto.group_by([cohort_month])
+    |> Selecto.order_by({cohort_month, :asc})
   end
 
   defp query_ca003 do
@@ -2910,21 +2937,30 @@ defmodule SelectoSqlPatterns.VerifyExamples do
   end
 
   defp query_c002 do
-    configure(order_domain(), :mock_connection, validate: false)
-    |> Selecto.with_recursive_cte("order_chain",
+    configure(employee_domain_with_manager_join(), :mock_connection, validate: false)
+    |> Selecto.with_recursive_cte("reporting_chain",
       base_query: fn ->
-        configure(order_domain(), :mock_connection, validate: false)
-        |> Selecto.select(select([id, status]))
-        |> Selecto.filter(where(status == "processing"))
+        configure(employee_domain_with_manager_join(), :mock_connection, validate: false)
+        |> Selecto.select(select([id, first_name, manager_id]))
+        |> Selecto.filter(where(id == 1))
       end,
       recursive_query: fn _cte_ref ->
-        configure(order_domain(), :mock_connection, validate: false)
-        |> Selecto.select(select([id, status]))
+        configure(employee_domain_with_manager_join(), :mock_connection, validate: false)
+        |> Selecto.select(select([id, first_name, manager_id]))
+        |> Selecto.join(:reporting_chain,
+          source: "reporting_chain",
+          type: :inner,
+          owner_key: :manager_id,
+          related_key: :id,
+          fields: %{id: %{type: :integer}}
+        )
       end,
-      columns: ["id", "status"],
-      join: true
+      columns: ["id", "first_name", "manager_id"],
+      max_depth: 10,
+      join: [type: :inner, owner_key: :id, related_key: :id, fields: :infer]
     )
-    |> Selecto.select(select([order_number, order_chain.status]))
+    |> Selecto.select(select([id, reporting_chain.first_name, reporting_chain.manager_id]))
+    |> Selecto.order_by([order_by(asc(id))])
   end
 
   defp query_c003 do
@@ -2999,22 +3035,31 @@ defmodule SelectoSqlPatterns.VerifyExamples do
   end
 
   defp query_c007 do
-    configure(order_domain(), :mock_connection, validate: false)
+    configure(employee_domain_with_manager_join(), :mock_connection, validate: false)
     |> Selecto.with_recursive_cte(
-      "order_chain",
+      "reporting_chain",
       fn ->
-        configure(order_domain(), :mock_connection, validate: false)
-        |> Selecto.select(select([id, status]))
-        |> Selecto.filter(where(status == "processing"))
+        configure(employee_domain_with_manager_join(), :mock_connection, validate: false)
+        |> Selecto.select(select([id, first_name, manager_id]))
+        |> Selecto.filter(where(id == 1))
       end,
       fn _cte_ref ->
-        configure(order_domain(), :mock_connection, validate: false)
-        |> Selecto.select(select([id, status]))
+        configure(employee_domain_with_manager_join(), :mock_connection, validate: false)
+        |> Selecto.select(select([id, first_name, manager_id]))
+        |> Selecto.join(:reporting_chain,
+          source: "reporting_chain",
+          type: :inner,
+          owner_key: :manager_id,
+          related_key: :id,
+          fields: %{id: %{type: :integer}}
+        )
       end,
-      columns: ["id", "status"],
-      join: true
+      columns: ["id", "first_name", "manager_id"],
+      max_depth: 10,
+      join: [type: :inner, owner_key: :id, related_key: :id, fields: :infer]
     )
-    |> Selecto.select(select([order_number, order_chain.status]))
+    |> Selecto.select(select([id, reporting_chain.first_name, reporting_chain.manager_id]))
+    |> Selecto.order_by([order_by(asc(id))])
   end
 
   defp query_c008 do

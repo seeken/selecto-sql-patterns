@@ -30,22 +30,79 @@ FROM customers AS c;
 ## Selecto
 
 ```elixir
-premium_customers =
-  Selecto.configure!(premium_customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select(["id", "name"])
+defmodule Patterns.SetOperations.So005ChainedUnionPlusIntersect do
+  @moduledoc """
+  Premium or active customers who are also in the customer table.
+  """
 
-active_customers =
-  Selecto.configure!(active_customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select(["id", "name"])
+  use Selecto.Repo.Registry
 
-all_customers =
-  Selecto.configure!(customer_domain(), connection, adapter: SelectoDBPostgreSQL.Adapter, validate: false)
-  |> Selecto.select(["id", "name"])
+  alias Selecto.Repo.Session
 
-premium_or_active = Selecto.union(premium_customers, active_customers)
-query = Selecto.intersect(premium_or_active, all_customers)
+  domain :premium_customers, %{
+    name: "Premium customers",
+    source: %{
+      source_table: "premium_customers",
+      primary_key: :id,
+      fields: [:id, :name],
+      redact_fields: [],
+      columns: %{id: %{type: :integer}, name: %{type: :string}},
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
 
-{sql, params} = Selecto.to_sql(query)
+  domain :active_customers, %{
+    name: "Active customers",
+    source: %{
+      source_table: "active_customers",
+      primary_key: :id,
+      fields: [:id, :name],
+      redact_fields: [],
+      columns: %{id: %{type: :integer}, name: %{type: :string}},
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  domain :customers, %{
+    name: "Customers",
+    source: %{
+      source_table: "customers",
+      primary_key: :id,
+      fields: [:id, :name],
+      redact_fields: [],
+      columns: %{id: %{type: :integer}, name: %{type: :string}},
+      associations: %{}
+    },
+    schemas: %{},
+    joins: %{}
+  }
+
+  # Selecto.Repo has no builder for set operations, so this uses the session's engine.
+  def query(session) do
+    {:ok, premium_customers} = Session.engine(session, :premium_customers)
+    {:ok, active_customers} = Session.engine(session, :active_customers)
+    {:ok, customers} = Session.engine(session, :customers)
+
+    premium_customers = Selecto.select(premium_customers, ["id", "name"])
+    active_customers = Selecto.select(active_customers, ["id", "name"])
+    customers = Selecto.select(customers, ["id", "name"])
+
+    premium_customers
+    |> Selecto.union(active_customers)
+    |> Selecto.intersect(customers)
+  end
+
+  def run(adapter, connection) do
+    [registry: __MODULE__, adapter: adapter, connection: connection, unscoped: true]
+    |> Session.new!()
+    |> query()
+    |> Selecto.execute()
+  end
+end
 ```
 
 ## Selecto Expr

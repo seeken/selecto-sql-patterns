@@ -241,7 +241,7 @@
           "salary",
           "department_salary_rank"
         ],
-        "row_count": 4
+        "row_count": 5
       },
       "mariadb": {
         "status": "executed",
@@ -252,7 +252,7 @@
           "salary",
           "department_salary_rank"
         ],
-        "row_count": 4
+        "row_count": 5
       },
       "mssql": {
         "reason": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
@@ -267,7 +267,7 @@
           "salary",
           "department_salary_rank"
         ],
-        "row_count": 4
+        "row_count": 5
       },
       "postgresql": {
         "status": "executed",
@@ -278,7 +278,7 @@
           "salary",
           "department_salary_rank"
         ],
-        "row_count": 4
+        "row_count": 5
       },
       "sqlite": {
         "status": "executed",
@@ -289,7 +289,7 @@
           "salary",
           "department_salary_rank"
         ],
-        "row_count": 4
+        "row_count": 5
       }
     },
     "SO004": {
@@ -445,8 +445,8 @@
         "row_count": 71
       },
       "sqlite": {
-        "reason": "SQLite quantifier subqueries with ANY still need dedicated live-execution handling in this smoke harness.",
-        "status": "generated_only"
+        "reason": "SQLite has no ANY comparison.",
+        "status": "unsupported_expected"
       }
     },
     "P006": {
@@ -1431,8 +1431,13 @@
         "status": "unsupported_expected"
       },
       "postgresql": {
-        "reason": "Lateral join smoke case needs a richer seeded product/order dataset before live execution is meaningful.",
-        "status": "generated_only"
+        "status": "executed",
+        "aliases": [],
+        "columns": [
+          "name",
+          "delivered_order_count"
+        ],
+        "row_count": 3
       },
       "sqlite": {
         "reason": "Adapter does not support lateral/apply joins",
@@ -1500,19 +1505,21 @@
         "status": "executed",
         "aliases": [],
         "columns": [
-          "order_number",
-          "status"
+          "id",
+          "first_name",
+          "manager_id"
         ],
-        "row_count": 90
+        "row_count": 3
       },
       "mariadb": {
         "status": "executed",
         "aliases": [],
         "columns": [
-          "order_number",
-          "status"
+          "id",
+          "first_name",
+          "manager_id"
         ],
-        "row_count": 90
+        "row_count": 3
       },
       "mssql": {
         "reason": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
@@ -1522,28 +1529,31 @@
         "status": "executed",
         "aliases": [],
         "columns": [
-          "order_number",
-          "status"
+          "id",
+          "first_name",
+          "manager_id"
         ],
-        "row_count": 90
+        "row_count": 3
       },
       "postgresql": {
         "status": "executed",
         "aliases": [],
         "columns": [
-          "order_number",
-          "status"
+          "id",
+          "first_name",
+          "manager_id"
         ],
-        "row_count": 90
+        "row_count": 3
       },
       "sqlite": {
         "status": "executed",
         "aliases": [],
         "columns": [
-          "order_number",
-          "status"
+          "id",
+          "first_name",
+          "manager_id"
         ],
-        "row_count": 90
+        "row_count": 3
       }
     },
     "SO008": {
@@ -2009,22 +2019,32 @@
         "status": "executed",
         "aliases": [],
         "columns": [
-          "date_trunc('month', selecto_root.cohort_start)",
+          "CAST(date_trunc('month', selecto_root.cohort_start) AS TIMESTAMP)",
           "count_star()"
         ],
         "row_count": 2
       },
       "mariadb": {
-        "reason": "This example intentionally uses raw PostgreSQL date_trunc SQL; MariaDB requires a portable datetime-bucket expression.",
-        "status": "generated_only"
+        "status": "executed",
+        "aliases": [],
+        "columns": [
+          "CAST(DATE_FORMAT(selecto_root.cohort_start, '%Y-%m-01') AS DATETIME)",
+          "count(*)"
+        ],
+        "row_count": 2
       },
       "mssql": {
         "reason": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unavailable"
       },
       "mysql": {
-        "reason": "This example intentionally uses raw PostgreSQL date_trunc SQL; MySQL requires a portable datetime-bucket expression.",
-        "status": "generated_only"
+        "status": "executed",
+        "aliases": [],
+        "columns": [
+          "CAST(DATE_FORMAT(selecto_root.cohort_start, '%Y-%m-01') AS DATETIME)",
+          "count(*)"
+        ],
+        "row_count": 2
       },
       "postgresql": {
         "status": "executed",
@@ -2036,8 +2056,8 @@
         "row_count": 2
       },
       "sqlite": {
-        "reason": "SQLite smoke validation does not provide date_trunc.",
-        "status": "generated_only"
+        "reason": "SQLite has no date_trunc.",
+        "status": "unsupported_expected"
       }
     },
     "G004": {
@@ -2204,19 +2224,21 @@
         "status": "executed",
         "aliases": [],
         "columns": [
-          "order_number",
-          "status"
+          "id",
+          "first_name",
+          "manager_id"
         ],
-        "row_count": 90
+        "row_count": 3
       },
       "mariadb": {
         "status": "executed",
         "aliases": [],
         "columns": [
-          "order_number",
-          "status"
+          "id",
+          "first_name",
+          "manager_id"
         ],
-        "row_count": 90
+        "row_count": 3
       },
       "mssql": {
         "reason": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
@@ -2226,28 +2248,31 @@
         "status": "executed",
         "aliases": [],
         "columns": [
-          "order_number",
-          "status"
+          "id",
+          "first_name",
+          "manager_id"
         ],
-        "row_count": 90
+        "row_count": 3
       },
       "postgresql": {
         "status": "executed",
         "aliases": [],
         "columns": [
-          "order_number",
-          "status"
+          "id",
+          "first_name",
+          "manager_id"
         ],
-        "row_count": 90
+        "row_count": 3
       },
       "sqlite": {
         "status": "executed",
         "aliases": [],
         "columns": [
-          "order_number",
-          "status"
+          "id",
+          "first_name",
+          "manager_id"
         ],
-        "row_count": 90
+        "row_count": 3
       }
     },
     "Q003": {
@@ -2431,23 +2456,35 @@
         "status": "executed",
         "aliases": [],
         "columns": [
-          "date_trunc('day', selecto_root.inserted_at)",
+          "CAST(date_trunc('day', selecto_root.inserted_at) AS TIMESTAMP)",
           "sum(selecto_root.total)",
           "count_star()"
         ],
         "row_count": 39
       },
       "mariadb": {
-        "reason": "This example intentionally uses raw PostgreSQL date_trunc SQL; MariaDB requires a portable datetime-bucket expression.",
-        "status": "generated_only"
+        "status": "executed",
+        "aliases": [],
+        "columns": [
+          "CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)",
+          "SUM(selecto_root.total)",
+          "count(*)"
+        ],
+        "row_count": 39
       },
       "mssql": {
         "reason": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unavailable"
       },
       "mysql": {
-        "reason": "This example intentionally uses raw PostgreSQL date_trunc SQL; MySQL requires a portable datetime-bucket expression.",
-        "status": "generated_only"
+        "status": "executed",
+        "aliases": [],
+        "columns": [
+          "CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)",
+          "SUM(selecto_root.total)",
+          "count(*)"
+        ],
+        "row_count": 39
       },
       "postgresql": {
         "status": "executed",
@@ -2460,8 +2497,8 @@
         "row_count": 39
       },
       "sqlite": {
-        "reason": "SQLite smoke validation does not provide date_trunc.",
-        "status": "generated_only"
+        "reason": "SQLite has no date_trunc.",
+        "status": "unsupported_expected"
       }
     },
     "SO005": {
@@ -2561,23 +2598,35 @@
         "status": "executed",
         "aliases": [],
         "columns": [
-          "date_trunc('day', selecto_root.inserted_at)",
+          "CAST(date_trunc('day', selecto_root.inserted_at) AS TIMESTAMP)",
           "status",
           "count_star()"
         ],
         "row_count": 39
       },
       "mariadb": {
-        "reason": "This example intentionally uses raw PostgreSQL date_trunc SQL; MariaDB requires a portable datetime-bucket expression.",
-        "status": "generated_only"
+        "status": "executed",
+        "aliases": [],
+        "columns": [
+          "CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)",
+          "status",
+          "count(*)"
+        ],
+        "row_count": 39
       },
       "mssql": {
         "reason": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unavailable"
       },
       "mysql": {
-        "reason": "This example intentionally uses raw PostgreSQL date_trunc SQL; MySQL requires a portable datetime-bucket expression.",
-        "status": "generated_only"
+        "status": "executed",
+        "aliases": [],
+        "columns": [
+          "CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)",
+          "status",
+          "count(*)"
+        ],
+        "row_count": 39
       },
       "postgresql": {
         "status": "executed",
@@ -2590,8 +2639,8 @@
         "row_count": 39
       },
       "sqlite": {
-        "reason": "SQLite smoke validation does not provide date_trunc.",
-        "status": "generated_only"
+        "reason": "SQLite has no date_trunc.",
+        "status": "unsupported_expected"
       }
     },
     "CA001": {
@@ -3616,7 +3665,7 @@
           "salary",
           "department_rank"
         ],
-        "row_count": 4
+        "row_count": 5
       },
       "mariadb": {
         "status": "executed",
@@ -3627,7 +3676,7 @@
           "salary",
           "department_rank"
         ],
-        "row_count": 4
+        "row_count": 5
       },
       "mssql": {
         "reason": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
@@ -3642,7 +3691,7 @@
           "salary",
           "department_rank"
         ],
-        "row_count": 4
+        "row_count": 5
       },
       "postgresql": {
         "status": "executed",
@@ -3653,7 +3702,7 @@
           "salary",
           "department_rank"
         ],
-        "row_count": 4
+        "row_count": 5
       },
       "sqlite": {
         "status": "executed",
@@ -3664,7 +3713,7 @@
           "salary",
           "department_rank"
         ],
-        "row_count": 4
+        "row_count": 5
       }
     },
     "G001": {
@@ -4082,8 +4131,8 @@
         "row_count": 72
       },
       "sqlite": {
-        "reason": "SQLite quantifier subqueries with ALL still need dedicated live-execution handling in this smoke harness.",
-        "status": "generated_only"
+        "reason": "SQLite has no ALL comparison.",
+        "status": "unsupported_expected"
       }
     },
     "JA007": {
@@ -4865,28 +4914,52 @@
     },
     "T003": {
       "duckdb": {
-        "reason": "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto.",
-        "status": "generated_only"
+        "status": "executed",
+        "aliases": [],
+        "columns": [
+          "order_number",
+          "CAST(date_trunc('day', selecto_root.inserted_at) AS TIMESTAMP)",
+          "total"
+        ],
+        "row_count": 72
       },
       "mariadb": {
-        "reason": "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto.",
-        "status": "generated_only"
+        "status": "executed",
+        "aliases": [],
+        "columns": [
+          "order_number",
+          "CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)",
+          "total"
+        ],
+        "row_count": 72
       },
       "mssql": {
         "reason": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
         "status": "unavailable"
       },
       "mysql": {
-        "reason": "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto.",
-        "status": "generated_only"
+        "status": "executed",
+        "aliases": [],
+        "columns": [
+          "order_number",
+          "CAST(DATE_FORMAT(selecto_root.inserted_at, '%Y-%m-%d') AS DATETIME)",
+          "total"
+        ],
+        "row_count": 72
       },
       "postgresql": {
-        "reason": "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto.",
-        "status": "generated_only"
+        "status": "executed",
+        "aliases": [],
+        "columns": [
+          "order_number",
+          "date_trunc",
+          "total"
+        ],
+        "row_count": 72
       },
       "sqlite": {
-        "reason": "date_trunc day-bucket smoke validation still needs proper structured datetime truncation support in Selecto.",
-        "status": "generated_only"
+        "reason": "SQLite has no date_trunc.",
+        "status": "unsupported_expected"
       }
     },
     "JA004": {
@@ -5529,7 +5602,7 @@
           "first_name",
           "first_name"
         ],
-        "row_count": 4
+        "row_count": 5
       },
       "mariadb": {
         "status": "executed",
@@ -5538,7 +5611,7 @@
           "first_name",
           "first_name"
         ],
-        "row_count": 4
+        "row_count": 5
       },
       "mssql": {
         "reason": "SQL Server adapter not loaded: SQL Server support is a separate private adapter",
@@ -5551,7 +5624,7 @@
           "first_name",
           "first_name"
         ],
-        "row_count": 4
+        "row_count": 5
       },
       "postgresql": {
         "status": "executed",
@@ -5560,7 +5633,7 @@
           "first_name",
           "first_name"
         ],
-        "row_count": 4
+        "row_count": 5
       },
       "sqlite": {
         "status": "executed",
@@ -5569,7 +5642,7 @@
           "first_name",
           "first_name"
         ],
-        "row_count": 4
+        "row_count": 5
       }
     },
     "W009": {
@@ -5672,8 +5745,8 @@
         "columns": [
           "status",
           "COUNT(DISTINCT selecto_root.customer_id)",
-          "stddev(selecto_root.total)",
-          "variance(selecto_root.total)"
+          "stddev_samp(selecto_root.total)",
+          "var_samp(selecto_root.total)"
         ],
         "row_count": 4
       },
@@ -5687,8 +5760,8 @@
         "columns": [
           "status",
           "COUNT(DISTINCT selecto_root.customer_id)",
-          "stddev(selecto_root.total)",
-          "variance(selecto_root.total)"
+          "stddev_samp(selecto_root.total)",
+          "var_samp(selecto_root.total)"
         ],
         "row_count": 4
       },
@@ -5704,8 +5777,8 @@
         "row_count": 4
       },
       "sqlite": {
-        "reason": "SQLite smoke validation does not register stddev/variance aggregate functions.",
-        "status": "generated_only"
+        "reason": "SQLite has no stddev or variance aggregates.",
+        "status": "unsupported_expected"
       }
     },
     "A001": {
@@ -5984,14 +6057,14 @@
       }
     }
   },
-  "generated_at": "2026-12-12T20:36:59Z",
+  "generated_at": "2026-12-22T18:27:10Z",
   "engines": {
-    "duckdb": "DuckDB :memory: fixture",
-    "mariadb": "tmpfs MariaDB 11.4 on port 55963",
+    "duckdb": "DuckDB temporary-file fixture",
+    "mariadb": "MariaDB 11.4.13",
     "mssql": "adapter not loaded",
-    "mysql": "tmpfs MySQL 8.4 on port 55962",
-    "postgresql": "RAM PostgreSQL 18 on port 55961",
-    "sqlite": "SQLite :memory: fixture"
+    "mysql": "MySQL 8.4.13",
+    "postgresql": "PostgreSQL 17.12",
+    "sqlite": "SQLite temporary-file fixture"
   },
   "adapter_availability": {
     "duckdb": "available",
@@ -6002,11 +6075,11 @@
     "sqlite": "available"
   },
   "adapter_recorded_at": {
-    "duckdb": "2026-12-12T20:36:59Z",
-    "mariadb": "2026-12-12T20:36:59Z",
-    "mysql": "2026-12-12T20:36:59Z",
-    "postgresql": "2026-12-12T20:36:59Z",
-    "sqlite": "2026-12-12T20:36:59Z"
+    "duckdb": "2026-12-22T18:27:10Z",
+    "mariadb": "2026-12-22T18:27:10Z",
+    "mysql": "2026-12-22T18:27:10Z",
+    "postgresql": "2026-12-22T18:27:10Z",
+    "sqlite": "2026-12-22T18:27:10Z"
   },
   "unavailable_adapters": {
     "mssql": "SQL Server adapter not loaded: SQL Server support is a separate private adapter"
