@@ -23,11 +23,11 @@ defmodule SelectoPatterns.MixProject do
   defp deps do
     [
       ecosystem_dep(:selecto, "selecto",
-        ref: "0e50a9b5812fe4b509eb0d770f947d51172d1be4",
+        ref: "d033ecbe8708617c21c5e40ef43aba428f2e05f2",
         override: true
       ),
       ecosystem_dep(:selecto_repo, "selecto_repo",
-        ref: "ace4c6434c076a838d130039093762afbf9d3d4d"
+        ref: "7bbc6a35307a215f0dc439621c0f7a3af8aede53"
       ),
       ecosystem_dep(:selecto_db_postgresql, "selecto_db_postgresql",
         ref: "57e1f6fc619dee85e7d34859b3609ef9e1e2a4f9",
