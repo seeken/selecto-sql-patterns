@@ -23,28 +23,28 @@ defmodule SelectoPatterns.MixProject do
   defp deps do
     [
       ecosystem_dep(:selecto, "selecto",
-        ref: "448a59ac0c736b1a62586c8ac29e474021bd4e28",
+        ref: "3db4ce5cd8cb4325aceb6748b19f2dca5cd83b10",
         override: true
       ),
       ecosystem_dep(:selecto_repo, "selecto_repo",
-        ref: "7bbc6a35307a215f0dc439621c0f7a3af8aede53"
+        ref: "ab70c5abdb9ab757b1964d570fecfbcfa10e1377"
       ),
       ecosystem_dep(:selecto_db_postgresql, "selecto_db_postgresql",
-        ref: "063e7ff2874a9d2ef647c9074fa27ad562bf5e77",
+        ref: "38022dd9bc7f866019541963fa9c958d27d2b91e",
         override: true
       ),
       ecosystem_dep(:selecto_db_sqlite, "selecto_db_sqlite",
-        ref: "8e1c59fcd10abaf8cf27df7b956187012257bef4",
+        ref: "442d9e49f2662c2560934f1c8e7fc064f59039f6",
         override: true
       ),
       ecosystem_dep(:selecto_db_mysql, "selecto_db_mysql",
-        ref: "ed00f6fa4e8b15e2a5cf814970138bbabbc08128"
+        ref: "9104958f9f79b64c4a4894c7cb183e4c2013f3e6"
       ),
       ecosystem_dep(:selecto_db_mariadb, "selecto_db_mariadb",
-        ref: "e089112230ed9ced3a689c1eab9bdce16fe7d160"
+        ref: "858544ffc0375356bb7ff7f6f690d5311b83406a"
       ),
       ecosystem_dep(:selecto_db_duckdb, "selecto_db_duckdb",
-        ref: "c70a99bb217824acff423306e628b2b1c19144fd"
+        ref: "59d78e3e86d52192a0db67f8eae62b52afd0d55b"
       ),
       {:jason, "~> 1.4"}
     ]
