@@ -43,7 +43,7 @@ def outputs(pattern_id, results, verdicts, known):
         if verdicts[database][pattern_id] == "match":
             found[database] = {**output, "rows": "match"}
         else:
-            found[database] = {**output, "rows": "differ", "reason": known[database][pattern_id]}
+            found[database] = {**output, "rows": "differ", "reason": known[database][pattern_id]["reason"]}
     return found
 
 
@@ -65,7 +65,7 @@ def main():
     known_path = REPOSITORY / "known-differences.json"
     known = json.loads(known_path.read_text()) if known_path.exists() else {}
     verdicts = compare.judge(expected, results)
-    if not compare.report(verdicts, results, known):
+    if not compare.report(verdicts, results, known, expected):
         sys.exit(1)
 
     patterns = {**expected["patterns"], **expected["excluded"]}

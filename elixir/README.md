@@ -30,7 +30,8 @@ and `run` executes it.
 - `lib/patterns/` the examples
 - `lib/conformance/`, `lib/mix/tasks/` the runner
 - `conformance/` the test data, the rows each pattern must return, and the comparison
-- `known-differences.json` the examples whose rows differ on a database, with the reason
+- `known-differences.json` the examples whose rows differ on a database, with the reason and a
+  digest of the rows, so that a new fault in such an example is not taken for the known one
 - `native-patterns.json` the examples with the SQL and the result on each database
 - `writes/` the nested update and a record of the statements it sent
 - `scripts/update_pages.py` puts the examples into the pages under `../patterns/`
@@ -47,6 +48,7 @@ export ATLAS_MARIADB_URL=mariadb://root@127.0.0.1:3308/patterns
 
 mix deps.get
 mix patterns.run                    # all databases; or --only postgresql,sqlite
+python3 conformance/test_compare.py
 python3 conformance/compare.py tmp/results.json known-differences.json
 mix patterns.publish                # run, compare, write the results and the pages
 mix patterns.write                  # the nested update; needs PostgreSQL

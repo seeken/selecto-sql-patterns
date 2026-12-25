@@ -13,12 +13,17 @@ Encode integers and floats as JSON numbers, decimals as strings, dates and times
 as ISO text, and lists and JSON values as JSON. See ATLAS-NATIVE.md for what
 counts as equal. known-differences.json holds reported runtime bugs:
 
-    {"duckdb": {"P006": "why its rows differ"}}
+    {"duckdb": {"P006": {"reason": "why its rows differ", "rows": "sha256:..."}}}
 
-Exits 1 when a pattern fails or differs and is not known, and when a known
-difference has gone, so that the file cannot go stale.
+rows is the digest of the rows that the bug gives, so that it hides no other
+fault of the pattern. This program prints it: check the rows, then write it down.
+
+Exits 1 when a pattern fails or differs and is not known, when a known
+difference gives other rows, and when it has gone, so that the file cannot go
+stale.
 """
 
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -114,6 +119,30 @@ def difference(expected, rows):
     return None
 
 
+def digest(expected, rows):
+    """The digest of rows that differ, in as much order as the pattern has."""
+    def cell_text(cell, column):
+        try:
+            found = value(cell, column)
+        except (ValueError, ArithmeticError):
+            return ["as returned", cell]
+        return f"{found:.8e}" if isinstance(found, Decimal) else found
+
+    columns = expected["columns"]
+    found = [
+        [cell_text(cell, column) for cell, column in zip(row, columns)] if len(row) == len(columns) else row
+        for row in rows
+    ]
+    order = expected["order"]
+    keys = []
+    if order["by"] == "columns":
+        keys = [[row[position] for position in order["columns"] if position < len(row)] for row in found]
+    if order["by"] != "rows":
+        found = sorted(found, key=lambda row: json.dumps(row, sort_keys=True))
+    text = json.dumps([keys, found], sort_keys=True)
+    return "sha256:" + hashlib.sha256(text.encode()).hexdigest()
+
+
 def judge(expected, results):
     """{database: {pattern: "match" | "refused" | "<difference>"}}"""
     verdicts = {}
@@ -139,30 +168,35 @@ def load_expected():
     return expected
 
 
-def report(verdicts, results, known):
+def report(verdicts, results, known, expected):
     """Print every verdict that is not a match and return whether all is well."""
     well = True
     for database, found in verdicts.items():
         counts = Counter(verdict if verdict in {"match", "refused"} else "other" for verdict in found.values())
         print(f"{database}: {counts['match']} match, {counts['refused']} refused, {counts['other']} differ or fail")
         for pattern_id, verdict in found.items():
-            reason = known.get(database, {}).get(pattern_id)
-            if reason and verdict in {"match", "refused"}:
+            entry = known.get(database, {}).get(pattern_id)
+            if entry and verdict in {"match", "refused"}:
                 well = False
                 print(f"  {pattern_id} is listed as a known difference but is now: {verdict}")
             elif verdict == "refused":
                 print(f"  {pattern_id} refused: {results['databases'][database][pattern_id]['reason']}")
             elif verdict != "match":
-                excused = reason and results["databases"][database].get(pattern_id, {}).get("status") == "ok"
-                well = well and bool(excused)
+                result = results["databases"][database].get(pattern_id, {})
+                rows = digest(expected["patterns"][pattern_id], result["rows"]) if result.get("status") == "ok" else None
+                excused = bool(rows and isinstance(entry, dict) and entry.get("reason") and entry.get("rows") == rows)
+                well = well and excused
                 print(f"  {pattern_id} {'KNOWN DIFFERENCE' if excused else 'WRONG'}: {verdict}")
+                if rows and entry and not excused:
+                    print(f"    listed as a known difference, but not with these rows: {rows}")
     return well
 
 
 def main():
     results = json.loads(Path(sys.argv[1]).read_text())
     known = json.loads(Path(sys.argv[2]).read_text()) if len(sys.argv) > 2 else {}
-    sys.exit(0 if report(judge(load_expected(), results), results, known) else 1)
+    expected = load_expected()
+    sys.exit(0 if report(judge(expected, results), results, known, expected) else 1)
 
 
 if __name__ == "__main__":
