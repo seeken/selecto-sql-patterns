@@ -23,18 +23,18 @@ defmodule SelectoPatterns.MixProject do
   defp deps do
     [
       ecosystem_dep(:selecto, "selecto",
-        ref: "d033ecbe8708617c21c5e40ef43aba428f2e05f2",
+        ref: "448a59ac0c736b1a62586c8ac29e474021bd4e28",
         override: true
       ),
       ecosystem_dep(:selecto_repo, "selecto_repo",
         ref: "7bbc6a35307a215f0dc439621c0f7a3af8aede53"
       ),
       ecosystem_dep(:selecto_db_postgresql, "selecto_db_postgresql",
-        ref: "57e1f6fc619dee85e7d34859b3609ef9e1e2a4f9",
+        ref: "063e7ff2874a9d2ef647c9074fa27ad562bf5e77",
         override: true
       ),
       ecosystem_dep(:selecto_db_sqlite, "selecto_db_sqlite",
-        ref: "300d08c22c9f819407f699947b705712a1112899",
+        ref: "8e1c59fcd10abaf8cf27df7b956187012257bef4",
         override: true
       ),
       ecosystem_dep(:selecto_db_mysql, "selecto_db_mysql",
@@ -44,7 +44,7 @@ defmodule SelectoPatterns.MixProject do
         ref: "e089112230ed9ced3a689c1eab9bdce16fe7d160"
       ),
       ecosystem_dep(:selecto_db_duckdb, "selecto_db_duckdb",
-        ref: "d680ff2a58425715ef7c440edd3c116f88c2a417"
+        ref: "c70a99bb217824acff423306e628b2b1c19144fd"
       ),
       {:jason, "~> 1.4"}
     ]

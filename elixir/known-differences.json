@@ -21,8 +21,8 @@
       "rows": "sha256:eb41ef3e487b32bbce5cca284934b9dc3f1e50eb072115402f5e11ec467369ce"
     },
     "Q011": {
-      "reason": "The adapter returns the JSON text that SQLite builds for a JSON value, and the pinned version puts the inner list into it as text once more. The values are the same.",
-      "rows": "sha256:55aa5d01494897e2bca6a3a15deea9ecffe094faba35e7131cc322f352f44613"
+      "reason": "The adapter returns the JSON text that SQLite stores for a list or builds for a JSON value. The values are the same.",
+      "rows": "sha256:574b3d963eca4b380df8d7c373cbfe4f0ab98880054054811b5bbf1f77ae8c9e"
     }
   },
   "mysql": {

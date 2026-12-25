@@ -69,7 +69,7 @@ defmodule Patterns.QueryShaping.Q003RetargetWithInStrategy do
 
     events
     |> Selecto.filter({"event_id", 2000})
-    |> Selecto.retarget(:orders, strategy: :in)
+    |> Selecto.retarget("attendees.orders", strategy: :in)
     |> Selecto.select(["product_name", "quantity"])
   end
 

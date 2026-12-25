@@ -101,7 +101,7 @@ defmodule Patterns.QueryShaping.Q002RetargetToJoinedTargetSchema do
 
     events
     |> Selecto.filter({"event_id", 1000})
-    |> Selecto.retarget(:orders, strategy: :exists)
+    |> Selecto.retarget("attendees.orders", strategy: :exists)
     |> Selecto.select(["product_name", "quantity"])
   end
 
@@ -125,7 +125,7 @@ Selecto.configure!(event_retarget_domain(), connection,
   validate: false
 )
 |> Selecto.filter(eq("event_id", 1000))
-|> Selecto.retarget(:orders, strategy: :exists)
+|> Selecto.retarget("attendees.orders", strategy: :exists)
 |> Selecto.select(["product_name", "quantity"])
 ```
 
@@ -152,8 +152,8 @@ select selecto_root.product_name, selecto_root.quantity
 
 ## Notes
 
-- `retarget/3` returns a query rooted at the target join (`:orders`, or the
-  path `"attendees.orders"`). Select, filter, and order after the retarget
+- `retarget/3` returns a query rooted at the target join, named by its full
+  path `"attendees.orders"`. Select, filter, and order after the retarget
   with target-relative names such as `"product_name"`.
 - The filters set before the retarget become its context: the result is the
   distinct orders the original joined read reaches under those filters.

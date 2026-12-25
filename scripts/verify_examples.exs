@@ -2547,14 +2547,14 @@ defmodule SelectoSqlPatterns.VerifyExamples do
   defp query_q002 do
     configure(event_retarget_domain(), :mock_connection, validate: false)
     |> Selecto.filter(where(event_id == 1000))
-    |> Selecto.retarget(:orders, strategy: :exists)
+    |> Selecto.retarget("attendees.orders", strategy: :exists)
     |> Selecto.select(select([product_name, quantity]))
   end
 
   defp query_q003 do
     configure(event_retarget_domain(), :mock_connection, validate: false)
     |> Selecto.filter(where(event_id == 2000))
-    |> Selecto.retarget(:orders, strategy: :in)
+    |> Selecto.retarget("attendees.orders", strategy: :in)
     |> Selecto.select(select([product_name, quantity]))
   end
 

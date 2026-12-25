@@ -69,7 +69,7 @@ defmodule Patterns.QueryShaping.Q002RetargetToJoinedTargetSchema do
 
     events
     |> Selecto.filter({"event_id", 1000})
-    |> Selecto.retarget(:orders, strategy: :exists)
+    |> Selecto.retarget("attendees.orders", strategy: :exists)
     |> Selecto.select(["product_name", "quantity"])
   end
 
