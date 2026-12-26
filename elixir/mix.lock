@@ -15,7 +15,7 @@
   "selecto_db_mysql": {:git, "https://github.com/seeken/selecto_db_mysql.git", "9104958f9f79b64c4a4894c7cb183e4c2013f3e6", [ref: "9104958f9f79b64c4a4894c7cb183e4c2013f3e6"]},
   "selecto_db_postgresql": {:git, "https://github.com/seeken/selecto_db_postgresql.git", "38022dd9bc7f866019541963fa9c958d27d2b91e", [ref: "38022dd9bc7f866019541963fa9c958d27d2b91e"]},
   "selecto_db_sqlite": {:git, "https://github.com/seeken/selecto_db_sqlite.git", "442d9e49f2662c2560934f1c8e7fc064f59039f6", [ref: "442d9e49f2662c2560934f1c8e7fc064f59039f6"]},
-  "selecto_repo": {:git, "https://github.com/seeken/selecto_repo.git", "ab70c5abdb9ab757b1964d570fecfbcfa10e1377", [ref: "ab70c5abdb9ab757b1964d570fecfbcfa10e1377"]},
+  "selecto_repo": {:git, "https://github.com/seeken/selecto_repo.git", "d5e322a5c99cc71cdd34817299e8fdb30f83ce11", [ref: "d5e322a5c99cc71cdd34817299e8fdb30f83ce11"]},
   "telemetry": {:hex, :telemetry, "1.4.3", "d0333fa869361e6833d6ff8e806ff4d8553fe1332fcce0af86c7381951a1dc2f", [:rebar3], [], "hexpm", "17a63581cf2e832a238287f5fe6811e8ca1f333249f1376ad653164a3c4770d4"},
   "tzdata": {:hex, :tzdata, "1.2.2", "0e9a50d84e0734038e2e37ed027a7dc5962597b79a7ead9d5f9bce7365aedc02", [:mix], [{:hackney, "~> 1.17 or ~> 4.0", [hex: :hackney, repo: "hexpm", optional: true]}], "hexpm", "4a2435eb3614711b220a9f9f9b56204d14518c6a84e94278cc8b697ca62221a7"},
   "uuid": {:hex, :uuid, "1.1.8", "e22fc04499de0de3ed1116b770c7737779f226ceefa0badb3592e64d5cfb4eb9", [:mix], [], "hexpm", "c790593b4c3b601f5dc2378baae7efaf5b3d73c4c6456ba85759905be792f2ac"},

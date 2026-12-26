@@ -27,7 +27,7 @@ defmodule SelectoPatterns.MixProject do
         override: true
       ),
       ecosystem_dep(:selecto_repo, "selecto_repo",
-        ref: "ab70c5abdb9ab757b1964d570fecfbcfa10e1377"
+        ref: "d5e322a5c99cc71cdd34817299e8fdb30f83ce11"
       ),
       ecosystem_dep(:selecto_db_postgresql, "selecto_db_postgresql",
         ref: "38022dd9bc7f866019541963fa9c958d27d2b91e",
